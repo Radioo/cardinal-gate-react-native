@@ -41,7 +41,6 @@ jest.mock('@react-navigation/native', () => {
 });
 
 jest.mock('nativewind', () => ({
-    useColorScheme: () => ({setColorScheme: jest.fn()}),
     vars: () => ({}),
 }));
 

@@ -13,10 +13,9 @@ import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
 import {SafeAreaProvider} from "react-native-safe-area-context";
 import {queryClient} from "@/services/query-client";
 import {getNavTheme} from "@/lib/theme";
-import {useColorScheme} from "nativewind";
 import {useThemeStore} from "@/store/theme";
 import {useToastStore} from "@/store/toast";
-import {useEffect, useLayoutEffect, useMemo} from "react";
+import {useEffect, useMemo} from "react";
 import usePrimaryColorVars from "@/hooks/usePrimaryColorVars";
 import {PortalHost} from "@rn-primitives/portal";
 import GradientBackground from "@/components/shared/GradientBackground";
@@ -44,14 +43,9 @@ function removeWebLoader() {
 export default function Layout() {
     useReactQueryDevTools(queryClient);
     const systemColorScheme = useSystemColorScheme();
-    const {setColorScheme} = useColorScheme();
     const {primaryColor} = useThemeStore();
     const isDark = systemColorScheme === "dark";
     const dynamicVars = usePrimaryColorVars();
-
-    useLayoutEffect(() => {
-        setColorScheme(systemColorScheme === "dark" ? "dark" : "light");
-    }, [systemColorScheme, setColorScheme]);
 
     useEffect(() => {
         registerToastHandler(useToastStore.getState().addToast);
