@@ -10,7 +10,8 @@
     "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "expo lint",
-    "coverage": "jest --coverage"
+    "coverage": "jest --coverage",
+    "build:icons": "bash scripts/build-icons.sh"
   },
   "expo": {
     "install": {

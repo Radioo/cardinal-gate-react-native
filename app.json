@@ -4,7 +4,7 @@
     "slug": "cardinal-gate-react-native",
     "version": "1.0.0",
     "orientation": "default",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/icon-light.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -17,9 +17,9 @@
         "com.apple.developer.device-information.user-assigned-device-name": true
       },
       "icon": {
-        "light": "./assets/images/icon.png",
-        "dark": "./assets/images/icon.png",
-        "tinted": "./assets/images/icon-mono.png"
+        "light": "./assets/images/icon-light.png",
+        "dark": "./assets/images/icon-dark.png",
+        "tinted": "./assets/images/icon-tinted.png"
       }
     },
     "android": {
@@ -68,7 +68,8 @@
       ],
       "react-native-edge-to-edge",
       "expo-image",
-      "expo-sharing"
+      "expo-sharing",
+      "./plugins/withClearAppIcon"
     ],
     "experiments": {
       "typedRoutes": true

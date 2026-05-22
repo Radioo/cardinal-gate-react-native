@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Clear / Liquid Glass variant (iOS 26+). System composites this over a glass
+  surface and uses the alpha + luminance for refraction highlights, so we ship
+  a flat white silhouette on transparent: full opacity reads as glass, partial
+  opacity would read as smoke. The orange triangle is dropped here because the
+  glass renderer expects a single-channel shape.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <g transform="translate(149.4 252.02) scale(1.4)" fill="#ffffff">
+    <path d="M239.27 169.66 114.28 353.49H0l124.53-183.83L238.56 1.33l.9-1.33v169.66h-.19z"/>
+    <path d="M518 353.49H403.73L278.74 169.66h-.19V.01l.89 1.32 114.03 168.33L518 353.49z"/>
+    <path d="M259 185.66 132.72 371.4h252.57L259 185.66z"/>
+  </g>
+</svg>
