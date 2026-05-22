@@ -7,14 +7,7 @@ import Animated, {
 } from "react-native-reanimated";
 import React, {useEffect} from "react";
 import {StyleProp, ViewStyle} from "react-native";
-import {cssInterop} from "nativewind";
 import useTheme from "@/hooks/useTheme";
-
-// Reanimated's Animated.Text wraps RN Text but isn't registered with
-// NativeWind by default, so className is silently dropped on it. Register
-// once at module load so `font-bold text-[10px]` applies the same way it
-// does to the plain <Text> used by the static Chip primitive.
-cssInterop(Animated.Text, {className: "style"});
 
 export type AnimatedChipPalette = {
     bg: string[];
@@ -76,8 +69,7 @@ export default function AnimatedClearChip({label, height, light, dark, style}: A
             ]}
         >
             <Animated.Text
-                className="font-bold text-[10px]"
-                style={[{letterSpacing: 1.6, lineHeight: 12}, textAnimated]}
+                style={[{fontWeight: "bold", fontSize: 10, letterSpacing: 1.6, lineHeight: 12}, textAnimated]}
                 numberOfLines={1}
             >
                 {label}

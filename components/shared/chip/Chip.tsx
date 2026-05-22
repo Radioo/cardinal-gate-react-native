@@ -61,6 +61,11 @@ export default function Chip({height, border, borderWidth = 1, showDividers = tr
                     minHeight: height,
                     borderWidth,
                     borderColor: border,
+                    // Android: sub-pixel gaps between segment Views and the
+                    // inner edge of borderWidth show through as background
+                    // slivers. Painting the container in the border color
+                    // makes any bleed read as the border itself.
+                    backgroundColor: border,
                     overflow: "hidden",
                     ...(isTight ? {alignSelf: "flex-start"} : null),
                 },
@@ -71,10 +76,11 @@ export default function Chip({height, border, borderWidth = 1, showDividers = tr
                 const variant = segment.textStyle ?? "label";
                 return (
                     <Fragment key={index}>
-                        {showDividers && index > 0 && <View style={{width: 1, backgroundColor: border}}/>}
+                        {showDividers && index > 0 && <View style={{width: 1, alignSelf: "stretch", backgroundColor: border}}/>}
                         <View
                             style={{
                                 justifyContent: "center",
+                                alignSelf: "stretch",
                                 paddingHorizontal: segment.paddingHorizontal ?? 8,
                                 backgroundColor: segment.background,
                             }}

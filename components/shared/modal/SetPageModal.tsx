@@ -21,6 +21,12 @@ function SetPageModalBody({
     const theme = useTheme();
     const [value, setValue] = useState(initialValue);
 
+    const submit = () => {
+        const parsed = parseInt(value, 10);
+        const safe = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
+        onSubmit(Math.max(1, Math.min(maxPage, safe)));
+    };
+
     return (
         <View className="w-full p-5 gap-2.5" style={{backgroundColor: theme.background}}>
             <Text className="text-base leading-6">Set page</Text>
@@ -29,15 +35,14 @@ function SetPageModalBody({
                 value={value}
                 onChangeText={setValue}
                 keyboardType="numeric"
+                returnKeyType="go"
+                onSubmitEditing={submit}
+                autoFocus
             />
             <Button
                 className="h-10 px-2.5"
                 aria-valuemin={1}
-                onPress={() => {
-                    const parsed = parseInt(value, 10);
-                    const safe = Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
-                    onSubmit(Math.max(1, Math.min(maxPage, safe)));
-                }}
+                onPress={submit}
             >
                 <Text className="font-bold">OK</Text>
             </Button>

@@ -40,6 +40,7 @@ const GdDifficultyItemInner = ({difficulty}: GdDifficultyProps) => {
             border="#000000"
             borderWidth={2}
             showDividers={false}
+            layout="tight"
             segments={[
                 {text: difficulty.type, background: typeColor, textColor: "#ffffff", textStyle: "gd", paddingHorizontal: 4},
                 {text: difficulty.difficulty, background: difficultyColor, textColor: "#ffffff", textStyle: "gd", paddingHorizontal: 4},
