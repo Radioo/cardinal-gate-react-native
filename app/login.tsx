@@ -16,7 +16,6 @@ import {DEFAULT_ENVIRONMENT_ID, ENVIRONMENTS, EnvironmentId, getApiUrl, getEnvir
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import useProfiles from "@/hooks/useProfiles";
 import useActiveProfile from "@/hooks/useActiveProfile";
-import useTheme from "@/hooks/useTheme";
 
 export default function LoginScreen() {
     const passwordRef = useRef<TextInputInstance>(null);
@@ -25,7 +24,6 @@ export default function LoginScreen() {
     const activeProfile = useActiveProfile();
     const [environmentId, setEnvironmentId] = useState<EnvironmentId>(activeProfile?.environmentId ?? DEFAULT_ENVIRONMENT_ID);
     const profiles = useProfiles();
-    const theme = useTheme();
     const environment = getEnvironment(environmentId) ?? ENVIRONMENTS[0];
     const [form, setForm] = useState({
         username: "",
@@ -60,7 +58,6 @@ export default function LoginScreen() {
                 username: form.username,
                 token: response.token,
             });
-            displayMessage(MessageSeverity.SUCCESS, "Login successful");
             router.replace("/main/home");
         } catch (error) {
             displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Login failed");
@@ -72,83 +69,89 @@ export default function LoginScreen() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
-            <View className="flex-1 justify-center items-center gap-5">
+            <View className="flex-1 justify-center items-center gap-10">
                 <Logo width="50%" height="25%"/>
-                <View className="w-1/2 min-w-[300px] max-w-[400px]">
-                    <Select
-                        value={{value: environment.id, label: environment.name}}
-                        onValueChange={(option) => {
-                            if (option) setEnvironmentId(option.value as EnvironmentId);
-                        }}
-                    >
-                        <SelectTrigger
-                            accessibilityLabel="Environment"
-                            className="border border-primary w-full"
-                            style={{backgroundColor: theme.background}}
+                <View className="w-1/2 min-w-[300px] max-w-[400px] gap-4">
+                    <View className="gap-1.5">
+                        <Text nativeID="environment-label" variant="small" className="text-muted-foreground">Environment</Text>
+                        <Select
+                            value={{value: environment.id, label: environment.name}}
+                            onValueChange={(option) => {
+                                if (option) setEnvironmentId(option.value as EnvironmentId);
+                            }}
                         >
-                            <SelectValue placeholder="Environment"/>
-                        </SelectTrigger>
-                        <SelectContent>
-                            {ENVIRONMENTS.map((env) => (
-                                <SelectItem key={env.id} value={env.id} label={env.name}/>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </View>
-                <Input value={form.username}
-                                 onChangeText={(text) => handleInputChange("username", text)}
-                                 placeholder="Username or email"
-                                 autoCapitalize="none"
-                                 textContentType="username"
-                                 returnKeyType="next"
-                                 onSubmitEditing={() => passwordRef.current?.focus()}
-                                 blurOnSubmit={false}
-                                 className="border-primary w-1/2 min-w-[300px] max-w-[400px]"
-                />
-                <Input ref={passwordRef}
-                                 value={form.password}
-                                 onChangeText={(text) => handleInputChange("password", text)}
-                                 placeholder="Password"
-                                 autoCapitalize="none"
-                                 textContentType="password"
-                                 secureTextEntry={true}
-                                 returnKeyType="next"
-                                 onSubmitEditing={() => totpRef.current?.focus()}
-                                 blurOnSubmit={false}
-                                 className="border-primary w-1/2 min-w-[300px] max-w-[400px]"
-                />
-                <Input ref={totpRef}
-                                 value={form.totpCode}
-                                 onChangeText={(text) => handleInputChange("totpCode", text)}
-                                 placeholder="TOTP code (if enabled)"
-                                 autoCapitalize="none"
-                                 keyboardType="number-pad"
-                                 textContentType="oneTimeCode"
-                                 returnKeyType="go"
-                                 onSubmitEditing={login}
-                                 className="border-primary w-1/2 min-w-[300px] max-w-[400px]"
-                />
-                <Button
-                    className="h-10 px-2.5 w-1/2 min-w-[300px] max-w-[400px]"
-                    disabled={loading}
-                    onPress={login}
-                >
-                    {loading ? (
-                        <InlineSpinner />
-                    ) : (
-                        <Text className="font-bold">Login</Text>
-                    )}
-                </Button>
-                {profiles.length > 0 && (
+                            <SelectTrigger aria-labelledby="environment-label">
+                                <SelectValue placeholder="Environment"/>
+                            </SelectTrigger>
+                            <SelectContent>
+                                {ENVIRONMENTS.map((env) => (
+                                    <SelectItem key={env.id} value={env.id} label={env.name}/>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </View>
+                    <View className="gap-1.5">
+                        <Text nativeID="username-label" variant="small" className="text-muted-foreground">Username or email</Text>
+                        <Input value={form.username}
+                               aria-labelledby="username-label"
+                               onChangeText={(text) => handleInputChange("username", text)}
+                               autoCapitalize="none"
+                               textContentType="username"
+                               returnKeyType="next"
+                               onSubmitEditing={() => passwordRef.current?.focus()}
+                               blurOnSubmit={false}
+                        />
+                    </View>
+                    <View className="gap-1.5">
+                        <Text nativeID="password-label" variant="small" className="text-muted-foreground">Password</Text>
+                        <Input ref={passwordRef}
+                               aria-labelledby="password-label"
+                               value={form.password}
+                               onChangeText={(text) => handleInputChange("password", text)}
+                               autoCapitalize="none"
+                               textContentType="password"
+                               secureTextEntry={true}
+                               returnKeyType="next"
+                               onSubmitEditing={() => totpRef.current?.focus()}
+                               blurOnSubmit={false}
+                        />
+                    </View>
+                    <View className="gap-1.5">
+                        <Text nativeID="totp-label" variant="small" className="text-muted-foreground">TOTP code</Text>
+                        <Input ref={totpRef}
+                               aria-labelledby="totp-label"
+                               value={form.totpCode}
+                               onChangeText={(text) => handleInputChange("totpCode", text)}
+                               placeholder="Only if enabled"
+                               autoCapitalize="none"
+                               keyboardType="number-pad"
+                               textContentType="oneTimeCode"
+                               returnKeyType="go"
+                               onSubmitEditing={login}
+                        />
+                    </View>
                     <Button
-                        variant="ghost"
-                        className="h-10 px-2.5 w-1/2 min-w-[300px] max-w-[400px]"
+                        className="h-10 px-2.5 mt-2"
                         disabled={loading}
-                        onPress={() => router.replace("/profiles")}
+                        onPress={login}
                     >
-                        <Text>Back to saved accounts</Text>
+                        {loading ? (
+                            <InlineSpinner />
+                        ) : (
+                            <Text className="font-bold">Login</Text>
+                        )}
                     </Button>
-                )}
+                    {profiles.length > 0 && (
+                        <Button
+                            variant="ghost"
+                            className="h-10 px-2.5"
+                            disabled={loading}
+                            onPress={() => router.replace("/profiles")}
+                        >
+                            <Text>Back to saved accounts</Text>
+                        </Button>
+                    )}
+                </View>
             </View>
         </>
     );

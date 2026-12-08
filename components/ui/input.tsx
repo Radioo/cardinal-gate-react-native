@@ -3,6 +3,15 @@ import {cn} from '@/lib/utils';
 import {Platform, TextInput, type TextInputInstance, type TextInputProps} from 'react-native';
 import {useColorScheme} from '@/hooks/useColorScheme';
 
+const fieldClassName = cn(
+    'border-input bg-background dark:bg-secondary h-10 w-full min-w-0 flex-row items-center rounded-none border px-3 shadow-sm shadow-black/5 sm:h-9',
+    Platform.select({
+        web: 'outline-none transition-[color,box-shadow] focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+    })
+);
+
+const fieldTextClassName = cn('text-foreground text-base', Platform.select({web: 'md:text-sm'}));
+
 const Input = forwardRef<TextInputInstance, TextInputProps>(({className, placeholderTextColor, ...props}, ref) => {
     const colorScheme = useColorScheme();
     const defaultPlaceholderColor = colorScheme === 'dark' ? 'hsla(200, 4%, 93%, 0.5)' : undefined;
@@ -12,7 +21,9 @@ const Input = forwardRef<TextInputInstance, TextInputProps>(({className, placeho
             ref={ref}
             placeholderTextColor={placeholderTextColor ?? defaultPlaceholderColor}
             className={cn(
-                'dark:bg-secondary border-input bg-background text-foreground flex h-10 w-full min-w-0 flex-row items-center rounded-none border px-3 py-1 text-base leading-5 shadow-sm shadow-black/5 sm:h-9',
+                fieldClassName,
+                fieldTextClassName,
+                'py-1 leading-5 focus:border-ring',
                 props.editable === false &&
                     cn(
                         'opacity-50',
@@ -20,8 +31,7 @@ const Input = forwardRef<TextInputInstance, TextInputProps>(({className, placeho
                     ),
                 Platform.select({
                     web: cn(
-                        'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground outline-none transition-[color,box-shadow] md:text-sm',
-                        'focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px]',
+                        'placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground',
                         'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive'
                     ),
                     native: 'placeholder:text-muted-foreground/50',
@@ -34,4 +44,4 @@ const Input = forwardRef<TextInputInstance, TextInputProps>(({className, placeho
 });
 Input.displayName = "Input";
 
-export {Input};
+export {Input, fieldClassName, fieldTextClassName};

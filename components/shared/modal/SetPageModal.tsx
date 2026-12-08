@@ -31,7 +31,6 @@ function SetPageModalBody({
         <View className="w-full p-5 gap-2.5" style={{backgroundColor: theme.background}}>
             <Text className="text-base leading-6">Set page</Text>
             <Input
-                className="border-primary"
                 value={value}
                 onChangeText={setValue}
                 keyboardType="numeric"

@@ -63,7 +63,7 @@ describe("LoginScreen", () => {
     it("renders password field with secureTextEntry", async () => {
         const nodes = await getTree();
         const inputs = findAllInArray(nodes, n => n.type === "TextInput");
-        const passwordInput = inputs.find(n => n.props.placeholder === "Password");
+        const passwordInput = inputs.find(n => n.props["aria-labelledby"] === "password-label");
         expect(passwordInput).toBeDefined();
         expect(passwordInput?.props.secureTextEntry).toBe(true);
     });
@@ -71,7 +71,7 @@ describe("LoginScreen", () => {
     it("renders username field with autoCapitalize none", async () => {
         const nodes = await getTree();
         const inputs = findAllInArray(nodes, n => n.type === "TextInput");
-        const usernameInput = inputs.find(n => n.props.placeholder === "Username or email");
+        const usernameInput = inputs.find(n => n.props["aria-labelledby"] === "username-label");
         expect(usernameInput).toBeDefined();
         expect(usernameInput?.props.autoCapitalize).toBe("none");
     });
@@ -81,8 +81,8 @@ describe("LoginScreen", () => {
         mockFetchApi.mockResolvedValueOnce({account_id: 42, token: "test-token-123"});
 
         await render(<LoginScreen />);
-        await fireEvent.changeText(screen.getByPlaceholderText("Username or email"), "testuser");
-        await fireEvent.changeText(screen.getByPlaceholderText("Password"), "testpass");
+        await fireEvent.changeText(screen.getByLabelText("Username or email"), "testuser");
+        await fireEvent.changeText(screen.getByLabelText("Password"), "testpass");
         await fireEvent.press(screen.getByText("Login"));
 
         await waitFor(() => {
@@ -92,7 +92,7 @@ describe("LoginScreen", () => {
                 {skipAuth: true, skipRootUrl: true},
             );
         });
-        expect(displayMessage).toHaveBeenCalledWith(MessageSeverity.SUCCESS, "Login successful");
+        expect(displayMessage).not.toHaveBeenCalled();
         expect(addProfile).toHaveBeenCalledWith({environmentId: "dev", accountId: 42, username: "testuser", token: "test-token-123"});
         expect(router.replace).toHaveBeenCalledWith("/main/home");
     });
@@ -102,8 +102,8 @@ describe("LoginScreen", () => {
         mockFetchApi.mockRejectedValueOnce(new Error("Invalid credentials"));
 
         await render(<LoginScreen />);
-        await fireEvent.changeText(screen.getByPlaceholderText("Username or email"), "baduser");
-        await fireEvent.changeText(screen.getByPlaceholderText("Password"), "badpass");
+        await fireEvent.changeText(screen.getByLabelText("Username or email"), "baduser");
+        await fireEvent.changeText(screen.getByLabelText("Password"), "badpass");
         await fireEvent.press(screen.getByText("Login"));
 
         await waitFor(() => {
@@ -127,7 +127,7 @@ describe("LoginScreen", () => {
 
         await render(<LoginScreen />);
         await fireEvent.press(screen.getByText("option:Nageki"));
-        await fireEvent.changeText(screen.getByPlaceholderText("Username or email"), "alice");
+        await fireEvent.changeText(screen.getByLabelText("Username or email"), "alice");
         await fireEvent.press(screen.getByText("Login"));
 
         await waitFor(() => expect(addProfile).toHaveBeenCalled());

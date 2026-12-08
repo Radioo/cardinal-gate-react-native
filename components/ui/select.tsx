@@ -4,6 +4,7 @@ import {Platform, StyleSheet, View} from 'react-native';
 import {ChevronDown, Check} from 'lucide-react-native';
 import {Icon} from '@/components/ui/icon';
 import usePrimaryColorVars from '@/hooks/usePrimaryColorVars';
+import {fieldClassName, fieldTextClassName} from '@/components/ui/input';
 
 const Select = SelectPrimitive.Root;
 
@@ -11,14 +12,15 @@ function SelectTrigger({className, children, ...props}: React.ComponentPropsWith
     return (
         <SelectPrimitive.Trigger
             className={cn(
-                'flex-row items-center justify-between px-3 py-2.5 bg-background',
-                Platform.select({web: 'outline-none cursor-pointer'}),
+                fieldClassName,
+                'justify-between',
+                Platform.select({web: 'cursor-pointer'}),
                 className,
             )}
             {...props}
         >
             {children as React.ReactNode}
-            <Icon as={ChevronDown} className="text-foreground opacity-50" size={16}/>
+            <Icon as={ChevronDown} className="text-muted-foreground" size={16}/>
         </SelectPrimitive.Trigger>
     );
 }
@@ -26,7 +28,7 @@ function SelectTrigger({className, children, ...props}: React.ComponentPropsWith
 function SelectValue({className, ...props}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Value>) {
     return (
         <SelectPrimitive.Value
-            className={cn('text-base text-foreground', className)}
+            className={cn(fieldTextClassName, className)}
             {...props}
         />
     );
@@ -34,17 +36,19 @@ function SelectValue({className, ...props}: React.ComponentPropsWithoutRef<typeo
 
 function SelectContent({className, children, ...props}: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content>) {
     const dynamicVars = usePrimaryColorVars();
+    const rootContext = SelectPrimitive.useRootContext();
+    const triggerWidth = 'triggerPosition' in rootContext ? rootContext.triggerPosition?.width : undefined;
 
     return (
         <SelectPrimitive.Portal>
             <SelectPrimitive.Overlay className="absolute bottom-0 left-0 right-0 top-0" style={styles.overlay}>
                 <SelectPrimitive.Content
                     className={cn(
-                        'bg-popover border-border border rounded-sm shadow-md',
-                        Platform.select({web: 'animate-in fade-in-0 zoom-in-95'}),
+                        'bg-popover border-input border rounded-sm shadow-lg shadow-black/40',
+                        Platform.select({web: 'min-w-[var(--radix-select-trigger-width)] animate-in fade-in-0 zoom-in-95'}),
                         className,
                     )}
-                    style={dynamicVars}
+                    style={{...dynamicVars, ...(triggerWidth ? {minWidth: triggerWidth} : {})}}
                     position="popper"
                     sideOffset={4}
                     {...props}

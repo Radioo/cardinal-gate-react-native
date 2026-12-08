@@ -4,6 +4,7 @@ import {makeProfile, setProfiles} from "../helpers/profiles";
 
 import ProfilesScreen from "@/app/profiles";
 import {useProfileStore} from "@/store/profiles";
+import {displayMessage} from "@/lib/notifications";
 
 const mockReplace = jest.fn();
 const mockPush = jest.fn();
@@ -43,6 +44,7 @@ describe("ProfilesScreen", () => {
         await fireEvent.press(screen.getByLabelText("Remove alice"));
         await waitFor(() => expect(screen.queryByText("alice")).toBeNull());
         expect(useProfileStore.getState().profiles.map((p) => p.id)).toEqual(["nageki_2"]);
+        expect(displayMessage).not.toHaveBeenCalled();
     });
 
     it("opens the login screen to add an account", async () => {

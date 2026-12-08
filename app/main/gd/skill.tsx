@@ -8,7 +8,6 @@ import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
 import GdTotalSkill from "@/components/gd/GdTotalSkill";
 import {GdGameMode} from "@/enums/gd-game-mode";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
-import useTheme from "@/hooks/useTheme";
 import TabScreenInset from "@/components/shared/layout/TabScreenInset";
 
 export default function Skill() {
@@ -16,7 +15,6 @@ export default function Skill() {
     const profileQuery = useGdProfile();
     const selectedVersion = profileQuery.data?.games[selectedGameIndex]?.version;
     const skillQuery = useGdSkill(selectedVersion);
-    const theme = useTheme();
 
     if (profileQuery.isPending) return <FullScreenLoader/>;
     if (profileQuery.isError) return <ErrorScreen error={profileQuery.error} onRetry={profileQuery.refetch}/>;
@@ -30,24 +28,26 @@ export default function Skill() {
 
     return (
         <TabScreenInset edges={["top"]} style={{flex: 1}}>
-            <Select
-                value={selectedOption}
-                onValueChange={(option) => {
-                    if (option) setSelectedGameIndex(Number(option.value));
-                }}
-            >
-                <SelectTrigger style={{backgroundColor: theme.background}}>
-                    <SelectValue placeholder="Select version"/>
-                </SelectTrigger>
-                <SelectContent>
-                    {games.map((game, index) => (
-                        <SelectItem key={index.toString()} value={index.toString()} label={game.name}/>
-                    ))}
-                </SelectContent>
-            </Select>
-            <View className="flex-row" style={{backgroundColor: theme.background}}>
-                <GdTotalSkill name="🥁 Skill" skill={drumSkill.skill} allMusicSkill={drumSkill.all_music_skill}/>
-                <GdTotalSkill name="🎸 Skill" skill={guitarSkill.skill} allMusicSkill={guitarSkill.all_music_skill}/>
+            <View className="px-2.5 pt-2.5 pb-1 gap-2.5">
+                <Select
+                    value={selectedOption}
+                    onValueChange={(option) => {
+                        if (option) setSelectedGameIndex(Number(option.value));
+                    }}
+                >
+                    <SelectTrigger accessibilityLabel="Game version">
+                        <SelectValue placeholder="Select version"/>
+                    </SelectTrigger>
+                    <SelectContent>
+                        {games.map((game, index) => (
+                            <SelectItem key={index.toString()} value={index.toString()} label={game.name}/>
+                        ))}
+                    </SelectContent>
+                </Select>
+                <View className="flex-row gap-2.5">
+                    <GdTotalSkill name="🥁 Skill" skill={drumSkill.skill} allMusicSkill={drumSkill.all_music_skill}/>
+                    <GdTotalSkill name="🎸 Skill" skill={guitarSkill.skill} allMusicSkill={guitarSkill.all_music_skill}/>
+                </View>
             </View>
             <GdSkillTabs data={skillQuery.data}/>
         </TabScreenInset>

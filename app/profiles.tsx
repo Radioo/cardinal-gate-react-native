@@ -4,6 +4,7 @@ import {Check, Trash2, UserPlus} from "lucide-react-native";
 import Logo from "@/assets/svg/Logo";
 import {Button} from "@/components/ui/button";
 import {Text} from "@/components/ui/text";
+import {Icon} from "@/components/ui/icon";
 import useProfiles from "@/hooks/useProfiles";
 import useActiveProfile from "@/hooks/useActiveProfile";
 import useTheme from "@/hooks/useTheme";
@@ -30,7 +31,6 @@ export default function ProfilesScreen() {
     const remove = async (profile: Profile) => {
         try {
             await removeProfile(profile.id);
-            displayMessage(MessageSeverity.SUCCESS, `Removed ${profile.username}`);
         } catch (error) {
             displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Failed to remove account");
         }
@@ -81,7 +81,7 @@ export default function ProfilesScreen() {
                     })}
                 </View>
                 <Button className={`h-10 px-2.5 flex-row gap-2 ${WIDTH_CLASSES}`} onPress={() => router.push("/login")}>
-                    <UserPlus size={18} color="#fff"/>
+                    <Icon as={UserPlus} size={18} className="text-primary-foreground"/>
                     <Text className="font-bold">Add account</Text>
                 </Button>
             </ScrollView>

@@ -131,12 +131,15 @@ describe("darkenHex", () => {
 });
 
 describe("buildPrimaryColorVars", () => {
-    it("returns all four CSS custom properties", () => {
+    it("returns the primary-derived CSS custom properties", () => {
         const result = buildPrimaryColorVars("#e6832a", false);
         expect(result).toHaveProperty("--primary");
         expect(result).toHaveProperty("--primary-surface");
-        expect(result).toHaveProperty("--input");
         expect(result).toHaveProperty("--ring");
+    });
+
+    it("leaves the input border neutral", () => {
+        expect(buildPrimaryColorVars("#e6832a", false)).not.toHaveProperty("--input");
     });
 
     it("uses lighten for light mode surface", () => {
@@ -145,9 +148,8 @@ describe("buildPrimaryColorVars", () => {
         expect(light["--primary-surface"]).not.toBe(dark["--primary-surface"]);
     });
 
-    it("primary, input, and ring share the same value", () => {
+    it("primary and ring share the same value", () => {
         const result = buildPrimaryColorVars("#e6832a", false);
-        expect(result["--primary"]).toBe(result["--input"]);
         expect(result["--primary"]).toBe(result["--ring"]);
     });
 });

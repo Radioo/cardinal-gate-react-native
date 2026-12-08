@@ -22,6 +22,7 @@ import {registerToastHandler} from "@/lib/notifications";
 import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
+import {colorScheme} from "nativewind";
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     return (
@@ -55,6 +56,12 @@ export default function Layout() {
     }, []);
 
     useEffect(removeWebLoader, []);
+
+    useEffect(() => {
+        if (Platform.OS === "web") {
+            colorScheme.set(isDark ? "dark" : "light");
+        }
+    }, [isDark]);
 
     const navTheme = useMemo(() => getNavTheme(primaryColor, isDark), [primaryColor, isDark]);
 

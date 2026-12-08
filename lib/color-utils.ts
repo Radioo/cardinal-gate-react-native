@@ -108,7 +108,6 @@ export function buildPrimaryColorVars(primaryColor: string, isDark: boolean): Re
         "--primary-surface": isDark
             ? darkenToHslVar(primaryColor, 0.4)
             : lightenToHslVar(primaryColor, 0.4),
-        "--input": hexToHslVar(primaryColor),
         "--ring": hexToHslVar(primaryColor),
     };
 }
