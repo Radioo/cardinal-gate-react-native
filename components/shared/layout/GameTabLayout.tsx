@@ -1,6 +1,7 @@
 import {View} from "react-native";
 import {NativeTabs} from "expo-router/native-tabs";
 import useTheme from "@/hooks/useTheme";
+import {hexToRgba} from "@/lib/color-utils";
 import GradientBackground from "@/components/shared/GradientBackground";
 import {DEFAULT_GAME_TABS, type GameTabLayoutProps} from "./game-tabs";
 
@@ -17,6 +18,12 @@ export default function GameTabLayout({tabs = DEFAULT_GAME_TABS}: GameTabLayoutP
             <GradientBackground />
             <NativeTabs
                 tintColor={theme.primary}
+                // Android's Material bar otherwise takes its surface and active-tab pill
+                // colours from the system's dynamic palette (often blue). On iOS 26 the
+                // system draws the glass bar and ignores these.
+                backgroundColor={theme.background}
+                indicatorColor={theme.primarySurface}
+                rippleColor={hexToRgba(theme.primary, 0.2)}
                 // The native tab controller paints the system background behind the
                 // screens on iOS unless it is given a colour of its own.
                 unstable_nativeProps={{nativeContainerStyle: {backgroundColor: "transparent"}}}

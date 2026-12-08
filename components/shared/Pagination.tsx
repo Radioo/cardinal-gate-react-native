@@ -110,7 +110,7 @@ export default function Pagination({
     const slots = buildSlots(currentPage, stableTotalPages);
 
     return (
-        <View style={[styles.root, {backgroundColor: theme.background}]}>
+        <View style={styles.root}>
             <View style={[styles.row, isLoading && styles.loadingRow]}>
                 {/* Previous */}
                 <Button
