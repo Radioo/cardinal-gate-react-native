@@ -38,10 +38,11 @@ jobs:
         uses: expo/expo-github-action@v9
         with:
           eas-version: 28.2.0
-          token: ${{ secrets.EXPO_TOKEN }}
 
       - name: Build web app
         run: npx expo export --platform web
 
       - name: Deploy web app
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
         run: eas deploy --prod
