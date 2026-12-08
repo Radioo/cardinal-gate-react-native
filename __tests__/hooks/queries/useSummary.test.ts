@@ -25,11 +25,11 @@ describe('useSummary', () => {
         );
         expect(fetchApi).toHaveBeenCalledWith('/api2/summary');
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
-    it('is exported as default function', () => {
+    it('is exported as default function', async () => {
         expect(typeof useSummary).toBe('function');
     });
 });

@@ -72,14 +72,14 @@ describe('PrimaryColorSetting', () => {
     it('calls onClose when Cancel is pressed', async () => {
         const onClose = jest.fn();
         await render(<PrimaryColorSetting visible={true} onClose={onClose} />);
-        fireEvent.press(screen.getByText('Cancel'));
+        await fireEvent.press(screen.getByText('Cancel'));
         expect(onClose).toHaveBeenCalled();
     });
 
     it('calls setPrimaryColor and onClose when Apply is pressed', async () => {
         const onClose = jest.fn();
         await render(<PrimaryColorSetting visible={true} onClose={onClose} />);
-        fireEvent.press(screen.getByText('Apply'));
+        await fireEvent.press(screen.getByText('Apply'));
         expect(mockSetPrimaryColor).toHaveBeenCalledWith('#f28b28');
         expect(onClose).toHaveBeenCalled();
     });
@@ -101,8 +101,8 @@ describe('PrimaryColorSetting', () => {
         const onClose = jest.fn();
         await render(<PrimaryColorSetting visible={true} onClose={onClose} />);
 
-        fireEvent.press(screen.getByText('Use Material You Color'));
-        fireEvent.press(screen.getByText('Apply'));
+        await fireEvent.press(screen.getByText('Use Material You Color'));
+        await fireEvent.press(screen.getByText('Apply'));
 
         expect(mockSetPrimaryColor).toHaveBeenCalledWith('#5B5EA6');
         expect(onClose).toHaveBeenCalled();

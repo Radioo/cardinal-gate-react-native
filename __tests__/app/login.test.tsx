@@ -107,9 +107,9 @@ describe('LoginScreen', () => {
         mockFetchApi.mockResolvedValueOnce({account_id: 42, token: 'test-token-123'});
 
         await render(<LoginScreen />);
-        fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'testuser');
-        fireEvent.changeText(screen.getByPlaceholderText('Password'), 'testpass');
-        fireEvent.press(screen.getByText('Login'));
+        await fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'testuser');
+        await fireEvent.changeText(screen.getByPlaceholderText('Password'), 'testpass');
+        await fireEvent.press(screen.getByText('Login'));
 
         await waitFor(() => {
             expect(mockFetchApi).toHaveBeenCalledWith(
@@ -128,9 +128,9 @@ describe('LoginScreen', () => {
         mockFetchApi.mockRejectedValueOnce(new Error('Invalid credentials'));
 
         await render(<LoginScreen />);
-        fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'baduser');
-        fireEvent.changeText(screen.getByPlaceholderText('Password'), 'badpass');
-        fireEvent.press(screen.getByText('Login'));
+        await fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'baduser');
+        await fireEvent.changeText(screen.getByPlaceholderText('Password'), 'badpass');
+        await fireEvent.press(screen.getByText('Login'));
 
         await waitFor(() => {
             expect(displayMessage).toHaveBeenCalledWith(MessageSeverity.ERROR, 'Invalid credentials');
@@ -152,9 +152,9 @@ describe('LoginScreen', () => {
         mockFetchApi.mockResolvedValueOnce({account_id: 7, token: 't'});
 
         await render(<LoginScreen />);
-        fireEvent.press(screen.getByText('option:Nageki'));
-        fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'alice');
-        fireEvent.press(screen.getByText('Login'));
+        await fireEvent.press(screen.getByText('option:Nageki'));
+        await fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'alice');
+        await fireEvent.press(screen.getByText('Login'));
 
         await waitFor(() => expect(addProfile).toHaveBeenCalled());
         expect(mockFetchApi.mock.calls[0][0]).toBe('https://nageki-cg.net/api/old_api/api2/authorize');
@@ -167,7 +167,7 @@ describe('LoginScreen', () => {
 
         await act(async () => setProfiles([makeProfile('dev', 1)]));
         await render(<LoginScreen />);
-        fireEvent.press(screen.getByText('Back to saved accounts'));
+        await fireEvent.press(screen.getByText('Back to saved accounts'));
         expect(router.replace).toHaveBeenCalledWith('/profiles');
     });
 });

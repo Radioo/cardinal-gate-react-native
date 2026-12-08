@@ -16,7 +16,7 @@ jest.mock('@/components/shared/modal/SetPageModal', () => {
 });
 
 describe('buildSlots', () => {
-    it('always returns exactly SLOT_COUNT slots', () => {
+    it('always returns exactly SLOT_COUNT slots', async () => {
         expect(buildSlots(1, 1)).toHaveLength(SLOT_COUNT);
         expect(buildSlots(1, 5)).toHaveLength(SLOT_COUNT);
         expect(buildSlots(1, 100)).toHaveLength(SLOT_COUNT);
@@ -25,19 +25,19 @@ describe('buildSlots', () => {
         expect(buildSlots(1, 0)).toHaveLength(SLOT_COUNT);
     });
 
-    it('returns all pages with empty padding when total <= 7', () => {
+    it('returns all pages with empty padding when total <= 7', async () => {
         const slots = buildSlots(1, 5);
         const pages = slots.filter(s => s.type === 'page').map(s => s.type === 'page' ? s.page : null);
         expect(pages).toEqual([1, 2, 3, 4, 5]);
         expect(slots.filter(s => s.type === 'empty')).toHaveLength(2);
     });
 
-    it('returns all empty slots when total is 0', () => {
+    it('returns all empty slots when total is 0', async () => {
         const slots = buildSlots(1, 0);
         expect(slots.every(s => s.type === 'empty')).toBe(true);
     });
 
-    it('shows near-start pattern: 1 2 3 4 5 … N', () => {
+    it('shows near-start pattern: 1 2 3 4 5 … N', async () => {
         const slots = buildSlots(2, 20);
         const types = slots.map(s => s.type);
         expect(types).toEqual(['page', 'page', 'page', 'page', 'page', 'ellipsis', 'page']);
@@ -45,7 +45,7 @@ describe('buildSlots', () => {
         expect(pages).toEqual([1, 2, 3, 4, 5, 20]);
     });
 
-    it('shows middle pattern: 1 … X-1 X X+1 … N', () => {
+    it('shows middle pattern: 1 … X-1 X X+1 … N', async () => {
         const slots = buildSlots(10, 20);
         const types = slots.map(s => s.type);
         expect(types).toEqual(['page', 'ellipsis', 'page', 'page', 'page', 'ellipsis', 'page']);
@@ -53,7 +53,7 @@ describe('buildSlots', () => {
         expect(pages).toEqual([1, 9, 10, 11, 20]);
     });
 
-    it('shows near-end pattern: 1 … N-4 N-3 N-2 N-1 N', () => {
+    it('shows near-end pattern: 1 … N-4 N-3 N-2 N-1 N', async () => {
         const slots = buildSlots(19, 20);
         const types = slots.map(s => s.type);
         expect(types).toEqual(['page', 'ellipsis', 'page', 'page', 'page', 'page', 'page']);
@@ -61,14 +61,14 @@ describe('buildSlots', () => {
         expect(pages).toEqual([1, 16, 17, 18, 19, 20]);
     });
 
-    it('handles exactly 7 pages without ellipsis', () => {
+    it('handles exactly 7 pages without ellipsis', async () => {
         const slots = buildSlots(4, 7);
         expect(slots.every(s => s.type === 'page')).toBe(true);
         const pages = slots.map(s => s.type === 'page' ? s.page : null);
         expect(pages).toEqual([1, 2, 3, 4, 5, 6, 7]);
     });
 
-    it('handles single page', () => {
+    it('handles single page', async () => {
         const slots = buildSlots(1, 1);
         expect(slots[0]).toEqual({type: 'page', page: 1});
         expect(slots.filter(s => s.type === 'empty')).toHaveLength(6);
@@ -86,7 +86,7 @@ describe('Pagination', () => {
     it('calls onPageChange when a page button is pressed', async () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={2} totalPages={5} onPageChange={onPageChange}/>);
-        fireEvent.press(screen.getByText('4'));
+        await fireEvent.press(screen.getByText('4'));
         expect(onPageChange).toHaveBeenCalledWith(4);
     });
 
@@ -94,7 +94,7 @@ describe('Pagination', () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={3} totalPages={5} onPageChange={onPageChange}/>);
         const buttons = screen.getAllByRole('button');
-        fireEvent.press(buttons[0]); // ChevronLeft (prev)
+        await fireEvent.press(buttons[0]); // ChevronLeft (prev)
         expect(onPageChange).toHaveBeenCalledWith(2);
     });
 
@@ -102,7 +102,7 @@ describe('Pagination', () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={3} totalPages={5} onPageChange={onPageChange}/>);
         const buttons = screen.getAllByRole('button');
-        fireEvent.press(buttons[buttons.length - 1]); // ChevronRight (next)
+        await fireEvent.press(buttons[buttons.length - 1]); // ChevronRight (next)
         expect(onPageChange).toHaveBeenCalledWith(4);
     });
 
@@ -110,7 +110,7 @@ describe('Pagination', () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={1} totalPages={5} onPageChange={onPageChange}/>);
         const buttons = screen.getAllByRole('button');
-        fireEvent.press(buttons[0]); // prev
+        await fireEvent.press(buttons[0]); // prev
         expect(onPageChange).not.toHaveBeenCalled();
     });
 
@@ -118,7 +118,7 @@ describe('Pagination', () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={5} totalPages={5} onPageChange={onPageChange}/>);
         const buttons = screen.getAllByRole('button');
-        fireEvent.press(buttons[buttons.length - 1]); // next
+        await fireEvent.press(buttons[buttons.length - 1]); // next
         expect(onPageChange).not.toHaveBeenCalled();
     });
 

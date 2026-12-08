@@ -1,4 +1,4 @@
-import React, {useRef, useState} from "react";
+import React, {useState} from "react";
 import {Pressable, StyleSheet, View} from "react-native";
 import {Button} from "@/components/ui/button";
 import {Text} from "@/components/ui/text";
@@ -98,11 +98,11 @@ export default function Pagination({
     // Remember the last known totalPages so the layout stays stable during loading.
     // When loading, totalPages often falls back to 1 (no data yet), which would
     // collapse the slot strip. Using the stale value keeps the skeleton in place.
-    const lastTotalPages = useRef(totalPages);
-    if (!isLoading && totalPages > 0) {
-        lastTotalPages.current = totalPages;
+    const [lastTotalPages, setLastTotalPages] = useState(totalPages);
+    if (!isLoading && totalPages > 0 && totalPages !== lastTotalPages) {
+        setLastTotalPages(totalPages);
     }
-    const stableTotalPages = isLoading ? lastTotalPages.current : totalPages;
+    const stableTotalPages = isLoading ? lastTotalPages : totalPages;
 
     const clampPage = (page: number) =>
         Math.max(1, Math.min(stableTotalPages, page));

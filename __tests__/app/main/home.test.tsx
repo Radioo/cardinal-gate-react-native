@@ -1,5 +1,4 @@
 import React from 'react';
-import {ScrollView} from 'react-native';
 import {render, screen} from '@testing-library/react-native';
 import {TestRendererJSON} from '../../helpers/types';
 import {findAll} from '../../helpers/tree-utils';
@@ -14,7 +13,7 @@ import Home from '@/app/main/home';
 describe('Home', () => {
     it('renders a ScrollView as root element', async () => {
         await render(<Home />);
-        expect(screen.UNSAFE_getByType(ScrollView)).toBeTruthy();
+        expect((screen.toJSON() as TestRendererJSON).type).toBe('RCTScrollView');
     });
 
     it('contains PlayCounts component', async () => {

@@ -1,4 +1,4 @@
-import {TextInput, View} from "react-native";
+import {type TextInputInstance, View} from "react-native";
 import InlineSpinner from "@/components/shared/feedback/InlineSpinner";
 import {useRef, useState} from "react";
 import Logo from "@/assets/svg/Logo";
@@ -19,8 +19,8 @@ import useActiveProfile from "@/hooks/useActiveProfile";
 import useTheme from "@/hooks/useTheme";
 
 export default function LoginScreen() {
-    const passwordRef = useRef<TextInput>(null);
-    const totpRef = useRef<TextInput>(null);
+    const passwordRef = useRef<TextInputInstance>(null);
+    const totpRef = useRef<TextInputInstance>(null);
     const [loading, setLoading] = useState(false);
     const activeProfile = useActiveProfile();
     // Adding another account usually means the same environment as the current one.

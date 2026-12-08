@@ -48,7 +48,8 @@ export default function GameTabLayout({tabs = DEFAULT_TABS}: GameTabLayoutProps)
             {tabs.map(tab => (
                 <Tabs.Screen key={tab.name} name={tab.name} options={{
                     title: tab.title,
-                    tabBarIcon: ({color}) => tab.icon(color)
+                    // Tab bar colours here are plain strings (theme values), never PlatformColor.
+                    tabBarIcon: ({color}) => tab.icon(color as string)
                 }}/>
             ))}
         </Tabs>

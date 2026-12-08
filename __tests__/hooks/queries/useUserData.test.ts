@@ -25,7 +25,7 @@ describe('useUserData', () => {
         );
         expect(fetchApi).toHaveBeenCalledWith('/api2/me');
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 

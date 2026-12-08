@@ -30,11 +30,7 @@ describe('ToastItem', () => {
     it('calls onDismiss when dismiss button is pressed', async () => {
         const onDismiss = jest.fn();
         await render(<ToastItem {...defaultProps} onDismiss={onDismiss} />);
-        const dismissButtons = screen.root.findAll(
-            (node: {props: Record<string, unknown>}) => node.props.onPress === onDismiss
-        );
-        expect(dismissButtons.length).toBeGreaterThan(0);
-        fireEvent.press(dismissButtons[0]);
+        await fireEvent.press(screen.getByLabelText('Dismiss'));
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 

@@ -11,8 +11,8 @@ jest.mock('@/hooks/useTheme', () => ({
 }));
 
 describe('StatCell', () => {
-    it('renders the label and children', () => {
-        render(
+    it('renders the label and children', async () => {
+        await render(
             <StatCell label="GRADE">
                 <Text>AAA</Text>
             </StatCell>,
@@ -23,8 +23,8 @@ describe('StatCell', () => {
         expect(texts).toContain('AAA');
     });
 
-    it('applies center alignment by default', () => {
-        render(
+    it('applies center alignment by default', async () => {
+        await render(
             <StatCell label="SCORE">
                 <Text>123</Text>
             </StatCell>,
@@ -34,8 +34,8 @@ describe('StatCell', () => {
         expect(outer.props?.className).toContain('items-center');
     });
 
-    it('applies left alignment when requested', () => {
-        render(
+    it('applies left alignment when requested', async () => {
+        await render(
             <StatCell label="SCORE" align="left">
                 <Text>123</Text>
             </StatCell>,
@@ -45,8 +45,8 @@ describe('StatCell', () => {
         expect(outer.props?.className).toContain('items-start');
     });
 
-    it('applies right alignment when requested', () => {
-        render(
+    it('applies right alignment when requested', async () => {
+        await render(
             <StatCell label="SCORE" align="right">
                 <Text>123</Text>
             </StatCell>,

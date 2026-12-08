@@ -36,7 +36,7 @@ describe('usePullToRefresh', () => {
         const triggerEl = screen.getByTestId('trigger');
 
         await act(async () => {
-            fireEvent.press(triggerEl);
+            await fireEvent.press(triggerEl);
         });
 
         expect(refetch).toHaveBeenCalled();
@@ -49,7 +49,7 @@ describe('usePullToRefresh', () => {
         const refreshingEl = screen.getByTestId('refreshing');
 
         await act(async () => {
-            fireEvent.press(triggerEl);
+            await fireEvent.press(triggerEl);
         });
 
         await waitFor(() => expect(mockDisplayMessage).toHaveBeenCalled());

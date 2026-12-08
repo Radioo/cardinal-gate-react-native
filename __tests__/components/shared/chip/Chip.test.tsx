@@ -5,8 +5,8 @@ import {collectText} from '../../../helpers/tree-utils';
 import {TestRendererJSON} from '../../../helpers/types';
 
 describe('Chip', () => {
-    it('renders a single segment with label text', () => {
-        render(
+    it('renders a single segment with label text', async () => {
+        await render(
             <Chip
                 height={22}
                 border="#000"
@@ -17,8 +17,8 @@ describe('Chip', () => {
         expect(collectText(tree)).toContain('CLEAR');
     });
 
-    it('renders all segments in order', () => {
-        render(
+    it('renders all segments in order', async () => {
+        await render(
             <Chip
                 height={22}
                 border="#000"
@@ -36,8 +36,8 @@ describe('Chip', () => {
         expect(texts).toContain('07');
     });
 
-    it('applies the border color to the outer chip', () => {
-        render(
+    it('applies the border color to the outer chip', async () => {
+        await render(
             <Chip
                 height={22}
                 border="#ff0000"

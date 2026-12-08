@@ -33,21 +33,21 @@ describe('ProfilesScreen', () => {
 
     it('switches to an account and opens home', async () => {
         await render(<ProfilesScreen />);
-        fireEvent.press(screen.getByLabelText('Use bob on Nageki'));
+        await fireEvent.press(screen.getByLabelText('Use bob on Nageki'));
         expect(useProfileStore.getState().activeProfileId).toBe('nageki_2');
         expect(mockReplace).toHaveBeenCalledWith('/main/home');
     });
 
     it('removes an account', async () => {
         await render(<ProfilesScreen />);
-        fireEvent.press(screen.getByLabelText('Remove alice'));
+        await fireEvent.press(screen.getByLabelText('Remove alice'));
         await waitFor(() => expect(screen.queryByText('alice')).toBeNull());
         expect(useProfileStore.getState().profiles.map((p) => p.id)).toEqual(['nageki_2']);
     });
 
     it('opens the login screen to add an account', async () => {
         await render(<ProfilesScreen />);
-        fireEvent.press(screen.getByText('Add account'));
+        await fireEvent.press(screen.getByText('Add account'));
         expect(mockPush).toHaveBeenCalledWith('/login');
     });
 });

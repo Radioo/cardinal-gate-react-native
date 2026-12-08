@@ -11,6 +11,9 @@ jest.mock('expo-router', () => {
     return {
         Stack: (props: Record<string, unknown>) => createElement('View', {...props, testID: 'stack'}),
         ErrorBoundaryProps: {},
+        ThemeProvider: ({children}: {children: React.ReactNode}) => createElement('View', null, children),
+        DarkTheme: {colors: {}, fonts: {}},
+        DefaultTheme: {colors: {}, fonts: {}},
     };
 });
 
@@ -29,15 +32,6 @@ jest.mock('@/services/query-client', () => {
 jest.mock('react-native-safe-area-context', () => {
     const {createElement} = require('react');
     return {SafeAreaProvider: ({children}: {children: React.ReactNode}) => createElement('View', null, children)};
-});
-
-jest.mock('@react-navigation/native', () => {
-    const {createElement} = require('react');
-    return {
-        ThemeProvider: ({children}: {children: React.ReactNode}) => createElement('View', null, children),
-        DarkTheme: {},
-        DefaultTheme: {},
-    };
 });
 
 jest.mock('nativewind', () => ({

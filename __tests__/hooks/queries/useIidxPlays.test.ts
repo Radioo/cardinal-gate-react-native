@@ -31,7 +31,7 @@ describe('useIidxPlays', () => {
         );
         await waitFor(() => expect(mockFetchApi).toHaveBeenCalledWith('/api2/iidx/plays/3'));
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
@@ -67,7 +67,7 @@ describe('useIidxPlays', () => {
         expect(play.title).toBe('Wire Song Name');
         expect((play as IidxPlay & {name?: string}).name).toBeUndefined();
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 });

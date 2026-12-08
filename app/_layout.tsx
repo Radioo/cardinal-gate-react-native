@@ -1,9 +1,8 @@
 import "../global.css";
 
-import {ErrorBoundaryProps, router, Stack} from "expo-router";
+import {ErrorBoundaryProps, router, Stack, ThemeProvider} from "expo-router";
 import {GestureHandlerRootView} from "react-native-gesture-handler";
 import Toaster from "@/components/shared/feedback/Toaster";
-import {ThemeProvider} from "@react-navigation/native";
 import {StatusBar} from "expo-status-bar";
 import {KeyboardAvoidingView, Platform, View} from "react-native";
 import {useColorScheme as useSystemColorScheme} from "@/hooks/useColorScheme";

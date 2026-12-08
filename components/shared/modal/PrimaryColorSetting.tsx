@@ -34,7 +34,10 @@ type PrimaryColorSettingProps = {
 export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSettingProps) {
     const theme = useTheme();
     const {primaryColor, setPrimaryColor} = useThemeStore();
+    // The picker reports every change; keep the latest in a ref so dragging
+    // doesn't re-render, and hold the colour it starts from in state.
     const tempColor = useRef(primaryColor);
+    const [pickerStartColor, setPickerStartColor] = useState(primaryColor);
     const [pickerKey, setPickerKey] = useState(0);
     const materialYouAccent = useMaterialYouAccent();
 
@@ -50,13 +53,14 @@ export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSett
     const onApplyMaterialYou = () => {
         if (!materialYouAccent) return;
         tempColor.current = materialYouAccent;
+        setPickerStartColor(materialYouAccent);
         setPickerKey(k => k + 1);
     }
 
     return (
         <ModalBase visible={visible}>
             <View className="w-full p-5 gap-2.5" style={{backgroundColor: theme.background}}>
-                <ColorPicker key={pickerKey} style={pickerStyle} value={tempColor.current} onCompleteJS={onSelectColor}>
+                <ColorPicker key={pickerKey} style={pickerStyle} value={pickerStartColor} onCompleteJS={onSelectColor}>
                     <Preview style={squareCorners}/>
                     <Panel1 style={squareCorners} thumbInnerStyle={thumbStyle} thumbShape="rect"/>
                     <HueSlider style={squareCorners} thumbShape="rect"/>

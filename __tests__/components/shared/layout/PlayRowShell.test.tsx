@@ -6,8 +6,8 @@ import {collectText} from '../../../helpers/tree-utils';
 import {TestRendererJSON} from '../../../helpers/types';
 
 describe('PlayRowShell', () => {
-    it('renders the title and artist', () => {
-        render(
+    it('renders the title and artist', async () => {
+        await render(
             <PlayRowShell
                 title="Song Title"
                 artist="Some Artist"
@@ -22,8 +22,8 @@ describe('PlayRowShell', () => {
         expect(texts).toContain('Some Artist');
     });
 
-    it('omits the artist line when artist is not provided', () => {
-        render(
+    it('omits the artist line when artist is not provided', async () => {
+        await render(
             <PlayRowShell title="Solo Track" difficultyChip={<Text>D</Text>}>
                 <Text>stats</Text>
             </PlayRowShell>,
@@ -35,8 +35,8 @@ describe('PlayRowShell', () => {
         expect(texts.filter(t => t.includes('Some Artist'))).toEqual([]);
     });
 
-    it('renders the difficulty chip in the header', () => {
-        render(
+    it('renders the difficulty chip in the header', async () => {
+        await render(
             <PlayRowShell title="X" difficultyChip={<Text>CHIP_LABEL</Text>}>
                 <Text>stats</Text>
             </PlayRowShell>,
@@ -44,8 +44,8 @@ describe('PlayRowShell', () => {
         expect(screen.getByText('CHIP_LABEL')).toBeTruthy();
     });
 
-    it('renders headerExtra alongside the difficulty chip', () => {
-        render(
+    it('renders headerExtra alongside the difficulty chip', async () => {
+        await render(
             <PlayRowShell
                 title="X"
                 difficultyChip={<Text>CHIP</Text>}
@@ -57,8 +57,8 @@ describe('PlayRowShell', () => {
         expect(screen.getByText('EXTRA')).toBeTruthy();
     });
 
-    it('renders children in the body slot', () => {
-        render(
+    it('renders children in the body slot', async () => {
+        await render(
             <PlayRowShell title="X" difficultyChip={<Text>C</Text>}>
                 <Text>BODY_CONTENT</Text>
             </PlayRowShell>,

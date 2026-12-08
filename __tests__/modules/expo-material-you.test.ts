@@ -5,7 +5,7 @@ const mockGetAccentColor = jest.fn();
 jest.mock('@/modules/expo-material-you/src/ExpoMaterialYouModule', () => ({
     __esModule: true,
     default: {getAccentColor: (...args: unknown[]) => mockGetAccentColor(...args)},
-}), {virtual: true});
+}));
 
 import {getMaterialYouAccent} from '@/modules/expo-material-you/src';
 

@@ -14,7 +14,7 @@ function TestComponent({onResult}: {onResult: (data: {isPending: boolean; isSucc
 }
 
 describe('useApiQuery', () => {
-    it('is exported as default function', () => {
+    it('is exported as default function', async () => {
         expect(typeof useApiQuery).toBe('function');
     });
 
@@ -30,7 +30,7 @@ describe('useApiQuery', () => {
         expect(results.length).toBeGreaterThan(0);
         expect(results[0].isPending).toBe(true);
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
@@ -43,7 +43,7 @@ describe('useApiQuery', () => {
         );
         expect(mockFetchApi).toHaveBeenCalledWith('/test-endpoint');
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 });

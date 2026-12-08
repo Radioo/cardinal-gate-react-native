@@ -2,11 +2,13 @@ import React from 'react';
 import {render, screen} from '@testing-library/react-native';
 import FullScreenLoader from '@/components/shared/feedback/FullScreenLoader';
 import {TestRendererJSON} from '../../../helpers/types';
+import {findAll} from '../../../helpers/tree-utils';
 
 describe('FullScreenLoader', () => {
     it('renders an ActivityIndicator', async () => {
         await render(<FullScreenLoader />);
-        expect(screen.UNSAFE_getByType('ActivityIndicator' as never)).toBeTruthy();
+        const tree = screen.toJSON() as TestRendererJSON;
+        expect(findAll(tree, n => n.type === 'ActivityIndicator')).toHaveLength(1);
     });
 
     it('forwards the style prop to the outer container', async () => {

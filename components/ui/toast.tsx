@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react';
+import {useEffect, useState} from 'react';
 import {Animated, Pressable, View} from 'react-native';
 import {CircleCheck, CircleX, X} from 'lucide-react-native';
 import {cn} from '@/lib/utils';
@@ -14,8 +14,9 @@ type ToastItemProps = {
 };
 
 function ToastItem({severity, title, description, onDismiss}: ToastItemProps) {
-    const translateY = useRef(new Animated.Value(-100)).current;
-    const opacity = useRef(new Animated.Value(0)).current;
+    // Created once per toast; state (not a ref) because they are read during render.
+    const [translateY] = useState(() => new Animated.Value(-100));
+    const [opacity] = useState(() => new Animated.Value(0));
 
     useEffect(() => {
         Animated.parallel([
@@ -43,7 +44,7 @@ function ToastItem({severity, title, description, onDismiss}: ToastItemProps) {
                     <Text className="text-sm font-semibold">{title}</Text>
                     <Text className="text-sm text-muted-foreground">{description}</Text>
                 </View>
-                <Pressable onPress={onDismiss} hitSlop={8}>
+                <Pressable onPress={onDismiss} hitSlop={8} accessibilityRole='button' accessibilityLabel='Dismiss'>
                     <Icon as={X} className="text-muted-foreground" size={16} />
                 </Pressable>
             </View>

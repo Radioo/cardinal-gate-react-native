@@ -29,7 +29,7 @@ describe('useGdSkill', () => {
         );
         expect(results.some(r => r.fetchStatus === 'idle')).toBe(true);
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
@@ -45,7 +45,7 @@ describe('useGdSkill', () => {
         );
         expect(results.some(r => r.fetchStatus === 'fetching')).toBe(true);
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
@@ -57,7 +57,7 @@ describe('useGdSkill', () => {
         );
         expect(fetchApi).toHaveBeenCalledWith('/api2/gd/skill/10');
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 });

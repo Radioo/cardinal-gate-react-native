@@ -1,8 +1,10 @@
 import React from 'react';
-import {ScrollView, Text} from 'react-native';
+import {Text} from 'react-native';
 import {render, screen} from '@testing-library/react-native';
 import ProfileLayout from '@/components/shared/layout/ProfileLayout';
 import {UseQueryResult} from '@tanstack/react-query';
+import {TestRendererJSON} from '../../../helpers/types';
+import {findAll} from '../../../helpers/tree-utils';
 
 jest.mock('@/components/shared/feedback/FullScreenLoader', () => {
     const {createElement} = require('react');
@@ -39,7 +41,7 @@ const createMockQuery = (overrides: Partial<UseQueryResult<string>>): UseQueryRe
     refetch: jest.fn().mockResolvedValue({data: 'test'}),
     promise: Promise.resolve('test'),
     ...overrides,
-} as UseQueryResult<string>);
+} as unknown as UseQueryResult<string>);
 
 describe('ProfileLayout', () => {
     it('renders FullScreenLoader when query is pending', async () => {
@@ -82,6 +84,6 @@ describe('ProfileLayout', () => {
             status: 'success',
         });
         await render(<ProfileLayout query={query}>{() => <></>}</ProfileLayout>);
-        expect(screen.UNSAFE_getByType(ScrollView)).toBeTruthy();
+        expect(findAll(screen.toJSON() as TestRendererJSON, n => n.type === 'RCTScrollView')).toHaveLength(1);
     });
 });

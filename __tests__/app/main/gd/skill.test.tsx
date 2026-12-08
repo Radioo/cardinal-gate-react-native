@@ -111,7 +111,7 @@ describe('Skill', () => {
         expect(lastSkillVersion).toBe(10);
 
         const selectItems = screen.getAllByTestId('select-item');
-        fireEvent.press(selectItems[1]);
+        await fireEvent.press(selectItems[1]);
 
         expect(lastSkillVersion).toBe(9);
     });

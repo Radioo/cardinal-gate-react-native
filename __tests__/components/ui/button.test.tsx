@@ -30,7 +30,7 @@ describe('Button', () => {
                 <Text>Press</Text>
             </Button>
         );
-        fireEvent.press(screen.getByTestId('btn'));
+        await fireEvent.press(screen.getByTestId('btn'));
         expect(onPress).toHaveBeenCalledTimes(1);
     });
 

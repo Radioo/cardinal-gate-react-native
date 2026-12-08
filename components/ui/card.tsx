@@ -1,8 +1,8 @@
 import {TextClassContext} from '@/components/ui/text';
 import {cn} from '@/lib/utils';
-import {View, type ViewProps} from 'react-native';
+import {View, type ViewInstance, type ViewProps} from 'react-native';
 
-function Card({className, ...props}: ViewProps & React.RefAttributes<View>) {
+function Card({className, ...props}: ViewProps & React.RefAttributes<ViewInstance>) {
     return (
         <TextClassContext.Provider value="text-card-foreground">
             <View

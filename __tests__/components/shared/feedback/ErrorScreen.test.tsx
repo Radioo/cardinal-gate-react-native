@@ -16,7 +16,7 @@ describe('ErrorScreen', () => {
     it('invokes onRetry when the Retry button is pressed', async () => {
         const onRetry = jest.fn();
         await render(<ErrorScreen error={new Error('Test error')} onRetry={onRetry}/>);
-        fireEvent.press(screen.getByText('Retry'));
+        await fireEvent.press(screen.getByText('Retry'));
         expect(onRetry).toHaveBeenCalled();
     });
 

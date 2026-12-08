@@ -11,7 +11,7 @@ describe('Input', () => {
     it('handles text change', async () => {
         const onChange = jest.fn();
         await render(<Input testID="input" onChangeText={onChange} />);
-        fireEvent.changeText(screen.getByTestId('input'), 'hello');
+        await fireEvent.changeText(screen.getByTestId('input'), 'hello');
         expect(onChange).toHaveBeenCalledWith('hello');
     });
 

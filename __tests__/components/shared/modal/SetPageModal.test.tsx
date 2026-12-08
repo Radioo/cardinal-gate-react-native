@@ -49,7 +49,7 @@ describe('SetPageModal', () => {
         await render(
             <SetPageModal initialValue="3" visible={true} onSubmit={onSubmit} maxPage={10}/>
         );
-        fireEvent.press(screen.getByText('OK'));
+        await fireEvent.press(screen.getByText('OK'));
         expect(onSubmit).toHaveBeenCalledWith(3);
     });
 
@@ -58,8 +58,8 @@ describe('SetPageModal', () => {
         await render(
             <SetPageModal initialValue="1" visible={true} onSubmit={onSubmit} maxPage={5}/>
         );
-        fireEvent.changeText(screen.getByDisplayValue('1'), '999');
-        fireEvent.press(screen.getByText('OK'));
+        await fireEvent.changeText(screen.getByDisplayValue('1'), '999');
+        await fireEvent.press(screen.getByText('OK'));
         expect(onSubmit).toHaveBeenCalledWith(5);
     });
 
@@ -68,8 +68,8 @@ describe('SetPageModal', () => {
         await render(
             <SetPageModal initialValue="1" visible={true} onSubmit={onSubmit} maxPage={10}/>
         );
-        fireEvent.changeText(screen.getByDisplayValue('1'), 'abc');
-        fireEvent.press(screen.getByText('OK'));
+        await fireEvent.changeText(screen.getByDisplayValue('1'), 'abc');
+        await fireEvent.press(screen.getByText('OK'));
         expect(onSubmit).toHaveBeenCalledWith(1);
     });
 });

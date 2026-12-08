@@ -1,9 +1,9 @@
 import {forwardRef} from 'react';
 import {cn} from '@/lib/utils';
-import {Platform, TextInput, type TextInputProps} from 'react-native';
+import {Platform, TextInput, type TextInputInstance, type TextInputProps} from 'react-native';
 import {useColorScheme} from '@/hooks/useColorScheme';
 
-const Input = forwardRef<TextInput, TextInputProps>(({className, placeholderTextColor, ...props}, ref) => {
+const Input = forwardRef<TextInputInstance, TextInputProps>(({className, placeholderTextColor, ...props}, ref) => {
     const colorScheme = useColorScheme();
     const defaultPlaceholderColor = colorScheme === 'dark' ? 'hsla(200, 4%, 93%, 0.5)' : undefined;
 

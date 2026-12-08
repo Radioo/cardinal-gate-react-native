@@ -25,11 +25,11 @@ describe('useIidxProfile', () => {
         );
         expect(fetchApi).toHaveBeenCalledWith('/api2/iidx/profile');
         client.cancelQueries();
-        tree.unmount();
+        await tree.unmount();
         client.clear();
     });
 
-    it('is exported as default function', () => {
+    it('is exported as default function', async () => {
         expect(typeof useIidxProfile).toBe('function');
     });
 });

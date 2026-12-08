@@ -1,4 +1,4 @@
-import {DarkTheme, DefaultTheme} from '@react-navigation/native';
+import {DarkTheme, DefaultTheme} from 'expo-router';
 import {getNavTheme} from '@/lib/theme';
 
 describe('getNavTheme', () => {

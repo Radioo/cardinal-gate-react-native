@@ -22,9 +22,9 @@ describe('SdvxDifficultyItem', () => {
 
     it('renders for every difficulty value', async () => {
         for (const difficulty of Object.values(SdvxDifficulty)) {
-            const {unmount} = render(<SdvxDifficultyItem difficulty={difficulty} level={10}/>);
+            const {unmount} = await render(<SdvxDifficultyItem difficulty={difficulty} level={10}/>);
             expect(screen.getByText(difficulty)).toBeTruthy();
-            unmount();
+            await unmount();
         }
     });
 });

@@ -1,8 +1,12 @@
-import MaskedView from "@react-native-masked-view/masked-view";
-import { StyleProp, Text, TextStyle, Platform } from "react-native";
+import MaskedViewUntyped from "@react-native-masked-view/masked-view";
+import { StyleProp, Text, TextStyle, Platform, type ViewProps } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as React from "react";
 import {webTextStyle} from "@/lib/web-style";
+
+// masked-view's typings mix in React Native's NativeMethods type, which
+// React Native 0.88 removed, so the class no longer type-checks as JSX.
+const MaskedView = MaskedViewUntyped as unknown as React.ComponentType<ViewProps & {maskElement: React.ReactElement}>;
 
 type GradientTextProps = {
     colors: readonly [string, string, ...string[]];

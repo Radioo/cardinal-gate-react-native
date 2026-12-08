@@ -58,7 +58,7 @@ describe('ShareImageModal', () => {
     it('calls onClose when Close button is pressed', async () => {
         const onClose = jest.fn();
         await renderModal(client, {url: 'https://example.com/image.png', visible: true, onClose});
-        fireEvent.press(screen.getByText('Close'));
+        await fireEvent.press(screen.getByText('Close'));
         expect(onClose).toHaveBeenCalled();
     });
 
