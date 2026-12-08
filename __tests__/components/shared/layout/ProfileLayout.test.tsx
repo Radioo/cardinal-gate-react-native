@@ -58,23 +58,6 @@ describe("ProfileLayout", () => {
         expect(errorScreen).toBeTruthy();
     });
 
-    it("renders children with data when query succeeds", async () => {
-        const query = createMockQuery({
-            isPending: false,
-            isError: false,
-            isSuccess: true,
-            data: "profile-data",
-            status: "success",
-        });
-        await render(
-            <ProfileLayout query={query}>
-                {(data) => <Text>{data}</Text>}
-            </ProfileLayout>
-        );
-        expect(screen.queryAllByTestId("loader")).toHaveLength(0);
-        expect(screen.queryAllByTestId("error-screen")).toHaveLength(0);
-    });
-
     it("renders ScrollView when query succeeds", async () => {
         const query = createMockQuery({
             isPending: false,

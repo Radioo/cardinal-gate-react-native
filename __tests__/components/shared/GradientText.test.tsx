@@ -25,17 +25,6 @@ describe("GradientText", () => {
         Platform.OS = "ios";
     });
 
-    it("renders children text on native platform", async () => {
-        Platform.OS = "ios";
-        await render(
-            <GradientText colors={["#ff0000", "#0000ff"]} style={{fontSize: 16}}>
-                Hello Gradient
-            </GradientText>
-        );
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain("Hello Gradient");
-    });
-
     it("uses MaskedView and LinearGradient on native", async () => {
         Platform.OS = "ios";
         await render(

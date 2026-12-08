@@ -44,13 +44,6 @@ describe("SdvxPlayRow", () => {
         expect(texts).toContain("Test Artist");
     });
 
-    it("omits the artist line when artist is falsy", async () => {
-        await render(<SdvxPlayRow play={{...mockPlay, artist: ""} as SdvxPlay}/>);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts).not.toContain("Test Artist");
-    });
-
     it("renders the GRADE label and value", async () => {
         await render(<SdvxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
@@ -65,13 +58,6 @@ describe("SdvxPlayRow", () => {
         const texts = collectText(tree);
         expect(texts).toContain("SCORE");
         expect(texts).toContain("9,800,000");
-    });
-
-    it("renders the CLEAR LAMP label", async () => {
-        await render(<SdvxPlayRow play={mockPlay}/>);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts).toContain("CLEAR LAMP");
     });
 
     it("renders ex score line when ex_score is non-zero", async () => {

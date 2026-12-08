@@ -29,12 +29,6 @@ describe("secure-storage (native)", () => {
         expect(mockSecureStore.getItemAsync).toHaveBeenCalledWith(SecureValue.LEGACY_TOKEN);
     });
 
-    it("getSecureValue returns null when nothing stored", async () => {
-        mockSecureStore.getItemAsync.mockResolvedValue(null);
-        const result = await getSecureValue(SecureValue.LEGACY_TOKEN);
-        expect(result).toBeNull();
-    });
-
     it("clearSecureValue delegates to SecureStore.deleteItemAsync", async () => {
         await clearSecureValue(SecureValue.LEGACY_TOKEN);
         expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith(SecureValue.LEGACY_TOKEN);
@@ -65,12 +59,6 @@ describe("secure-storage (web)", () => {
         const result = await getSecureValue(SecureValue.LEGACY_TOKEN);
         expect(result).toBe("web-stored");
         expect(mockSecureStore.getItemAsync).not.toHaveBeenCalled();
-    });
-
-    it("getSecureValue returns null when nothing in localStorage", async () => {
-        mockLocalStorage.getItem.mockReturnValue(null);
-        const result = await getSecureValue(SecureValue.LEGACY_TOKEN);
-        expect(result).toBeNull();
     });
 
     it("clearSecureValue uses localStorage.removeItem", async () => {

@@ -28,8 +28,4 @@ describe("useSummary", () => {
         await tree.unmount();
         client.clear();
     });
-
-    it("is exported as default function", async () => {
-        expect(typeof useSummary).toBe("function");
-    });
 });

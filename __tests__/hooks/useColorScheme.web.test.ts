@@ -35,8 +35,4 @@ describe("useColorScheme", () => {
         );
         expect(capturedScheme).toBe("light");
     });
-
-    it("is exported as a named function", async () => {
-        expect(typeof useColorScheme).toBe("function");
-    });
 });

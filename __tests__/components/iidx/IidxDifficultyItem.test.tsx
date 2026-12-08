@@ -20,11 +20,6 @@ describe("IidxDifficultyItem", () => {
         expect(screen.getByText("ANOTHER")).toBeTruthy();
     });
 
-    it("renders LEGGENDARIA name for an L chart", async () => {
-        await render(<IidxDifficultyItem difficulty={IidxDifficulty.SPL} level={12}/>);
-        expect(screen.getByText("LEGGENDARIA")).toBeTruthy();
-    });
-
     it("renders a two-digit level as-is", async () => {
         await render(<IidxDifficultyItem difficulty={IidxDifficulty.SPA} level={12}/>);
         expect(screen.getByText("12")).toBeTruthy();

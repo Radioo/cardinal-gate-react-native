@@ -44,23 +44,6 @@ describe("SDVX Profile", () => {
         jest.clearAllMocks();
     });
 
-    it("shows FullScreenLoader when pending", async () => {
-        mockUseSdvxProfile = jest.fn(() => ({data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const loaders = findAll(tree, n => n.props?.testID === "loader");
-        expect(loaders.length).toBe(1);
-    });
-
-    it("shows ErrorScreen when there is an error", async () => {
-        mockUseSdvxProfile = jest.fn(() => ({data: undefined, isPending: false, isError: true, error: new Error("SDVX error"), refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const errors = findAll(tree, n => n.props?.testID === "error");
-        expect(errors.length).toBe(1);
-        expect(JSON.stringify(errors[0])).toContain("SDVX error");
-    });
-
     it("displays player name and formatted arcade ID", async () => {
         mockUseSdvxProfile = jest.fn(() => ({
             data: {

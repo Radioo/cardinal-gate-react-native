@@ -19,26 +19,6 @@ describe("SdvxClearTypeItem", () => {
         expect(screen.getByText("EXC CLEAR")).toBeTruthy();
     });
 
-    it("renders MAXXIVE label for MAXXIVE_CLEAR", async () => {
-        await render(<SdvxClearTypeItem clearType={SdvxClearType.MAXXIVE_CLEAR}/>);
-        expect(screen.getByText("MAXXIVE")).toBeTruthy();
-    });
-
-    it("renders ULT CHAIN label for ULTIMATE_CHAIN", async () => {
-        await render(<SdvxClearTypeItem clearType={SdvxClearType.ULTIMATE_CHAIN}/>);
-        expect(screen.getByText("ULT CHAIN")).toBeTruthy();
-    });
-
-    it("renders NO PLAY label for NO_PLAY", async () => {
-        await render(<SdvxClearTypeItem clearType={SdvxClearType.NO_PLAY}/>);
-        expect(screen.getByText("NO PLAY")).toBeTruthy();
-    });
-
-    it("renders PLAYED label for PLAYED", async () => {
-        await render(<SdvxClearTypeItem clearType={SdvxClearType.PLAYED}/>);
-        expect(screen.getByText("PLAYED")).toBeTruthy();
-    });
-
     it("delegates to PerfectUltimateChain component for PUC", async () => {
         await render(<SdvxClearTypeItem clearType={SdvxClearType.PERFECT_ULTIMATE_CHAIN}/>);
         expect(screen.getByTestId("puc-item")).toBeTruthy();

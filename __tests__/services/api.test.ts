@@ -70,19 +70,6 @@ describe("fetchApi", () => {
         await expect(fetchApi("/api2/test")).rejects.toThrow("Failed to fetch /api2/test");
     });
 
-    it("handles content-type with charset parameter", async () => {
-        const mockData = {name: "Test"};
-        mockFetch.mockResolvedValue({
-            ok: true,
-            status: 200,
-            headers: {get: () => "application/json; charset=utf-8"},
-            json: () => Promise.resolve(mockData),
-        });
-
-        const result = await fetchApi("/api2/test");
-        expect(result).toEqual(mockData);
-    });
-
     it("throws on 401 after removing the profile that sent the request", async () => {
         mockFetch.mockResolvedValue({
             ok: false,

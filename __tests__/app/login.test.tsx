@@ -1,7 +1,7 @@
 import React from "react";
 import {act, render, screen, fireEvent, waitFor} from "@testing-library/react-native";
 import {TestRendererJSON} from "../helpers/types";
-import {findAllInArray, collectAllText} from "../helpers/tree-utils";
+import {findAllInArray} from "../helpers/tree-utils";
 
 import {fetchApi} from "@/services/api";
 import {addProfile} from "@/services/profiles";
@@ -58,29 +58,6 @@ describe("LoginScreen", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         clearProfiles();
-    });
-
-    it("renders the logo", async () => {
-        const nodes = await getTree();
-        const logos = findAllInArray(nodes, n => n.props?.testID === "logo");
-        expect(logos.length).toBe(1);
-    });
-
-    it("renders three text input fields with correct placeholders", async () => {
-        const nodes = await getTree();
-        const inputs = findAllInArray(nodes, n => n.type === "TextInput");
-        expect(inputs.length).toBe(3);
-
-        const placeholders = inputs.map(n => n.props.placeholder);
-        expect(placeholders).toContain("Username or email");
-        expect(placeholders).toContain("Password");
-        expect(placeholders).toContain("TOTP code (if enabled)");
-    });
-
-    it("renders a Login button with label text", async () => {
-        const nodes = await getTree();
-        const allText = collectAllText(nodes);
-        expect(allText).toContain("Login");
     });
 
     it("renders password field with secureTextEntry", async () => {

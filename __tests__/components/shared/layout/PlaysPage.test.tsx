@@ -1,13 +1,7 @@
 import React from "react";
-import {render, screen} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../../helpers/types";
+import {act, render} from "@testing-library/react-native";
 
 import PlaysPage from "@/components/shared/layout/PlaysPage";
-
-jest.mock("@/hooks/usePullToRefresh", () => ({
-    __esModule: true,
-    default: () => ({refreshing: false, handleRefresh: jest.fn()}),
-}));
 
 let capturedPaginatedProps: Record<string, unknown> | null = null;
 
@@ -27,13 +21,6 @@ describe("PlaysPage", () => {
         capturedPaginatedProps = null;
     });
 
-    it("renders PaginatedPlaysList", async () => {
-        const useQuery = jest.fn(() => ({data: {plays: [], pages: 1}, isPending: false, isError: false, error: null, refetch: jest.fn()}));
-        await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
-        const tree = screen.toJSON() as TestRendererJSON;
-        expect(tree.props.testID).toBe("paginated-list");
-    });
-
     it("forwards the query object to PaginatedPlaysList", async () => {
         const queryResult = {data: {plays: [{id: 1}, {id: 2}], pages: 3}, isPending: false, isError: false, error: null, refetch: jest.fn()};
         const useQuery = jest.fn(() => queryResult);
@@ -47,5 +34,14 @@ describe("PlaysPage", () => {
         const useQuery = jest.fn(() => ({data: {plays: [], pages: 1}, isPending: false, isError: false, error: null, refetch: jest.fn()}));
         await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
         expect(useQuery).toHaveBeenCalledWith(1);
+    });
+
+    it("fetches and shows the page the list asks for", async () => {
+        const useQuery = jest.fn((page: number) => ({data: {plays: [], pages: 5}, page, isPending: false, isError: false, error: null, refetch: jest.fn()}));
+        await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
+        const onPageChange = (capturedPaginatedProps as {onPageChange: (page: number) => void}).onPageChange;
+        await act(async () => onPageChange(3));
+        expect(useQuery).toHaveBeenLastCalledWith(3);
+        expect((capturedPaginatedProps as Record<string, unknown>).page).toBe(3);
     });
 });

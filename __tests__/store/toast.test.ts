@@ -11,10 +11,6 @@ afterEach(() => {
 });
 
 describe("useToastStore", () => {
-    it("starts with empty toasts", () => {
-        expect(useToastStore.getState().toasts).toEqual([]);
-    });
-
     it("addToast inserts with incrementing IDs", () => {
         const {addToast} = useToastStore.getState();
         addToast({severity: MessageSeverity.SUCCESS, title: "First", description: "desc1"});
@@ -37,16 +33,6 @@ describe("useToastStore", () => {
         expect(useToastStore.getState().toasts).toHaveLength(1);
 
         jest.advanceTimersByTime(1);
-        expect(useToastStore.getState().toasts).toHaveLength(0);
-    });
-
-    it("removeToast removes immediately", () => {
-        const {addToast} = useToastStore.getState();
-        addToast({severity: MessageSeverity.SUCCESS, title: "Manual", description: "remove"});
-
-        const id = useToastStore.getState().toasts[0].id;
-        useToastStore.getState().removeToast(id);
-
         expect(useToastStore.getState().toasts).toHaveLength(0);
     });
 

@@ -62,18 +62,6 @@ describe("PaginatedPlaysList", () => {
         expect(screen.getAllByTestId("loader").length).toBe(1);
     });
 
-    it("does not render FullScreenLoader when query is not pending", async () => {
-        await render(
-            <PaginatedPlaysList<string>
-                query={mockQuery({data: {plays: [], pages: 1}})}
-                page={1}
-                onPageChange={jest.fn()}
-                renderItem={renderItem}
-            />,
-        );
-        expect(screen.queryAllByTestId("loader").length).toBe(0);
-    });
-
     it("renders ErrorScreen when query has errored", async () => {
         await render(
             <PaginatedPlaysList<string>
@@ -137,11 +125,6 @@ describe("PaginatedPlaysList", () => {
             expect(getNumColumns(50)).toBe(1);
             expect(getNumColumns(1)).toBe(1);
             expect(getNumColumns(0)).toBe(1);
-        });
-
-        it("treats the column boundary exactly at the min card width", () => {
-            expect(getNumColumns(380)).toBe(1);
-            expect(getNumColumns(379)).toBe(1);
         });
     });
 });

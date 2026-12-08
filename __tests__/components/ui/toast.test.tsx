@@ -33,16 +33,4 @@ describe("ToastItem", () => {
         await fireEvent.press(screen.getByLabelText("Dismiss"));
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
-
-    it("renders with error severity", async () => {
-        await render(
-            <ToastItem {...defaultProps} severity={MessageSeverity.ERROR} title="Error" />
-        );
-        expect(screen.getByText("Error")).toBeTruthy();
-    });
-
-    it("renders with success severity", async () => {
-        await render(<ToastItem {...defaultProps} />);
-        expect(screen.getByText("Success")).toBeTruthy();
-    });
 });

@@ -35,20 +35,9 @@ describe("getNavTheme", () => {
         expect(theme.colors.primary).toBe("hsl(0, 100%, 50%)");
     });
 
-    it("converts blue hex to HSL string", () => {
-        const theme = getNavTheme("#0000ff", false);
-        expect(theme.colors.primary).toBe("hsl(240, 100%, 50%)");
-    });
-
     it("primary color is the same regardless of dark/light mode", () => {
         const light = getNavTheme("#3b82f6", false);
         const dark = getNavTheme("#3b82f6", true);
         expect(light.colors.primary).toBe(dark.colors.primary);
-    });
-
-    it("returns all 6 required color keys", () => {
-        const theme = getNavTheme("#3b82f6", false);
-        const keys = Object.keys(theme.colors).sort();
-        expect(keys).toEqual(["background", "border", "card", "notification", "primary", "text"]);
     });
 });

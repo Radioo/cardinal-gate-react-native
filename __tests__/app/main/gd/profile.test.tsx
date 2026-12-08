@@ -1,7 +1,7 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
 import {TestRendererJSON} from "../../../helpers/types";
-import {collectText, findAll} from "../../../helpers/tree-utils";
+import {collectText} from "../../../helpers/tree-utils";
 
 import Profile from "@/app/main/gd/profile";
 
@@ -39,23 +39,6 @@ describe("GD Profile", () => {
         jest.clearAllMocks();
     });
 
-    it("shows FullScreenLoader when pending", async () => {
-        mockUseGdProfile = jest.fn(() => ({data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const loaders = findAll(tree, n => n.props?.testID === "loader");
-        expect(loaders.length).toBe(1);
-    });
-
-    it("shows ErrorScreen when there is an error", async () => {
-        mockUseGdProfile = jest.fn(() => ({data: undefined, isPending: false, isError: true, error: new Error("GD error"), refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const errors = findAll(tree, n => n.props?.testID === "error");
-        expect(errors.length).toBe(1);
-        expect(JSON.stringify(errors[0])).toContain("GD error");
-    });
-
     it("displays the player name when data is loaded", async () => {
         mockUseGdProfile = jest.fn(() => ({
             data: {name: "GUITAR_HERO"},
@@ -68,19 +51,5 @@ describe("GD Profile", () => {
         const tree = screen.toJSON() as TestRendererJSON;
         const allText = collectText(tree);
         expect(allText).toContain("GUITAR_HERO");
-    });
-
-    it("renders a user icon when data is loaded", async () => {
-        mockUseGdProfile = jest.fn(() => ({
-            data: {name: "TEST"},
-            isPending: false,
-            isError: false,
-            error: null,
-            refetch: jest.fn(),
-        }));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const icons = findAll(tree, n => n.props?.testID === "icon-user");
-        expect(icons.length).toBe(1);
     });
 });

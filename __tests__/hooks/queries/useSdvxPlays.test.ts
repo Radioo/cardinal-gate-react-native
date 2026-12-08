@@ -28,8 +28,4 @@ describe("useSdvxPlays", () => {
         await tree.unmount();
         client.clear();
     });
-
-    it("is exported as default function", async () => {
-        expect(typeof useSdvxPlays).toBe("function");
-    });
 });

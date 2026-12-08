@@ -1,7 +1,7 @@
 import React from "react";
 import {act, render, screen} from "@testing-library/react-native";
 
-import Layout, {ErrorBoundary} from "@/app/_layout";
+import Layout from "@/app/_layout";
 
 jest.mock("react-native-gesture-handler", () => {
     const {createElement} = require("react");
@@ -73,12 +73,5 @@ describe("Layout", () => {
         await render(<Layout />);
         await act(async () => finishInit());
         expect(screen.getByTestId("stack")).toBeTruthy();
-    });
-});
-
-describe("ErrorBoundary", () => {
-    it("renders without crashing", async () => {
-        await render(<ErrorBoundary error={new Error("test")} retry={jest.fn()} />);
-        expect(screen.toJSON()).toBeTruthy();
     });
 });

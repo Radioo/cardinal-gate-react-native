@@ -4,15 +4,6 @@ import {Button} from "@/components/ui/button";
 import {Text} from "@/components/ui/text";
 
 describe("Button", () => {
-    it("renders children", async () => {
-        await render(
-            <Button>
-                <Text>Click me</Text>
-            </Button>
-        );
-        expect(screen.getByText("Click me")).toBeTruthy();
-    });
-
     it("has button role", async () => {
         await render(
             <Button testID="btn">
@@ -32,14 +23,5 @@ describe("Button", () => {
         );
         await fireEvent.press(screen.getByTestId("btn"));
         expect(onPress).toHaveBeenCalledTimes(1);
-    });
-
-    it("applies disabled opacity", async () => {
-        await render(
-            <Button testID="btn" disabled>
-                <Text>Disabled</Text>
-            </Button>
-        );
-        expect(screen.getByTestId("btn")).toBeTruthy();
     });
 });

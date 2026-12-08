@@ -26,10 +26,4 @@ describe("GradientBackground", () => {
         const json = JSON.stringify(toJSON());
         expect(json).toContain("linear-gradient");
     });
-
-    it("renders on web with a View", async () => {
-        Platform.OS = "web";
-        const {toJSON} = await render(<GradientBackground />);
-        expect(toJSON()).toBeTruthy();
-    });
 });

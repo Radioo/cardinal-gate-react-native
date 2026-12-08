@@ -15,25 +15,10 @@ describe("hexToRgba", () => {
 });
 
 describe("buildColorPalette", () => {
-    it("returns light and dark themes", () => {
-        const result = buildColorPalette("#f28b28");
-        expect(result).toHaveProperty("light");
-        expect(result).toHaveProperty("dark");
-    });
-
     it("sets primary color in both themes", () => {
         const result = buildColorPalette("#f28b28");
         expect(result.light.primary).toBe("#f28b28");
         expect(result.dark.primary).toBe("#f28b28");
-    });
-
-    it("includes all required theme properties", () => {
-        const result = buildColorPalette("#f28b28");
-        const keys = ["text", "background", "tint", "icon", "tabIconDefault", "tabIconSelected", "primary", "primarySurface"];
-        for (const key of keys) {
-            expect(result.light).toHaveProperty(key);
-            expect(result.dark).toHaveProperty(key);
-        }
     });
 });
 
@@ -103,8 +88,7 @@ describe("lightenToHslVar", () => {
     });
 
     it("clamps at 100%", () => {
-        const result = lightenToHslVar("#ffffff", 0.5);
-        expect(result).toContain("100%");
+        expect(lightenToHslVar("#ffffff", 0.5)).toBe("0 0% 100%");
     });
 });
 
@@ -118,8 +102,7 @@ describe("darkenToHslVar", () => {
     });
 
     it("clamps at 0%", () => {
-        const result = darkenToHslVar("#000000", 0.5);
-        expect(result).toContain("0%");
+        expect(darkenToHslVar("#000000", 0.5)).toBe("0 0% 0%");
     });
 });
 
@@ -133,11 +116,6 @@ describe("lightenHex", () => {
         const result = lightenHex("#ffffff", 1);
         expect(result).toBe("#ffffff");
     });
-
-    it("returns a valid hex string", () => {
-        const result = lightenHex("#ff0000", 0.1);
-        expect(result).toMatch(/^#[0-9a-f]{6}$/);
-    });
 });
 
 describe("darkenHex", () => {
@@ -149,11 +127,6 @@ describe("darkenHex", () => {
     it("clamps at black", () => {
         const result = darkenHex("#000000", 1);
         expect(result).toBe("#000000");
-    });
-
-    it("returns a valid hex string", () => {
-        const result = darkenHex("#ff0000", 0.1);
-        expect(result).toMatch(/^#[0-9a-f]{6}$/);
     });
 });
 

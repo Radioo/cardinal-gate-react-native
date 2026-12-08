@@ -20,11 +20,6 @@ jest.mock("react-native-reanimated", () => {
 });
 
 describe("IidxFullComboClearTypeItem", () => {
-    it("renders the FULL COMBO label", async () => {
-        await render(<IidxFullComboClearTypeItem/>);
-        expect(screen.getByText(IidxClearType.FULL_COMBO)).toBeTruthy();
-    });
-
     it("applies the style prop to the outer chip", async () => {
         await render(<IidxFullComboClearTypeItem style={{marginLeft: 12}}/>);
         const text = screen.getByText(IidxClearType.FULL_COMBO);

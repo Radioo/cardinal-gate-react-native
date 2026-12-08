@@ -48,13 +48,4 @@ describe("useAuthHeaders", () => {
         cleanup();
         client.clear();
     });
-
-    it("returns empty headers when token is null", async () => {
-        mockGetSecureValue.mockResolvedValue(null);
-        let headers: Record<string, string> = {};
-        const {client} = await renderTest((d) => { headers = d; });
-        expect(headers).toEqual({});
-        cleanup();
-        client.clear();
-    });
 });

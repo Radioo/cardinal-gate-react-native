@@ -38,11 +38,6 @@ describe("GameTabLayout (iOS and Android)", () => {
         expect(screen.getByText('icon:"list.bullet"|"format_list_bulleted"')).toBeTruthy();
     });
 
-    it("tints the tab bar with the primary colour", async () => {
-        await render(<GameTabLayout />);
-        expect(screen.getByTestId("native-tabs").props.accessibilityHint).toMatch(/^#|^rgb|^hsl/);
-    });
-
     it("renders only the tabs it is given", async () => {
         const tabs: GameTab[] = [
             {name: "skill", title: "Skill", icon: () => null, sf: "chart.bar", md: "leaderboard"},

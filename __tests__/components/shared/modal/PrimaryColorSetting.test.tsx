@@ -55,20 +55,6 @@ describe("PrimaryColorSetting", () => {
         expect(capturedColorPickerProps.value).toBe("#f28b28");
     });
 
-    it("renders all color picker sub-components", async () => {
-        await render(<PrimaryColorSetting visible={true} onClose={jest.fn()} />);
-        expect(screen.getAllByTestId("panel1")).toHaveLength(1);
-        expect(screen.getAllByTestId("preview")).toHaveLength(1);
-        expect(screen.getAllByTestId("hue-slider")).toHaveLength(1);
-        expect(screen.getAllByTestId("opacity-slider")).toHaveLength(1);
-    });
-
-    it("renders Apply and Cancel buttons", async () => {
-        await render(<PrimaryColorSetting visible={true} onClose={jest.fn()} />);
-        expect(screen.getByText("Apply")).toBeTruthy();
-        expect(screen.getByText("Cancel")).toBeTruthy();
-    });
-
     it("calls onClose when Cancel is pressed", async () => {
         const onClose = jest.fn();
         await render(<PrimaryColorSetting visible={true} onClose={onClose} />);

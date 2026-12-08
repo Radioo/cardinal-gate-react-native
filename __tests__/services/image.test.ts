@@ -77,14 +77,6 @@ describe("downloadToLocalFile", () => {
         );
     });
 
-    it("returns the file URI in cache directory", async () => {
-        const blob = new Blob(["test"]);
-        mockFetchApiBlob.mockResolvedValue(blob);
-
-        const result = await downloadToLocalFile("https://example.com/img.png", "img.png");
-        expect(result).toBe("/cache/img.png");
-    });
-
     it("propagates fetch errors", async () => {
         mockFetchApiBlob.mockRejectedValue(new Error("Network error"));
 

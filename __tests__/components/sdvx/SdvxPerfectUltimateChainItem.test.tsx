@@ -19,11 +19,6 @@ jest.mock("react-native-reanimated", () => {
 });
 
 describe("SdvxPerfectUltimateChainItem", () => {
-    it("renders the PUC label", async () => {
-        await render(<SdvxPerfectUltimateChainItem/>);
-        expect(screen.getByText("PUC")).toBeTruthy();
-    });
-
     it("applies the style prop to the outer chip", async () => {
         await render(<SdvxPerfectUltimateChainItem style={{marginLeft: 12}}/>);
         const text = screen.getByText("PUC");

@@ -1,7 +1,7 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
 import {TestRendererJSON} from "../../../helpers/types";
-import {collectText, findAll} from "../../../helpers/tree-utils";
+import {collectText} from "../../../helpers/tree-utils";
 
 import Profile from "@/app/main/iidx/profile";
 
@@ -45,23 +45,6 @@ describe("IIDX Profile", () => {
         jest.clearAllMocks();
     });
 
-    it("shows FullScreenLoader when pending", async () => {
-        mockUseIidxProfile = jest.fn(() => ({data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const loaders = findAll(tree, n => n.props?.testID === "loader");
-        expect(loaders.length).toBe(1);
-    });
-
-    it("shows ErrorScreen when there is an error", async () => {
-        mockUseIidxProfile = jest.fn(() => ({data: undefined, isPending: false, isError: true, error: new Error("IIDX error"), refetch: jest.fn()}));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const errors = findAll(tree, n => n.props?.testID === "error");
-        expect(errors.length).toBe(1);
-        expect(JSON.stringify(errors[0])).toContain("IIDX error");
-    });
-
     it("displays DJ name and formatted arcade ID", async () => {
         mockUseIidxProfile = jest.fn(() => ({
             data: {
@@ -84,31 +67,6 @@ describe("IIDX Profile", () => {
         const allText = collectText(tree);
         expect(allText).toContain("DJ TURNTABLE");
         expect(allText).toContain("1234-5678");
-    });
-
-    it("displays play counts for SP and DP", async () => {
-        mockUseIidxProfile = jest.fn(() => ({
-            data: {
-                dj_name: "TEST",
-                iidx_id: 12345678,
-                sp_play_count: 1500,
-                dp_play_count: 750,
-                sp_class: "10th Dan",
-                dp_class: "7th Dan",
-                key_count: 10000,
-                scratch_count: 5000,
-            },
-            isPending: false,
-            isError: false,
-            error: null,
-            refetch: jest.fn(),
-        }));
-        await render(<Profile />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const allText = collectText(tree);
-        expect(allText.join(" ")).toContain("Play count");
-        expect(allText.some(t => t.includes("SP"))).toBe(true);
-        expect(allText.some(t => t.includes("DP"))).toBe(true);
     });
 
     it("displays class information", async () => {

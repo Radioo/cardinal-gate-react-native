@@ -23,20 +23,6 @@ jest.mock("@rn-primitives/dialog", () => {
 });
 
 describe("SetPageModal", () => {
-    it("renders title text", async () => {
-        await render(
-            <SetPageModal initialValue="1" visible={true} onSubmit={jest.fn()} maxPage={10}/>
-        );
-        expect(screen.getByText("Set page")).toBeTruthy();
-    });
-
-    it("renders OK button", async () => {
-        await render(
-            <SetPageModal initialValue="1" visible={true} onSubmit={jest.fn()} maxPage={10}/>
-        );
-        expect(screen.getByText("OK")).toBeTruthy();
-    });
-
     it("pre-populates input with initialValue", async () => {
         await render(
             <SetPageModal initialValue="5" visible={true} onSubmit={jest.fn()} maxPage={10}/>

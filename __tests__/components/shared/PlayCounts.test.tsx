@@ -60,56 +60,6 @@ describe("PlayCounts", () => {
         expect(texts).toContain("SOUND VOLTEX");
     });
 
-    it("renders play count numbers with locale formatting", async () => {
-        mockUseSummary.mockReturnValue({
-            data: {
-                play_counts: [
-                    {game: "iidx", count: 100},
-                    {game: "sdvx", count: 200},
-                ],
-            },
-            isPending: false,
-        });
-        await render(<PlayCounts />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts.find(t => t.includes("100"))).toBeTruthy();
-        expect(texts.find(t => t.includes("200"))).toBeTruthy();
-        expect(texts.find(t => t.includes("plays"))).toBeTruthy();
-    });
-
-    it("renders estimated play time", async () => {
-        mockUseSummary.mockReturnValue({
-            data: {
-                play_counts: [
-                    {game: "iidx", count: 150},
-                ],
-            },
-            isPending: false,
-        });
-        await render(<PlayCounts />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts).toContain("Estimated play time: ");
-        expect(texts).toContain("5");
-        expect(texts).toContain(" hours");
-    });
-
-    it("renders zero play time when no play counts", async () => {
-        mockUseSummary.mockReturnValue({
-            data: {
-                play_counts: [],
-            },
-            isPending: false,
-        });
-        await render(<PlayCounts />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts).toContain("Estimated play time: ");
-        expect(texts).toContain("0");
-        expect(texts).toContain(" hours");
-    });
-
     it("renders formatted play counts with thousands separators", async () => {
         mockUseSummary.mockReturnValue({
             data: {

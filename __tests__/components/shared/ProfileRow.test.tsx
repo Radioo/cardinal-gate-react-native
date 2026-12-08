@@ -19,9 +19,4 @@ describe("ProfileRow", () => {
         expect(screen.getByTestId("custom")).toBeTruthy();
         expect(screen.getByText("Custom")).toBeTruthy();
     });
-
-    it("renders the icon element", async () => {
-        await render(<ProfileRow icon={<Text testID="icon">IC</Text>} label="Label" value="Val"/>);
-        expect(screen.getByTestId("icon")).toBeTruthy();
-    });
 });

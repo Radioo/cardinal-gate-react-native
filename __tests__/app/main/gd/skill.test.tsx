@@ -116,12 +116,6 @@ describe("Skill", () => {
         expect(lastSkillVersion).toBe(9);
     });
 
-    it("renders two GdTotalSkill components for DM and GF", async () => {
-        await render(<Skill />);
-        const totalSkills = screen.getAllByTestId("total-skill");
-        expect(totalSkills).toHaveLength(2);
-    });
-
     it("shows loader when profile is pending", async () => {
         mockProfileReturn = {data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()};
         await render(<Skill />);

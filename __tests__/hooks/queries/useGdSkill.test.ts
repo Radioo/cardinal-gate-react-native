@@ -33,22 +33,6 @@ describe("useGdSkill", () => {
         client.clear();
     });
 
-    it("is enabled when version is provided", async () => {
-        const client = createTestClient();
-        const results: {fetchStatus: string; isPending: boolean}[] = [];
-        const tree = await renderWithClient(
-            client,
-            React.createElement(TestComponent, {
-                version: 10,
-                onResult: (data) => { results.push(data); },
-            })
-        );
-        expect(results.some(r => r.fetchStatus === "fetching")).toBe(true);
-        client.cancelQueries();
-        await tree.unmount();
-        client.clear();
-    });
-
     it("uses correct query key with version", async () => {
         const client = createTestClient();
         const tree = await renderWithClient(

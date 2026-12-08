@@ -36,23 +36,12 @@ describe("ShareImageModal", () => {
         client.clear();
     });
 
-    it("renders nothing when visible is false", async () => {
-        await renderModal(client, {url: "https://example.com/image.png", visible: false, onClose: jest.fn()});
-        expect(screen.toJSON()).toBeNull();
-    });
-
     it("renders modal with ApiImage when visible", async () => {
         await renderModal(client, {url: "https://example.com/image.png", visible: true, onClose: jest.fn()});
         expect(screen.getAllByTestId("modal")).toHaveLength(1);
         const apiImage = screen.getByTestId("api-image");
         expect(apiImage.props.url).toBe("https://example.com/image.png");
         expect(apiImage.props.contentFit).toBe("contain");
-    });
-
-    it("renders Share and Close buttons", async () => {
-        await renderModal(client, {url: "https://example.com/image.png", visible: true, onClose: jest.fn()});
-        expect(screen.getByText("Share")).toBeTruthy();
-        expect(screen.getByText("Close")).toBeTruthy();
     });
 
     it("calls onClose when Close button is pressed", async () => {

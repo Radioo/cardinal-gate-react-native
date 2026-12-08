@@ -1,6 +1,5 @@
 import React from "react";
-import {render, screen, waitFor} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../helpers/types";
+import {render, waitFor} from "@testing-library/react-native";
 
 import Logout from "@/app/main/logout";
 
@@ -32,13 +31,6 @@ describe("Logout", () => {
         mockDisplayMessage.mockClear();
         mockRemoveProfile.mockResolvedValue(undefined);
         mockGetActiveProfile.mockReturnValue({id: "dev_1"});
-    });
-
-    it("renders a FullScreenLoader", async () => {
-        await render(<Logout />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        expect(tree.props.testID).toBe("loader");
-        expect(JSON.stringify(tree)).toContain("Loading");
     });
 
     it("removes the active profile on mount", async () => {

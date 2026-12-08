@@ -1,7 +1,5 @@
 import React from "react";
-import {render, screen} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../../helpers/types";
-import {collectText, findAll} from "../../../helpers/tree-utils";
+import {render} from "@testing-library/react-native";
 
 import Settings from "@/app/main/settings/index";
 
@@ -26,28 +24,6 @@ describe("Settings Index", () => {
     beforeEach(() => {
         jest.clearAllMocks();
         capturedPrimaryColorSettingProps = null;
-    });
-
-    it("renders PrimaryColorSetting component", async () => {
-        await render(<Settings />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const settings = findAll(tree, n => n.props?.testID === "primary-color-setting");
-        expect(settings.length).toBe(1);
-    });
-
-    it("renders the Primary Color setting item with title and description", async () => {
-        await render(<Settings />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const allText = collectText(tree);
-        expect(allText).toContain("Primary Color");
-        expect(allText).toContain("Change the primary color of the app");
-    });
-
-    it("renders the color fill icon", async () => {
-        await render(<Settings />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const icons = findAll(tree, n => n.props?.testID === "icon-paintbrush");
-        expect(icons.length).toBe(1);
     });
 
     it("PrimaryColorSetting starts not visible", async () => {

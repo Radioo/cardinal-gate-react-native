@@ -1,6 +1,5 @@
 import React from "react";
-import {render, screen} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../../helpers/types";
+import {render} from "@testing-library/react-native";
 
 import Plays from "@/app/main/iidx/plays";
 
@@ -9,11 +8,6 @@ let mockUseIidxPlays: jest.Mock;
 jest.mock("@/hooks/queries/useIidxPlays", () => ({
     __esModule: true,
     default: (...args: unknown[]) => mockUseIidxPlays(...args),
-}));
-
-jest.mock("@/hooks/usePullToRefresh", () => ({
-    __esModule: true,
-    default: () => ({refreshing: false, handleRefresh: jest.fn()}),
 }));
 
 let capturedPaginatedProps: Record<string, unknown> | null = null;
@@ -40,13 +34,6 @@ describe("IIDX Plays", () => {
         capturedPaginatedProps = null;
     });
 
-    it("renders PaginatedPlaysList", async () => {
-        mockUseIidxPlays = jest.fn(() => ({data: {plays: [], pages: 1}, isPending: false, isError: false, error: null, refetch: jest.fn()}));
-        await render(<Plays />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        expect(tree.props.testID).toBe("paginated-list");
-    });
-
     it("forwards the query object to PaginatedPlaysList", async () => {
         const plays = [{id: 1, title: "Song A"}, {id: 2, title: "Song B"}];
         const queryResult = {data: {plays, pages: 3}, isPending: false, isError: false, error: null, refetch: jest.fn()};
@@ -54,13 +41,6 @@ describe("IIDX Plays", () => {
         await render(<Plays />);
         const props = capturedPaginatedProps as Record<string, unknown>;
         expect(props.query).toBe(queryResult);
-    });
-
-    it("starts pagination at page 1", async () => {
-        mockUseIidxPlays = jest.fn(() => ({data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()}));
-        await render(<Plays />);
-        const props = capturedPaginatedProps as Record<string, unknown>;
-        expect(props.page).toBe(1);
     });
 
     it("provides a renderItem function that renders IidxPlayRow", async () => {

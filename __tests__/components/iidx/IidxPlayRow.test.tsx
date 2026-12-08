@@ -50,13 +50,6 @@ describe("IidxPlayRow", () => {
         expect(texts).toContain("Test Song");
     });
 
-    it("renders the EX SCORE label", async () => {
-        await render(<IidxPlayRow play={mockPlay}/>);
-        const tree = screen.toJSON() as TestRendererJSON;
-        const texts = collectText(tree);
-        expect(texts).toContain("EX SCORE");
-    });
-
     it("renders the formatted ex score value", async () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;

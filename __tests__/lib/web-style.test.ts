@@ -17,11 +17,6 @@ describe("webStyle", () => {
         Object.defineProperty(Platform, "OS", {value: "ios", configurable: true});
         expect(webStyle({cursor: "pointer"})).toEqual({});
     });
-
-    it("returns an empty style on native (android)", () => {
-        Object.defineProperty(Platform, "OS", {value: "android", configurable: true});
-        expect(webStyle({cursor: "help"})).toEqual({});
-    });
 });
 
 describe("webTextStyle", () => {

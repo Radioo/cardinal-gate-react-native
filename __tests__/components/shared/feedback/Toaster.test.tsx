@@ -40,16 +40,4 @@ describe("Toaster", () => {
         expect(screen.getByText("Done")).toBeTruthy();
         expect(screen.getByText("It worked")).toBeTruthy();
     });
-
-    it("renders multiple toasts", async () => {
-        useToastStore.setState({
-            toasts: [
-                {id: "1", severity: MessageSeverity.SUCCESS, title: "First", description: "a"},
-                {id: "2", severity: MessageSeverity.ERROR, title: "Second", description: "b"},
-            ],
-        });
-        await render(<Toaster />);
-        expect(screen.getByText("First")).toBeTruthy();
-        expect(screen.getByText("Second")).toBeTruthy();
-    });
 });

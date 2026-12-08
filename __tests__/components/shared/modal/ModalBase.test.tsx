@@ -24,25 +24,6 @@ jest.mock("@rn-primitives/dialog", () => {
 });
 
 describe("ModalBase", () => {
-    it("renders children when visible", async () => {
-        await render(
-            <ModalBase visible={true}>
-                <Text>Modal Content</Text>
-            </ModalBase>
-        );
-        expect(screen.getByText("Modal Content")).toBeTruthy();
-    });
-
-    it("renders dialog structure", async () => {
-        await render(
-            <ModalBase visible={true}>
-                <Text>Content</Text>
-            </ModalBase>
-        );
-        expect(screen.getByTestId("dialog-root")).toBeTruthy();
-        expect(screen.getByTestId("dialog-content")).toBeTruthy();
-    });
-
     it("passes visible prop as open to Dialog root", async () => {
         await render(
             <ModalBase visible={false}>

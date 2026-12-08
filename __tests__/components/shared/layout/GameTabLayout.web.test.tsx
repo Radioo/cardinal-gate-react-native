@@ -28,13 +28,6 @@ describe("GameTabLayout (web)", () => {
         expect(json).toContain("Plays");
     });
 
-    it("renders the correct number of default tab screens", async () => {
-        await render(<GameTabLayout />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain('"name":"profile"');
-        expect(json).toContain('"name":"plays"');
-    });
-
     it("renders custom tabs when provided", async () => {
         const customTabs = [
             {
@@ -56,23 +49,6 @@ describe("GameTabLayout (web)", () => {
         const json = JSON.stringify(screen.toJSON());
         expect(json).toContain("Skill");
         expect(json).toContain("Records");
-        expect(json).not.toContain("Profile");
-        expect(json).not.toContain("Plays");
-    });
-
-    it("renders a single tab when only one custom tab is provided", async () => {
-        const customTabs = [
-            {
-                name: "Scores",
-                title: "High Scores",
-                icon: (color: string) => <>{color}</>,
-                sf: "star" as const,
-                md: "star" as const,
-            },
-        ];
-        await render(<GameTabLayout tabs={customTabs} />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain("Scores");
         expect(json).not.toContain("Profile");
         expect(json).not.toContain("Plays");
     });

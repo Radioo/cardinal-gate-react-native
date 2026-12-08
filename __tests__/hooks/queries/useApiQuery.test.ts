@@ -14,26 +14,6 @@ function TestComponent({onResult}: {onResult: (data: {isPending: boolean; isSucc
 }
 
 describe("useApiQuery", () => {
-    it("is exported as default function", async () => {
-        expect(typeof useApiQuery).toBe("function");
-    });
-
-    it("starts in pending state when rendered", async () => {
-        const client = createTestClient();
-        const results: {isPending: boolean; isSuccess: boolean}[] = [];
-        const tree = await renderWithClient(
-            client,
-            React.createElement(TestComponent, {
-                onResult: (data) => results.push(data),
-            })
-        );
-        expect(results.length).toBeGreaterThan(0);
-        expect(results[0].isPending).toBe(true);
-        client.cancelQueries();
-        await tree.unmount();
-        client.clear();
-    });
-
     it("calls fetchApi with the provided endpoint", async () => {
         mockFetchApi.mockClear();
         const client = createTestClient();

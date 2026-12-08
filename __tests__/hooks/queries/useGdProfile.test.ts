@@ -28,8 +28,4 @@ describe("useGdProfile", () => {
         await tree.unmount();
         client.clear();
     });
-
-    it("is exported as default function", async () => {
-        expect(typeof useGdProfile).toBe("function");
-    });
 });
