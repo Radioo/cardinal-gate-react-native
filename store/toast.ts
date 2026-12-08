@@ -11,7 +11,7 @@ interface Toast {
 interface ToastStore {
     nextId: number;
     toasts: Toast[];
-    addToast: (toast: Omit<Toast, 'id'>) => void;
+    addToast: (toast: Omit<Toast, "id">) => void;
     removeToast: (id: string) => void;
 }
 

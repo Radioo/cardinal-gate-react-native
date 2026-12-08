@@ -2,17 +2,17 @@ import {Series} from "@/enums/series";
 import {requireActiveApiUrl} from "@/services/profiles";
 
 const seriesNames: Record<Series, string> = {
-    [Series.IIDX]: 'beatmania IIDX',
-    [Series.SDVX]: 'SOUND VOLTEX',
-    [Series.DDR]: 'DanceDanceRevolution',
-    [Series.NST]: 'NOSTALGIA',
-    [Series.POPN]: 'pop\'n music',
-    [Series.JUBEAT]: 'jubeat',
-    [Series.RB]: 'REFLEC BEAT',
-    [Series.MSC]: 'MÚSECA',
-    [Series.BS]: 'BeatStream',
-    [Series.GD]: 'GuitarFreaks & DrumMania',
-    [Series.DEAC]: 'Dance Evolution',
+    [Series.IIDX]: "beatmania IIDX",
+    [Series.SDVX]: "SOUND VOLTEX",
+    [Series.DDR]: "DanceDanceRevolution",
+    [Series.NST]: "NOSTALGIA",
+    [Series.POPN]: "pop'n music",
+    [Series.JUBEAT]: "jubeat",
+    [Series.RB]: "REFLEC BEAT",
+    [Series.MSC]: "MÚSECA",
+    [Series.BS]: "BeatStream",
+    [Series.GD]: "GuitarFreaks & DrumMania",
+    [Series.DEAC]: "Dance Evolution",
 };
 
 export function getSeriesName(series: Series): string {
@@ -24,13 +24,8 @@ export function formatArcadeId(id: number): string {
     return `${str.slice(0, 4)}-${str.slice(4, 8)}`;
 }
 
-/**
- * Format a GD value stored as a 1/100-scaled integer (skill points, percentages,
- * and difficulty levels all share this encoding in the GD backend).
- * Returns '???' for undefined or negative values.
- */
 export function formatGdHundredthsValue(value: number | undefined): string {
-    if (value === undefined || value < 0) return '???';
+    if (value === undefined || value < 0) return "???";
     return (value / 100).toFixed(2);
 }
 

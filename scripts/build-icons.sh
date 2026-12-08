@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Rasterizes assets/source/icon-*.svg to 1024x1024 PNGs in assets/images/.
-# Requires librsvg (brew install librsvg).
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

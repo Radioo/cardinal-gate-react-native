@@ -25,12 +25,6 @@ type AnimatedClearChipProps = {
 
 const ANIMATION_DURATION_MS = 2400;
 
-/**
- * Looping color-cycling chip used for game-specific special clear types
- * (IIDX FULL COMBO, SDVX PERFECT ULTIMATE CHAIN). The chip cycles through
- * four palette stops; each stop's index aligns across bg/text/border so the
- * three colors animate in sync.
- */
 export default function AnimatedClearChip({label, height, light, dark, style}: AnimatedClearChipProps) {
     const theme = useTheme();
     const palette = theme.scheme === "dark" ? dark : light;

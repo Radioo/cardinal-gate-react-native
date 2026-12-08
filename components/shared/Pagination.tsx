@@ -17,16 +17,6 @@ type PaginationProps = {
 
 type Slot = {type: "page"; page: number} | {type: "ellipsis"} | {type: "empty"};
 
-/**
- * Build exactly SLOT_COUNT (7) slots for the pagination strip.
- * This guarantees the layout never shifts — every render produces the same
- * number of equal-width items regardless of currentPage or totalPages.
- *
- * Patterns for total > 7:
- *   Near start:  [1] 2  3  4  5  …  N
- *   Middle:       1  …  4 [5] 6  …  N
- *   Near end:     1  …  N-4 N-3 N-2 N-1 [N]
- */
 function buildSlots(current: number, total: number): Slot[] {
     if (total <= 0) {
         return Array.from({length: SLOT_COUNT}, (): Slot => ({type: "empty"}));
@@ -43,13 +33,10 @@ function buildSlots(current: number, total: number): Slot[] {
         return slots;
     }
 
-    // total > 7: always produce exactly 7 slots
-    // Boundary sizes for the "near start" and "near end" regions
     const nearStart = current <= 4;
     const nearEnd = current >= total - 3;
 
     if (nearStart) {
-        // 1 2 3 4 5 … N
         return [
             {type: "page", page: 1},
             {type: "page", page: 2},
@@ -62,7 +49,6 @@ function buildSlots(current: number, total: number): Slot[] {
     }
 
     if (nearEnd) {
-        // 1 … N-4 N-3 N-2 N-1 N
         return [
             {type: "page", page: 1},
             {type: "ellipsis"},
@@ -74,7 +60,6 @@ function buildSlots(current: number, total: number): Slot[] {
         ];
     }
 
-    // Middle: 1 … current-1 current current+1 … N
     return [
         {type: "page", page: 1},
         {type: "ellipsis"},
@@ -95,9 +80,6 @@ export default function Pagination({
     const [modalVisible, setModalVisible] = useState(false);
     const theme = useTheme();
 
-    // Remember the last known totalPages so the layout stays stable during loading.
-    // When loading, totalPages often falls back to 1 (no data yet), which would
-    // collapse the slot strip. Using the stale value keeps the skeleton in place.
     const [lastTotalPages, setLastTotalPages] = useState(totalPages);
     if (!isLoading && totalPages > 0 && totalPages !== lastTotalPages) {
         setLastTotalPages(totalPages);
@@ -112,7 +94,6 @@ export default function Pagination({
     return (
         <View style={styles.root}>
             <View style={[styles.row, isLoading && styles.loadingRow]}>
-                {/* Previous */}
                 <Button
                     variant="ghost"
                     size="icon"
@@ -123,7 +104,6 @@ export default function Pagination({
                     <ChevronLeft size={20} color={theme.text} />
                 </Button>
 
-                {/* Fixed-width page slots */}
                 {slots.map((slot, index) => {
                     if (slot.type === "empty") {
                         return <View key={`empty-${index}`} style={styles.slot} />;
@@ -165,7 +145,6 @@ export default function Pagination({
                     );
                 })}
 
-                {/* Next */}
                 <Button
                     variant="ghost"
                     size="icon"

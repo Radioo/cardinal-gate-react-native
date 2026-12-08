@@ -1,24 +1,4 @@
 #!/usr/bin/env node
-// Local mock of the Cardinal Gate API for development. No dependencies.
-//
-//   npm run mock-api            # serves on http://0.0.0.0:4010
-//
-// In a development build of the app, add an account on the "Mock"
-// environment to use it.
-//
-// Env vars:
-//   MOCK_API_PORT   port to listen on (default 4010)
-//   MOCK_API_DELAY  artificial latency per request in ms (default 300)
-//
-// Any username/password logs in. Username "fail" gets a 400 so the login
-// error path can be exercised. Each username gets its own token and account
-// id (derived from the name, so restarting the server doesn't log anyone
-// out), and /api2/me answers with that username, so switching accounts is
-// visible. Use POST /__mock/expire to make the next authed request return 401
-// (tests the session-expired flow), and POST /__mock/reset to undo it.
-//
-// Routes are served under /api/old_api like the real environments; the bare
-// /api2/... paths work too.
 
 const http = require("node:http");
 const fs = require("node:fs");
@@ -67,7 +47,6 @@ function tokenFor(username) {
     return TOKEN_PREFIX + encodeURIComponent(username);
 }
 
-/** The username a token was issued to, or null if it isn't one of ours. */
 function usernameFromToken(token) {
     if (typeof token !== "string" || !token.startsWith(TOKEN_PREFIX)) return null;
     try {
@@ -77,14 +56,12 @@ function usernameFromToken(token) {
     }
 }
 
-/** Stable positive account id per username, so re-logins dedupe in the app. */
 function accountIdFor(username) {
     let hash = 0;
     for (const char of username) hash = (hash * 31 + char.codePointAt(0)) % 1_000_000;
     return hash + 1;
 }
 
-// Authenticated GET routes: [pattern, handler(match, url) => [status, body, contentType?]]
 const routes = [
     [/^\/api2\/me$/, (m, url, username) => [200, {...fixtures.userData, account_id: accountIdFor(username), username}]],
     [/^\/api2\/summary$/, () => [200, fixtures.summary]],
@@ -127,7 +104,6 @@ async function handle(req, res) {
     }
 
     if (req.method === "POST" && pathname === "/api2/authorize") {
-        // The app sends JSON without a Content-Type header, so parse regardless.
         let body;
         try {
             body = JSON.parse(await readBody(req));

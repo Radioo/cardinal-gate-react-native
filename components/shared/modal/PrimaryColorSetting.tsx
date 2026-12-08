@@ -34,8 +34,6 @@ type PrimaryColorSettingProps = {
 export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSettingProps) {
     const theme = useTheme();
     const {primaryColor, setPrimaryColor} = useThemeStore();
-    // The picker reports every change; keep the latest in a ref so dragging
-    // doesn't re-render, and hold the colour it starts from in state.
     const tempColor = useRef(primaryColor);
     const [pickerStartColor, setPickerStartColor] = useState(primaryColor);
     const [pickerKey, setPickerKey] = useState(0);

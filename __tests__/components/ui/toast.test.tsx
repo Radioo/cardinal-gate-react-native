@@ -1,19 +1,19 @@
-import React from 'react';
-import {render, screen, fireEvent} from '@testing-library/react-native';
-import {ToastItem} from '@/components/ui/toast';
-import {MessageSeverity} from '@/enums/message-severity';
+import React from "react";
+import {render, screen, fireEvent} from "@testing-library/react-native";
+import {ToastItem} from "@/components/ui/toast";
+import {MessageSeverity} from "@/enums/message-severity";
 
-jest.mock('lucide-react-native', () => {
-    const {createElement} = require('react');
-    const Icon = (props: Record<string, unknown>) => createElement('View', props);
+jest.mock("lucide-react-native", () => {
+    const {createElement} = require("react");
+    const Icon = (props: Record<string, unknown>) => createElement("View", props);
     return {CircleCheck: Icon, CircleX: Icon, X: Icon};
 });
 
-describe('ToastItem', () => {
+describe("ToastItem", () => {
     const defaultProps = {
         severity: MessageSeverity.SUCCESS,
-        title: 'Success',
-        description: 'Operation completed',
+        title: "Success",
+        description: "Operation completed",
         onDismiss: jest.fn(),
     };
 
@@ -21,28 +21,28 @@ describe('ToastItem', () => {
         jest.clearAllMocks();
     });
 
-    it('renders title and description', async () => {
+    it("renders title and description", async () => {
         await render(<ToastItem {...defaultProps} />);
-        expect(screen.getByText('Success')).toBeTruthy();
-        expect(screen.getByText('Operation completed')).toBeTruthy();
+        expect(screen.getByText("Success")).toBeTruthy();
+        expect(screen.getByText("Operation completed")).toBeTruthy();
     });
 
-    it('calls onDismiss when dismiss button is pressed', async () => {
+    it("calls onDismiss when dismiss button is pressed", async () => {
         const onDismiss = jest.fn();
         await render(<ToastItem {...defaultProps} onDismiss={onDismiss} />);
-        await fireEvent.press(screen.getByLabelText('Dismiss'));
+        await fireEvent.press(screen.getByLabelText("Dismiss"));
         expect(onDismiss).toHaveBeenCalledTimes(1);
     });
 
-    it('renders with error severity', async () => {
+    it("renders with error severity", async () => {
         await render(
             <ToastItem {...defaultProps} severity={MessageSeverity.ERROR} title="Error" />
         );
-        expect(screen.getByText('Error')).toBeTruthy();
+        expect(screen.getByText("Error")).toBeTruthy();
     });
 
-    it('renders with success severity', async () => {
+    it("renders with success severity", async () => {
         await render(<ToastItem {...defaultProps} />);
-        expect(screen.getByText('Success')).toBeTruthy();
+        expect(screen.getByText("Success")).toBeTruthy();
     });
 });

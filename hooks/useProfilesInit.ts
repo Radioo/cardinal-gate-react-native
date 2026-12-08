@@ -3,22 +3,22 @@ import {initProfiles} from "@/services/profiles";
 
 type State = {status: "pending"} | {status: "ready"} | {status: "error"; error: Error};
 
-/**
- * Waits for saved profiles to load (and the legacy-token migration to run)
- * so no screen or request runs before the active profile is known.
- */
 export default function useProfilesInit() {
     const [state, setState] = useState<State>({status: "pending"});
 
-    const run = useCallback(() => {
-        setState({status: "pending"});
+    const load = useCallback(() => {
         initProfiles().then(
             () => setState({status: "ready"}),
             (error: unknown) => setState({status: "error", error: error instanceof Error ? error : new Error(String(error))}),
         );
     }, []);
 
-    useEffect(run, [run]);
+    useEffect(load, [load]);
 
-    return {...state, retry: run};
+    const retry = useCallback(() => {
+        setState({status: "pending"});
+        load();
+    }, [load]);
+
+    return {...state, retry};
 }

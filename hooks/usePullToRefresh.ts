@@ -8,7 +8,7 @@ export default function usePullToRefresh<T>(refetch: () => Promise<T>) {
         setRefreshing(true);
         refetch()
             .catch(error => {
-                displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : 'Refresh failed');
+                displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Refresh failed");
             })
             .finally(() => setRefreshing(false));
     }, [refetch]);

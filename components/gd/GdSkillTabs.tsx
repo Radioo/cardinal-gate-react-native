@@ -41,7 +41,6 @@ const RenderTabBar = (props: TabBarProps<Route>) => {
     );
 }
 
-/** Maps tab keys to their game mode and skill list category (exist=HOT, new=OTHER). */
 const GD_TAB_CONFIG: readonly {key: string; title: string; mode: GdGameMode; category: GdSkillCategory}[] = [
     {key: "hot_dm", title: "🥁 HOT", mode: GdGameMode.DRUM_MANIA, category: "exist"},
     {key: "other_dm", title: "🥁 OTHER", mode: GdGameMode.DRUM_MANIA, category: "new"},

@@ -1,4 +1,4 @@
-import {TestRendererJSON} from './types';
+import {TestRendererJSON} from "./types";
 
 export function findAll(
     node: TestRendererJSON | null,
@@ -9,7 +9,7 @@ export function findAll(
     if (predicate(node)) results.push(node);
     if (node.children) {
         for (const child of node.children) {
-            if (typeof child !== 'string') {
+            if (typeof child !== "string") {
                 results.push(...findAll(child, predicate));
             }
         }
@@ -23,7 +23,7 @@ export function findAllInArray(
 ): TestRendererJSON[] {
     const results: TestRendererJSON[] = [];
     for (const node of nodes) {
-        if (typeof node !== 'string') {
+        if (typeof node !== "string") {
             results.push(...findAll(node, predicate));
         }
     }
@@ -38,7 +38,7 @@ export function collectText(node: TestRendererJSON | null): string[] {
 export function collectAllText(nodes: (TestRendererJSON | string)[]): string[] {
     const texts: string[] = [];
     for (const node of nodes) {
-        if (typeof node === 'string') {
+        if (typeof node === "string") {
             texts.push(node);
         } else if (node.children) {
             texts.push(...collectAllText(node.children));

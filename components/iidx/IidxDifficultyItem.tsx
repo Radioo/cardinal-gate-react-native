@@ -29,7 +29,6 @@ const UNKNOWN_DIFFICULTY_DATA = {playStyle: IidxPlayStyle.SP, name: "???", color
 
 const IidxDifficultyItemInner = ({difficulty, level}: IidxDifficultyProps) => {
     const theme = useTheme();
-    // Wire-format runtime safety: API can ship unknown IIDX difficulty values.
     const data = DIFFICULTY_DATA[difficulty] ?? UNKNOWN_DIFFICULTY_DATA;
     const isDark = theme.scheme === "dark";
     const palette = deriveDifficultyChipPalette(data.color, isDark);

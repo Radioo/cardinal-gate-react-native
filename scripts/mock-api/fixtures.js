@@ -1,8 +1,3 @@
-// Fake payloads for the local mock API (see scripts/mock-api/server.js).
-// Shapes mirror the wire format the app expects in types/*.ts. Where the wire
-// format differs from the app's types (IIDX plays ship `name`/`dts`), the wire
-// format is used here, because the app normalises it in its query hooks.
-
 const PAGE_SIZE = 10;
 
 const userData = {
@@ -67,8 +62,6 @@ const gdProfile = {
     ],
 };
 
-// --- IIDX plays -------------------------------------------------------------
-
 const IIDX_DIFFICULTIES = ["SPN", "SPH", "SPA", "SPL", "DPH", "DPA"];
 const IIDX_CLEAR_TYPES = ["FAILED", "ASSIST CLEAR", "EASY CLEAR", "CLEAR", "HARD CLEAR", "EX HARD CLEAR", "FULL COMBO"];
 const IIDX_GRADES = ["F", "E", "D", "C", "B", "A", "AA", "AAA"];
@@ -91,7 +84,6 @@ function iidxPlay(i) {
         ex_score: exScore,
         perfect_count: perfect,
         great_count: great,
-        // IIDX grades step every 1/9 of max EX score; everything below 2/9 is F.
         grade: IIDX_GRADES[Math.max(0, Math.min(IIDX_GRADES.length - 1, Math.floor(percentage * 9 / 100) - 1))],
         percentage,
         miss_count: i % 5 === 0 ? null : (i * 7) % 60,
@@ -101,8 +93,6 @@ function iidxPlay(i) {
 }
 
 const iidxPlays = Array.from({length: 35}, (_, i) => iidxPlay(i));
-
-// --- SDVX plays -------------------------------------------------------------
 
 const SDVX_DIFFICULTIES = ["NOV", "ADV", "EXH", "MXM", "INF", "GRV", "HVN", "VVD", "XCD"];
 const SDVX_CLEAR_TYPES = ["PLAYED", "CLEAR", "EXCESSIVE CLEAR", "MAXXIVE CLEAR", "ULTIMATE CHAIN", "PERFECT ULTIMATE CHAIN"];
@@ -135,9 +125,6 @@ function sdvxPlay(i) {
 }
 
 const sdvxPlays = Array.from({length: 27}, (_, i) => sdvxPlay(i));
-
-// --- GD skill ---------------------------------------------------------------
-// skill, percentage and level are integers scaled by 100 in the GD backend.
 
 const GD_DIFFICULTIES = ["BASIC", "ADVANCED", "EXTREME", "MASTER"];
 

@@ -1,4 +1,4 @@
 export enum MessageSeverity {
-    SUCCESS = 'SUCCESS',
-    ERROR = 'ERROR',
+    SUCCESS = "SUCCESS",
+    ERROR = "ERROR",
 }

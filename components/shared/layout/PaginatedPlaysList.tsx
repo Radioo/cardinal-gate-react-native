@@ -48,7 +48,6 @@ export default function PaginatedPlaysList<T>({query, page, onPageChange, render
                     )}
                 />
             }
-            {/* The page buttons stay put, so keep them above the floating iOS tab bar. */}
             <TabScreenInset edges={["bottom"]}>
                 <Pagination
                     currentPage={page}

@@ -1,11 +1,11 @@
-import React from 'react';
-import {render, screen} from '@testing-library/react-native';
-import IidxFullComboClearTypeItem from '@/components/iidx/IidxFullComboClearTypeItem';
-import {IidxClearType} from '@/enums/iidx-clear-type';
+import React from "react";
+import {render, screen} from "@testing-library/react-native";
+import IidxFullComboClearTypeItem from "@/components/iidx/IidxFullComboClearTypeItem";
+import {IidxClearType} from "@/enums/iidx-clear-type";
 
-jest.mock('react-native-reanimated', () => {
-    const {createElement} = require('react');
-    const {View, Text} = require('react-native');
+jest.mock("react-native-reanimated", () => {
+    const {createElement} = require("react");
+    const {View, Text} = require("react-native");
     const AnimatedView = (props: Record<string, unknown>) => createElement(View, props);
     const AnimatedText = (props: Record<string, unknown>) => createElement(Text, props);
     return {
@@ -14,18 +14,18 @@ jest.mock('react-native-reanimated', () => {
         useAnimatedStyle: (fn: () => Record<string, unknown>) => fn(),
         withTiming: (v: number) => v,
         withRepeat: (v: number) => v,
-        interpolateColor: () => '#000000',
+        interpolateColor: () => "#000000",
         default: {View: AnimatedView, Text: AnimatedText},
     };
 });
 
-describe('IidxFullComboClearTypeItem', () => {
-    it('renders the FULL COMBO label', async () => {
+describe("IidxFullComboClearTypeItem", () => {
+    it("renders the FULL COMBO label", async () => {
         await render(<IidxFullComboClearTypeItem/>);
         expect(screen.getByText(IidxClearType.FULL_COMBO)).toBeTruthy();
     });
 
-    it('applies the style prop to the outer chip', async () => {
+    it("applies the style prop to the outer chip", async () => {
         await render(<IidxFullComboClearTypeItem style={{marginLeft: 12}}/>);
         const text = screen.getByText(IidxClearType.FULL_COMBO);
         let node: {parent: typeof text | null; props?: {style?: unknown}} | null = (text as {parent: typeof text | null}).parent;

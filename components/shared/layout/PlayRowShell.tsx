@@ -12,11 +12,6 @@ type PlayRowShellProps = {
     children: ReactNode;
 };
 
-/**
- * Outer chrome shared by IidxPlayRow and SdvxPlayRow:
- * a bordered card with a title/artist + difficulty header, a divider, and a
- * stats body slot. Game-specific stat content goes into {children}.
- */
 export default function PlayRowShell({title, artist, difficultyChip, headerExtra, children}: PlayRowShellProps) {
     const theme = useTheme();
     const divider = hexToRgba(theme.primary, 0.30);

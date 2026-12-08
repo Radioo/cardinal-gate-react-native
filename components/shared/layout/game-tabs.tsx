@@ -5,14 +5,10 @@ import {List, User} from "lucide-react-native";
 type SymbolStates<T> = T | {default: T; selected: T};
 
 export type GameTab = {
-    /** Route name of the tab screen. */
     name: string;
     title: string;
-    /** Icon for the web tab bar. */
     icon: (color: string) => ReactNode;
-    /** SF Symbol for the native iOS tab bar. */
     sf: SymbolStates<SFSymbol>;
-    /** Material symbol for the native Android tab bar. */
     md: SymbolStates<AndroidSymbol>;
 };
 

@@ -17,11 +17,6 @@ const TYPE_COLOR_DARK = "#4f4f4f";
 const GD_CHIP_HEIGHT = 24;
 const UNKNOWN_DIFFICULTY_COLOR = "#666666";
 
-/**
- * GdDifficultyItem takes a compound GdDifficultyContainer prop (type + difficulty + level)
- * because GD difficulties have a GdDifficultyType dimension (GUITAR/BASS/DRUM) absent in IIDX/SDVX.
- * This is domain-driven, not an inconsistency with IidxDifficultyItem/SdvxDifficultyItem's flat props.
- */
 type GdDifficultyProps = {
     difficulty: GdDifficultyContainer;
 }
@@ -29,7 +24,6 @@ type GdDifficultyProps = {
 const GdDifficultyItemInner = ({difficulty}: GdDifficultyProps) => {
     const theme = useTheme();
     const isLight = theme.scheme === "light";
-    // Wire-format runtime safety: API can ship unknown GD difficulty values.
     const baseColor = DIFFICULTY_COLORS[difficulty.difficulty] ?? UNKNOWN_DIFFICULTY_COLOR;
     const difficultyColor = isLight ? lightenHex(baseColor, 0.2) : baseColor;
     const typeColor = isLight ? lightenHex(TYPE_COLOR_DARK, 0.2) : TYPE_COLOR_DARK;

@@ -1,40 +1,40 @@
-import React from 'react';
-import {render, screen} from '@testing-library/react-native';
-import {TestRendererJSON} from '../../../helpers/types';
+import React from "react";
+import {render, screen} from "@testing-library/react-native";
+import {TestRendererJSON} from "../../../helpers/types";
 
-jest.mock('@/hooks/usePullToRefresh', () => ({
+import PlaysPage from "@/components/shared/layout/PlaysPage";
+
+jest.mock("@/hooks/usePullToRefresh", () => ({
     __esModule: true,
     default: () => ({refreshing: false, handleRefresh: jest.fn()}),
 }));
 
 let capturedPaginatedProps: Record<string, unknown> | null = null;
 
-jest.mock('@/components/shared/layout/PaginatedPlaysList', () => {
-    const {createElement} = require('react');
+jest.mock("@/components/shared/layout/PaginatedPlaysList", () => {
+    const {createElement} = require("react");
     return {
         __esModule: true,
         default: (props: Record<string, unknown>) => {
             capturedPaginatedProps = props;
-            return createElement('View', {testID: 'paginated-list'});
+            return createElement("View", {testID: "paginated-list"});
         },
     };
 });
 
-import PlaysPage from '@/components/shared/layout/PlaysPage';
-
-describe('PlaysPage', () => {
+describe("PlaysPage", () => {
     beforeEach(() => {
         capturedPaginatedProps = null;
     });
 
-    it('renders PaginatedPlaysList', async () => {
+    it("renders PaginatedPlaysList", async () => {
         const useQuery = jest.fn(() => ({data: {plays: [], pages: 1}, isPending: false, isError: false, error: null, refetch: jest.fn()}));
         await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
         const tree = screen.toJSON() as TestRendererJSON;
-        expect(tree.props.testID).toBe('paginated-list');
+        expect(tree.props.testID).toBe("paginated-list");
     });
 
-    it('forwards the query object to PaginatedPlaysList', async () => {
+    it("forwards the query object to PaginatedPlaysList", async () => {
         const queryResult = {data: {plays: [{id: 1}, {id: 2}], pages: 3}, isPending: false, isError: false, error: null, refetch: jest.fn()};
         const useQuery = jest.fn(() => queryResult);
         await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
@@ -43,7 +43,7 @@ describe('PlaysPage', () => {
         expect((capturedPaginatedProps as Record<string, unknown>).page).toBe(1);
     });
 
-    it('calls usePlaysQuery with page 1 initially', async () => {
+    it("calls usePlaysQuery with page 1 initially", async () => {
         const useQuery = jest.fn(() => ({data: {plays: [], pages: 1}, isPending: false, isError: false, error: null, refetch: jest.fn()}));
         await render(<PlaysPage usePlaysQuery={useQuery as never} renderItem={() => <></>}/>);
         expect(useQuery).toHaveBeenCalledWith(1);

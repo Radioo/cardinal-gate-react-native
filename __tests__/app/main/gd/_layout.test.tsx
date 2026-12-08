@@ -1,17 +1,17 @@
-import React from 'react';
-import {render, screen} from '@testing-library/react-native';
+import React from "react";
+import {render, screen} from "@testing-library/react-native";
 
-jest.mock('@/components/shared/layout/GameTabLayout', () => {
-    const {createElement} = require('react');
-    return {__esModule: true, default: (props: Record<string, unknown>) => createElement('View', props)};
+import Layout from "@/app/main/gd/_layout";
+
+jest.mock("@/components/shared/layout/GameTabLayout", () => {
+    const {createElement} = require("react");
+    return {__esModule: true, default: (props: Record<string, unknown>) => createElement("View", props)};
 });
 
-jest.mock('lucide-react-native', () => ({User: 'User', List: 'List'}));
+jest.mock("lucide-react-native", () => ({User: "User", List: "List"}));
 
-import Layout from '@/app/main/gd/_layout';
-
-describe('GD Layout', () => {
-    it('renders without crashing', async () => {
+describe("GD Layout", () => {
+    it("renders without crashing", async () => {
         await render(<Layout />);
         expect(screen.toJSON()).toBeTruthy();
     });

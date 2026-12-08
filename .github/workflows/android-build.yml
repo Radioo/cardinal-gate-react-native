@@ -1,9 +1,6 @@
 name: Android Build
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -16,78 +13,65 @@ concurrency:
   group: android-build-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    name: Lint
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    name: Test
+    needs: lint
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/test.yml
+
   android-build:
-    name: Local Build Android
+    name: Build Android
+    needs: test
+    if: ${{ !failure() && !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24.x
-          cache: npm
+      - uses: ./.github/actions/install
 
-      - name: Cache Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/caches/build-cache-1
-            ~/.gradle/wrapper/dists
-          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'app.json', 'app.config.*') }}
-          restore-keys: gradle-${{ runner.os }}-
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Configure Gradle properties
         run: |
           mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<'EOF'
+          cat >> ~/.gradle/gradle.properties <<'PROPS'
           org.gradle.caching=true
           org.gradle.parallel=true
           org.gradle.daemon=false
           org.gradle.jvmargs=-Xmx4g -XX:+HeapDumpOnOutOfMemoryError
-          EOF
+          PROPS
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Set app version from tag
-        if: inputs.version != ''
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            // iOS only accepts digits and dots, so v1.2.0-beta.1 becomes 1.2.0.
-            const match = /^v?(\d+\.\d+\.\d+)(-[\w.]+)?$/.exec(process.env.VERSION);
-            if (!match) {
-              console.error(`Tag must look like v1.2.3 or v1.2.3-beta.1, got "${process.env.VERSION}"`);
-              process.exit(1);
-            }
-            const version = match[1];
-            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
-            app.expo.version = version;
-            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
-            console.log(`App version set to ${version}`);
-          '
+      - if: inputs.version != ''
+        uses: ./.github/actions/set-version
+        with:
+          tag: ${{ inputs.version }}
 
       - name: Setup EAS
-        uses: expo/expo-github-action@v8
+        uses: expo/expo-github-action@v9
         with:
-          eas-version: 18.3.0
+          eas-version: 28.2.0
           token: ${{ secrets.EXPO_TOKEN }}
 
-      - name: Build android app
+      - name: Build Android app
         run: |
           NODE_ENV=dev eas build --local \
-          --non-interactive \
-          --output=./app-build.apk \
-          --platform=android
+            --non-interactive \
+            --output=./app-build.apk \
+            --platform=android
 
-      - name: Upload artifacts
+      - name: Upload APK
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: App Android
           path: app-build.apk

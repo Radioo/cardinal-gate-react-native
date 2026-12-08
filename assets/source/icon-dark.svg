@@ -1,10 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  Dark variant. iOS overlays the icon on a dark surface in dark mode, so we
-  drop the white plate, replace the gray outer paths with a softer near-white
-  (#e8e8ea reads better than pure white on dark glass), and keep the orange
-  accent intact for brand recognition.
--->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <linearGradient id="darkBg" x1="0" y1="0" x2="0" y2="1">

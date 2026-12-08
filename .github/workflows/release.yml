@@ -1,8 +1,5 @@
 name: Release
 
-# Push a tag such as v1.2.3 (or v1.2.3-beta.1 for a pre-release) to build both
-# apps and publish them as a GitHub release:
-#   git tag v1.2.3 && git push origin v1.2.3
 on:
   push:
     tags:
@@ -16,8 +13,18 @@ permissions:
   contents: read
 
 jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    name: Test
+    needs: lint
+    uses: ./.github/workflows/test.yml
+
   android:
     name: Android
+    needs: test
     uses: ./.github/workflows/android-build.yml
     with:
       version: ${{ github.ref_name }}
@@ -25,6 +32,7 @@ jobs:
 
   ios:
     name: iOS
+    needs: test
     uses: ./.github/workflows/ios-build.yml
     with:
       version: ${{ github.ref_name }}
@@ -72,3 +80,9 @@ jobs:
             --generate-notes \
             --verify-tag \
             "${prerelease[@]}"
+
+  web:
+    name: Web
+    needs: release
+    uses: ./.github/workflows/web-deploy.yml
+    secrets: inherit

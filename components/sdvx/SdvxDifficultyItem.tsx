@@ -27,8 +27,6 @@ const DIFFICULTY_COLORS: Record<SdvxDifficulty, string> = {
 
 const SdvxDifficultyItemInner = ({difficulty, level}: SdvxDifficultyProps) => {
     const theme = useTheme();
-    // Wire-format runtime safety: API can ship new SDVX difficulty values we
-    // haven't enumerated yet. Type says the Record is total; runtime can lie.
     const baseColor = DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DIFFICULTY_COLOR;
     const palette = deriveDifficultyChipPalette(baseColor, theme.scheme === "dark");
 

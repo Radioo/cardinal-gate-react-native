@@ -1,14 +1,3 @@
-// Two post-prebuild fixes to Expo's AppIcon.appiconset:
-//
-//  1. Tinted icon: Expo's withIosIcons forces backgroundColor='#ffffff' and
-//     removeTransparency=true for the tinted variant (withIosIcons.js:202-206).
-//     That fills the home-screen tile with the user's chosen tint instead of
-//     letting the logo read against iOS's dark plate. We restore the original
-//     transparent PNG from assets/images/icon-tinted.png.
-//
-//  2. Clear icon (iOS 26+ Liquid Glass): Expo has no slot for this, so we copy
-//     our PNG in and append an appearance entry with luminosity=clear. Older
-//     iOS versions ignore unknown appearance values.
 const {withDangerousMod} = require("@expo/config-plugins");
 const fs = require("fs");
 const path = require("path");

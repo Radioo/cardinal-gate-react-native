@@ -1,9 +1,6 @@
 name: Build iOS
 
 on:
-  push:
-    branches:
-      - master
   workflow_dispatch:
     inputs:
       configuration:
@@ -24,91 +21,81 @@ on:
         type: string
         default: Release
 
+concurrency:
+  group: ios-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
+  lint:
+    name: Lint
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/lint.yml
+
+  test:
+    name: Test
+    needs: lint
+    if: github.event_name == 'workflow_dispatch'
+    uses: ./.github/workflows/test.yml
+
   build:
+    name: Build iOS
+    needs: test
+    if: ${{ !failure() && !cancelled() }}
     runs-on: macos-latest
+    timeout-minutes: 60
     env:
       CONFIGURATION: ${{ inputs.configuration || 'Release' }}
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Select Xcode 26
+      - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: latest-stable
 
-      - name: Set up Node.js 24
-        uses: actions/setup-node@v4
+      - uses: ./.github/actions/install
+
+      - if: inputs.version != ''
+        uses: ./.github/actions/set-version
         with:
-          node-version: 24
-          cache: npm
-
-      - name: Cache node_modules
-        id: cache-modules
-        uses: actions/cache@v4
-        with:
-          path: node_modules
-          key: node-modules-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-
-      - name: Install dependencies
-        if: steps.cache-modules.outputs.cache-hit != 'true'
-        run: npm ci
-
-      - name: Set app version from tag
-        if: inputs.version != ''
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          node -e '
-            const fs = require("fs");
-            // iOS only accepts digits and dots, so v1.2.0-beta.1 becomes 1.2.0.
-            const match = /^v?(\d+\.\d+\.\d+)(-[\w.]+)?$/.exec(process.env.VERSION);
-            if (!match) {
-              console.error(`Tag must look like v1.2.3 or v1.2.3-beta.1, got "${process.env.VERSION}"`);
-              process.exit(1);
-            }
-            const version = match[1];
-            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
-            app.expo.version = version;
-            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
-            console.log(`App version set to ${version}`);
-          '
+          tag: ${{ inputs.version }}
 
       - name: Calculate native fingerprint
         id: fingerprint
         run: |
-          HASH=$(npx @expo/fingerprint fingerprint:generate --platform ios | python3 -c "import json,sys; print(json.load(sys.stdin)['hash'])")
-          echo "hash=$HASH" >> $GITHUB_OUTPUT
+          HASH=$(npx @expo/fingerprint fingerprint:generate --platform ios | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>console.log(JSON.parse(s).hash))')
+          echo "hash=$HASH" >> "$GITHUB_OUTPUT"
 
-      - name: Expo Prebuild
-        run: npx expo prebuild --platform ios
+      - name: Expo prebuild
+        run: npx expo prebuild --platform ios --no-install
 
-      - name: Cache CocoaPods
-        id: cache-pods
-        uses: actions/cache@v5
+      - name: Restore CocoaPods
+        uses: actions/cache@v6
         with:
           path: ios/Pods
-          key: pods-${{ hashFiles('ios/Podfile.lock') }}
+          key: pods-${{ runner.os }}-${{ steps.fingerprint.outputs.hash }}
+          restore-keys: pods-${{ runner.os }}-
 
       - name: Install CocoaPods
-        if: steps.cache-pods.outputs.cache-hit != 'true'
-        run: cd ios && pod install
+        working-directory: ios
+        run: pod install
 
       - name: Cache DerivedData
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: DerivedData
           key: ios-derived-data-${{ env.CONFIGURATION }}-${{ steps.fingerprint.outputs.hash }}-${{ github.sha }}
           restore-keys: |
             ios-derived-data-${{ env.CONFIGURATION }}-${{ steps.fingerprint.outputs.hash }}-
 
-      - name: Build Archive (Unsigned)
+      - name: Build archive (unsigned)
         run: |
           xcodebuild -workspace ios/CARDINALGATE.xcworkspace \
             -scheme CARDINALGATE \
-            -configuration ${{ env.CONFIGURATION }} \
+            -configuration "$CONFIGURATION" \
             -derivedDataPath DerivedData \
             -archivePath ios/buildArchive/CARDINALGATE.xcarchive \
             CODE_SIGNING_ALLOWED=NO \
@@ -123,21 +110,16 @@ jobs:
           name: xcodebuild-logs
           path: DerivedData/Logs/Build/
 
-      - name: Prepare IPA Package
+      - name: Package IPA
         run: |
-          COMMIT_ID=$(git rev-parse --short HEAD)
-          DATE=$(date +"%Y-%m-%d_%H-%M")
-          CONFIG=${{ env.CONFIGURATION }}
-
+          IPA_NAME="CARDINALGATE_${CONFIGURATION}_$(date +"%Y-%m-%d_%H-%M")_$(git rev-parse --short HEAD).ipa"
           mkdir -p Payload
           cp -r ios/buildArchive/CARDINALGATE.xcarchive/Products/Applications/CARDINALGATE.app Payload/
-          zip -qr CARDINALGATE_${CONFIG}_${DATE}_${COMMIT_ID}.ipa Payload
+          zip -qr "$IPA_NAME" Payload
+          echo "IPA_NAME=$IPA_NAME" >> "$GITHUB_ENV"
 
-          echo "IPA_NAME=CARDINALGATE_${CONFIG}_${DATE}_${COMMIT_ID}.ipa" >> $GITHUB_ENV
-
-      - name: Upload Artifact
+      - name: Upload IPA
         uses: actions/upload-artifact@v7
         with:
           archive: false
-          name: ${{ env.IPA_NAME }}
           path: ${{ env.IPA_NAME }}

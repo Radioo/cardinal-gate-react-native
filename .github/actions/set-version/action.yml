@@ -1,0 +1,29 @@
+name: Set app version
+description: Writes the version from a release tag (v1.2.3 or v1.2.3-beta.1) into app.json as 1.2.3.
+
+inputs:
+  tag:
+    description: Release tag
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Set app version from tag
+      shell: bash
+      env:
+        VERSION: ${{ inputs.tag }}
+      run: |
+        node -e '
+          const fs = require("fs");
+          const match = /^v?(\d+\.\d+\.\d+)(-[\w.]+)?$/.exec(process.env.VERSION);
+          if (!match) {
+            console.error(`Tag must look like v1.2.3 or v1.2.3-beta.1, got "${process.env.VERSION}"`);
+            process.exit(1);
+          }
+          const version = match[1];
+          const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+          app.expo.version = version;
+          fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+          console.log(`App version set to ${version}`);
+        '

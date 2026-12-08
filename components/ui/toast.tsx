@@ -14,7 +14,6 @@ type ToastItemProps = {
 };
 
 function ToastItem({severity, title, description, onDismiss}: ToastItemProps) {
-    // Created once per toast; state (not a ref) because they are read during render.
     const [translateY] = useState(() => new Animated.Value(-100));
     const [opacity] = useState(() => new Animated.Value(0));
 

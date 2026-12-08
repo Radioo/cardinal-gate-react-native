@@ -23,7 +23,6 @@ export default function LoginScreen() {
     const totpRef = useRef<TextInputInstance>(null);
     const [loading, setLoading] = useState(false);
     const activeProfile = useActiveProfile();
-    // Adding another account usually means the same environment as the current one.
     const [environmentId, setEnvironmentId] = useState<EnvironmentId>(activeProfile?.environmentId ?? DEFAULT_ENVIRONMENT_ID);
     const profiles = useProfiles();
     const theme = useTheme();

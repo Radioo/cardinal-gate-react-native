@@ -53,8 +53,6 @@ function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
     const pathname = usePathname();
     const activeProfile = useActiveProfile();
 
-    // The name typed at login may be an email, and migrated profiles have
-    // none: show the server's username once it is known.
     useEffect(() => {
         if (activeProfile && data?.username) syncProfileUsername(activeProfile.id, data.username);
     }, [activeProfile, data?.username]);

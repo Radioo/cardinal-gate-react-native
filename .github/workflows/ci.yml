@@ -3,39 +3,38 @@ name: CI
 on:
   workflow_dispatch:
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - ".gitignore"
   push:
-    branches: [master]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-      - ".gitignore"
+    branches:
+      - "**"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
-  ci:
-    name: Lint & Test
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v6
+  lint:
+    name: Lint
+    uses: ./.github/workflows/lint.yml
 
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 24.x
-          cache: npm
+  test:
+    name: Test
+    needs: lint
+    uses: ./.github/workflows/test.yml
 
-      - name: Install dependencies
-        run: npm ci
+  android:
+    name: Android
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/android-build.yml
+    secrets: inherit
 
-      - name: Lint
-        run: npx expo lint
-
-      - name: Test
-        run: npx jest --ci
+  ios:
+    name: iOS
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      configuration: Release

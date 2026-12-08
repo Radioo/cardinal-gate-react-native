@@ -31,7 +31,6 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     );
 }
 
-// The root route decides between the profile list and adding an account.
 function redirectToStart() {
     router.replace("/");
 }

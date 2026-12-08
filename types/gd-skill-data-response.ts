@@ -9,7 +9,7 @@ export type GdMusicSkillItem = {
     title: string;
 }
 
-export type GdSkillCategory = 'exist' | 'new';
+export type GdSkillCategory = "exist" | "new";
 
 export type GdGameModeData = {
     skill: number;

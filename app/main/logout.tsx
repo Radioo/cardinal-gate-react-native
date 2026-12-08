@@ -14,7 +14,6 @@ export default function Logout() {
             } catch (error) {
                 displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Failed to log out");
             } finally {
-                // The root route picks the remaining accounts or the login screen.
                 router.replace("/");
             }
         })();

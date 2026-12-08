@@ -10,11 +10,11 @@ interface ThemeStore {
 export const useThemeStore = create<ThemeStore>()(
     persist(
         (set) => ({
-            primaryColor: '#f28b28',
+            primaryColor: "#f28b28",
             setPrimaryColor: (color) => set({primaryColor: color}),
         }),
         {
-            name: 'theme-storage',
+            name: "theme-storage",
             storage: createJSONStorage(() => AsyncStorage),
         }
     )

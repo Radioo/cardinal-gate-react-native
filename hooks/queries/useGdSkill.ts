@@ -3,7 +3,7 @@ import {GdSkillDataResponse} from "@/types/gd-skill-data-response";
 
 export default function useGdSkill(version: number | undefined) {
     return useApiQuery<GdSkillDataResponse>(
-        ['gdSkill', version],
+        ["gdSkill", version],
         `/api2/gd/skill/${version}`,
         {enabled: version !== undefined},
     );

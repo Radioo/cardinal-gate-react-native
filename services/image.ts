@@ -3,8 +3,6 @@ import {fetchApiBlob} from "@/services/api";
 import {isApiOrigin} from "@/services/url";
 
 export async function downloadToLocalFile(url: string, filename: string): Promise<string> {
-    // Only attach auth headers to same-origin URLs so the CG-Token never leaks
-    // to third-party image hosts (same allowlist used by ApiImage).
     const response = await fetchApiBlob(url, undefined, {skipRootUrl: true, skipAuth: !isApiOrigin(url)});
     const file = new File(Paths.cache, filename);
 
@@ -12,17 +10,17 @@ export async function downloadToLocalFile(url: string, filename: string): Promis
         const reader = new FileReader();
         reader.onload = () => {
             const result = reader.result;
-            if (typeof result !== 'string') {
-                reject(new Error('Unexpected FileReader result type'));
+            if (typeof result !== "string") {
+                reject(new Error("Unexpected FileReader result type"));
                 return;
             }
             resolve(result);
         };
-        reader.onerror = () => reject(new Error('Failed to read blob'));
+        reader.onerror = () => reject(new Error("Failed to read blob"));
         reader.readAsDataURL(response);
     });
 
-    await file.write(b64.split(',')[1], {encoding: 'base64'});
+    await file.write(b64.split(",")[1], {encoding: "base64"});
 
     return file.uri;
 }

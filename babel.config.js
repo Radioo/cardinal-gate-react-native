@@ -1,14 +1,14 @@
 module.exports = function (api) {
-    const isTest = api.env('test');
+    const isTest = api.env("test");
     api.cache.using(() => isTest);
     return {
         presets: [
-            ['babel-preset-expo', isTest ? {} : { jsxImportSource: 'nativewind' }],
-            ...(isTest ? [] : ['nativewind/babel']),
+            ["babel-preset-expo", isTest ? {} : { jsxImportSource: "nativewind" }],
+            ...(isTest ? [] : ["nativewind/babel"]),
         ],
         plugins: [
-            '@babel/plugin-transform-export-namespace-from',
-            'react-native-reanimated/plugin',
+            "@babel/plugin-transform-export-namespace-from",
+            "react-native-reanimated/plugin",
         ]
     };
 };
