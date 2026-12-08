@@ -110,5 +110,9 @@
     "test-renderer": "^1.0.0",
     "typescript": "~6.0.3"
   },
-  "private": true
+  "private": true,
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "fsevents": false
+  }
 }
