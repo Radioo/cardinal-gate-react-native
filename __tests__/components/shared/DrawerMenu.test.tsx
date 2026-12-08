@@ -40,15 +40,18 @@ jest.mock('@/hooks/queries/useUserData', () => ({
 
 jest.mock('lucide-react-native', () => ({
     House: 'House', Disc: 'Disc', Hexagon: 'Hexagon', Drum: 'Drum',
-    Settings: 'Settings', Bug: 'Bug', LogOut: 'LogOut', Menu: 'Menu',
+    Settings: 'Settings', Bug: 'Bug', LogOut: 'LogOut', Menu: 'Menu', ArrowLeftRight: 'ArrowLeftRight',
 }));
 
 import DrawerMenu from '@/components/shared/DrawerMenu';
+import {useProfileStore} from '@/store/profiles';
+import {makeProfile, setProfiles} from '../../helpers/profiles';
 
 beforeEach(() => {
     mockReplace.mockClear();
     mockUserData.mockReset();
     mockPathname = '/main/home';
+    setProfiles([makeProfile('ganymede', 1, 'typed@example.com')]);
 });
 
 describe('DrawerMenu', () => {
@@ -83,5 +86,26 @@ describe('DrawerMenu', () => {
         render(<DrawerMenu><></></DrawerMenu>);
         fireEvent.press(screen.getByText('beatmania IIDX'));
         expect(mockReplace).toHaveBeenCalledWith('/main/iidx/profile');
+    });
+
+    it('shows the active account and its environment', () => {
+        mockUserData.mockReturnValue({data: undefined});
+        render(<DrawerMenu><></></DrawerMenu>);
+        expect(screen.getByText('typed@example.com')).toBeTruthy();
+        expect(screen.getByText('Ganymede')).toBeTruthy();
+    });
+
+    it('updates the saved username from the server', () => {
+        mockUserData.mockReturnValue({data: {username: 'alice', profiles: {iidx: null, sdvx: null, gd: null}, developer: false}});
+        render(<DrawerMenu><></></DrawerMenu>);
+        expect(useProfileStore.getState().profiles[0].username).toBe('alice');
+        expect(screen.getByText('alice')).toBeTruthy();
+    });
+
+    it('opens the account switcher', () => {
+        mockUserData.mockReturnValue({data: undefined});
+        render(<DrawerMenu><></></DrawerMenu>);
+        fireEvent.press(screen.getByText('Switch account'));
+        expect(mockReplace).toHaveBeenCalledWith('/profiles');
     });
 });

@@ -3,13 +3,15 @@ import {render, screen, waitFor} from '@testing-library/react-native';
 import {TestRendererJSON} from '../../helpers/types';
 
 const mockReplace = jest.fn();
-const mockClearSession = jest.fn().mockResolvedValue(undefined);
+const mockRemoveProfile = jest.fn().mockResolvedValue(undefined);
+const mockGetActiveProfile = jest.fn();
 const mockDisplayMessage = jest.fn();
 
 jest.mock('expo-router', () => ({router: {replace: (...args: unknown[]) => mockReplace(...args)}}));
 
-jest.mock('@/services/auth', () => ({
-    clearSession: (...args: unknown[]) => mockClearSession(...args),
+jest.mock('@/services/profiles', () => ({
+    getActiveProfile: () => mockGetActiveProfile(),
+    removeProfile: (...args: unknown[]) => mockRemoveProfile(...args),
 }));
 
 jest.mock('@/lib/notifications', () => ({
@@ -26,9 +28,10 @@ import Logout from '@/app/main/logout';
 describe('Logout', () => {
     beforeEach(() => {
         mockReplace.mockClear();
-        mockClearSession.mockClear();
+        mockRemoveProfile.mockClear();
         mockDisplayMessage.mockClear();
-        mockClearSession.mockResolvedValue(undefined);
+        mockRemoveProfile.mockResolvedValue(undefined);
+        mockGetActiveProfile.mockReturnValue({id: 'dev_1'});
     });
 
     it('renders a FullScreenLoader', async () => {
@@ -38,21 +41,28 @@ describe('Logout', () => {
         expect(JSON.stringify(tree)).toContain('Loading');
     });
 
-    it('calls clearSession on mount', async () => {
+    it('removes the active profile on mount', async () => {
         await render(<Logout />);
-        await waitFor(() => expect(mockClearSession).toHaveBeenCalled());
+        await waitFor(() => expect(mockRemoveProfile).toHaveBeenCalledWith('dev_1'));
     });
 
-    it('redirects to /login after clearSession completes', async () => {
+    it('redirects to the root route afterwards', async () => {
         await render(<Logout />);
-        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
+        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
     });
 
-    it('shows an error toast and still redirects when clearSession rejects', async () => {
-        mockClearSession.mockRejectedValueOnce(new Error('secure store offline'));
+    it('still redirects when no profile is active', async () => {
+        mockGetActiveProfile.mockReturnValue(null);
+        await render(<Logout />);
+        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
+        expect(mockRemoveProfile).not.toHaveBeenCalled();
+    });
+
+    it('shows an error toast and still redirects when removing fails', async () => {
+        mockRemoveProfile.mockRejectedValueOnce(new Error('secure store offline'));
         await render(<Logout />);
         await waitFor(() => expect(mockDisplayMessage).toHaveBeenCalled());
         expect(mockDisplayMessage.mock.calls[0][1]).toBe('secure store offline');
-        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/login'));
+        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith('/'));
     });
 });

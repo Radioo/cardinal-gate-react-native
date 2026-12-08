@@ -11,7 +11,8 @@
     "test": "jest --watchAll",
     "lint": "expo lint",
     "coverage": "jest --coverage",
-    "build:icons": "bash scripts/build-icons.sh"
+    "build:icons": "bash scripts/build-icons.sh",
+    "mock-api": "node scripts/mock-api/server.js"
   },
   "expo": {
     "install": {

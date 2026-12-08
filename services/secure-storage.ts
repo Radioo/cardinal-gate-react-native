@@ -1,4 +1,3 @@
-import {SecureValue} from "@/enums/secure-value";
 import * as SecureStore from "expo-secure-store";
 import {Platform} from "react-native";
 
@@ -8,7 +7,7 @@ import {Platform} from "react-native";
  * quota exceeded) propagate as DOMException — callers using `instanceof Error`
  * still match since DOMException extends Error.
  */
-export async function saveSecureValue(key: SecureValue, value: string): Promise<void> {
+export async function saveSecureValue(key: string, value: string): Promise<void> {
     if(Platform.OS === 'web') {
         localStorage.setItem(key, value);
         return;
@@ -17,7 +16,7 @@ export async function saveSecureValue(key: SecureValue, value: string): Promise<
     await SecureStore.setItemAsync(key, value);
 }
 
-export async function getSecureValue(key: SecureValue): Promise<string | null> {
+export async function getSecureValue(key: string): Promise<string | null> {
     if(Platform.OS === 'web') {
         return localStorage.getItem(key);
     }
@@ -25,7 +24,7 @@ export async function getSecureValue(key: SecureValue): Promise<string | null> {
     return await SecureStore.getItemAsync(key);
 }
 
-export async function clearSecureValue(key: SecureValue): Promise<void> {
+export async function clearSecureValue(key: string): Promise<void> {
     if(Platform.OS === 'web') {
         localStorage.removeItem(key);
         return;

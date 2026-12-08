@@ -1,6 +1,5 @@
 import {buildAuthRequestInit} from "@/services/auth-headers";
-import {clearSession} from "@/services/auth";
-import {requireApiUrl} from "@/services/env";
+import {getActiveProfile, removeProfile, requireActiveApiUrl} from "@/services/profiles";
 
 type FetchApiOptions = {
     skipRootUrl?: boolean;
@@ -8,9 +7,9 @@ type FetchApiOptions = {
 };
 
 /**
- * Thrown by fetchApi/fetchApiBlob when the server returns 401. The session
- * has been cleared and any registered unauthorized handler invoked before
- * this is thrown — callers typically don't need to react to it, but `instanceof`
+ * Thrown by fetchApi/fetchApiBlob when the server rejects an authenticated
+ * request with 401. The profile that made the request has been removed and
+ * any registered unauthorized handler invoked before this is thrown — callers typically don't need to react to it, but `instanceof`
  * checks are supported.
  */
 export class SessionExpiredError extends Error {
@@ -49,13 +48,19 @@ async function baseFetch(
     init?: RequestInit,
     options: FetchApiOptions = {},
 ): Promise<Response> {
-    const requestInit = options.skipAuth ? (init ?? {}) : await buildAuthRequestInit(init);
-    const url = options.skipRootUrl ? endpoint : `${requireApiUrl()}${endpoint}`;
+    // Capture the profile up front: if the user switches profiles while this
+    // request is in flight, a 401 must expire the profile that sent it.
+    const profileId = getActiveProfile()?.id ?? null;
+    const requestInit = options.skipAuth ? (init ?? {}) : await buildAuthRequestInit(init, profileId);
+    const url = options.skipRootUrl ? endpoint : `${requireActiveApiUrl()}${endpoint}`;
 
     const response = await fetch(url, requestInit);
 
-    if (response.status === 401) {
-        await clearSession();
+    // A 401 on an unauthenticated request (e.g. a wrong password while adding
+    // an account) says nothing about the active session, so it falls through
+    // to ApiError below.
+    if (response.status === 401 && !options.skipAuth) {
+        if (profileId !== null) await removeProfile(profileId);
         _onUnauthorized?.();
         throw new SessionExpiredError();
     }
@@ -75,7 +80,7 @@ async function baseFetch(
 
 /**
  * Fetch JSON from the API.
- * @throws {SessionExpiredError} on 401 — session has already been cleared.
+ * @throws {SessionExpiredError} on 401 for an authenticated request — the profile has already been removed.
  * @throws {ApiError} on other non-OK responses — carries the HTTP status code; message is the server's `error` field if present, otherwise a generic message.
  */
 export async function fetchApi<T>(
@@ -89,7 +94,7 @@ export async function fetchApi<T>(
 
 /**
  * Fetch a binary blob from the API.
- * @throws {SessionExpiredError} on 401 — session has already been cleared.
+ * @throws {SessionExpiredError} on 401 for an authenticated request — the profile has already been removed.
  * @throws {ApiError} on other non-OK responses — carries the HTTP status code; message is the server's `error` field if present, otherwise a generic message.
  */
 export async function fetchApiBlob(

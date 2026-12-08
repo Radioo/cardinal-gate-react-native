@@ -1,5 +1,5 @@
 import React from 'react';
-import {render, screen, fireEvent, waitFor} from '@testing-library/react-native';
+import {act, render, screen, fireEvent, waitFor} from '@testing-library/react-native';
 import {TestRendererJSON} from '../helpers/types';
 import {findAllInArray, collectAllText} from '../helpers/tree-utils';
 
@@ -13,7 +13,25 @@ jest.mock('expo-router', () => ({
 
 jest.mock('expo-device', () => ({deviceName: 'Test Device'}));
 jest.mock('@/services/api', () => ({__esModule: true, fetchApi: jest.fn()}));
-jest.mock('@/services/auth', () => ({setAuthToken: jest.fn(), clearSession: jest.fn().mockResolvedValue(undefined)}));
+jest.mock('@/services/profiles', () => ({addProfile: jest.fn().mockResolvedValue(undefined)}));
+
+// Minimal stand-in for the rn-primitives Select: every option is a pressable
+// row that reports its value, so tests can pick an environment.
+jest.mock('@/components/ui/select', () => {
+    const {createContext, createElement, useContext} = require('react');
+    const Ctx = createContext(null);
+    return {
+        Select: ({children, onValueChange, value}: {children: unknown; onValueChange: (mockOption: unknown) => void; value: {label: string}}) =>
+            createElement(Ctx.Provider, {value: onValueChange}, createElement('View', {testID: 'env-select', selected: value.label}, children)),
+        SelectTrigger: ({children}: {children: unknown}) => createElement('View', null, children),
+        SelectValue: () => null,
+        SelectContent: ({children}: {children: unknown}) => createElement('View', null, children),
+        SelectItem: ({value, label}: {value: string; label: string}) => {
+            const onValueChange = useContext(Ctx) as (mockOption: unknown) => void;
+            return createElement('Text', {onPress: () => onValueChange({value, label})}, `option:${label}`);
+        },
+    };
+});
 jest.mock('@/lib/notifications', () => ({displayMessage: jest.fn()}));
 
 jest.mock('@/assets/svg/Logo', () => {
@@ -22,7 +40,8 @@ jest.mock('@/assets/svg/Logo', () => {
 });
 
 import {fetchApi} from '@/services/api';
-import {setAuthToken} from '@/services/auth';
+import {addProfile} from '@/services/profiles';
+import {clearProfiles, makeProfile, setProfiles} from '../helpers/profiles';
 import {displayMessage} from '@/lib/notifications';
 import {MessageSeverity} from '@/enums/message-severity';
 import {router} from 'expo-router';
@@ -41,6 +60,7 @@ async function getTree(): Promise<(TestRendererJSON | string)[]> {
 describe('LoginScreen', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        clearProfiles();
     });
 
     it('renders the logo', async () => {
@@ -84,8 +104,7 @@ describe('LoginScreen', () => {
 
     it('calls fetchApi and navigates on successful login', async () => {
         const mockFetchApi = fetchApi as jest.Mock;
-        mockFetchApi.mockResolvedValueOnce({token: 'test-token-123'});
-        (setAuthToken as jest.Mock).mockResolvedValueOnce(undefined);
+        mockFetchApi.mockResolvedValueOnce({account_id: 42, token: 'test-token-123'});
 
         await render(<LoginScreen />);
         fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'testuser');
@@ -94,13 +113,13 @@ describe('LoginScreen', () => {
 
         await waitFor(() => {
             expect(mockFetchApi).toHaveBeenCalledWith(
-                '/api2/authorize',
+                'https://cgate.dev/api/old_api/api2/authorize',
                 expect.objectContaining({method: 'POST'}),
-                {skipAuth: true},
+                {skipAuth: true, skipRootUrl: true},
             );
         });
         expect(displayMessage).toHaveBeenCalledWith(MessageSeverity.SUCCESS, 'Login successful');
-        expect(setAuthToken).toHaveBeenCalledWith('test-token-123');
+        expect(addProfile).toHaveBeenCalledWith({environmentId: 'dev', accountId: 42, username: 'testuser', token: 'test-token-123'});
         expect(router.replace).toHaveBeenCalledWith('/main/home');
     });
 
@@ -116,7 +135,39 @@ describe('LoginScreen', () => {
         await waitFor(() => {
             expect(displayMessage).toHaveBeenCalledWith(MessageSeverity.ERROR, 'Invalid credentials');
         });
-        expect(setAuthToken).not.toHaveBeenCalled();
+        expect(addProfile).not.toHaveBeenCalled();
         expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it('defaults to the Dev environment and offers Mock in development builds', async () => {
+        await render(<LoginScreen />);
+        expect(screen.getByTestId('env-select').props.selected).toBe('Dev');
+        for (const name of ['Dev', 'Ganymede', 'Nageki', 'Mock']) {
+            expect(screen.getByText(`option:${name}`)).toBeTruthy();
+        }
+    });
+
+    it('logs in to the chosen environment', async () => {
+        const mockFetchApi = fetchApi as jest.Mock;
+        mockFetchApi.mockResolvedValueOnce({account_id: 7, token: 't'});
+
+        await render(<LoginScreen />);
+        fireEvent.press(screen.getByText('option:Nageki'));
+        fireEvent.changeText(screen.getByPlaceholderText('Username or email'), 'alice');
+        fireEvent.press(screen.getByText('Login'));
+
+        await waitFor(() => expect(addProfile).toHaveBeenCalled());
+        expect(mockFetchApi.mock.calls[0][0]).toBe('https://nageki-cg.net/api/old_api/api2/authorize');
+        expect(addProfile).toHaveBeenCalledWith(expect.objectContaining({environmentId: 'nageki', accountId: 7}));
+    });
+
+    it('offers a way back to saved accounts only when some exist', async () => {
+        await render(<LoginScreen />);
+        expect(screen.queryByText('Back to saved accounts')).toBeNull();
+
+        await act(async () => setProfiles([makeProfile('dev', 1)]));
+        await render(<LoginScreen />);
+        fireEvent.press(screen.getByText('Back to saved accounts'));
+        expect(router.replace).toHaveBeenCalledWith('/profiles');
     });
 });

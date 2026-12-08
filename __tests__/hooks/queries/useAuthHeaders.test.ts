@@ -8,6 +8,7 @@ import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import useAuthHeaders from '@/hooks/queries/useAuthHeaders';
 import {getSecureValue} from '@/services/secure-storage';
 import {AUTH_HEADER_NAME} from '@/services/auth-headers';
+import {makeProfile, setProfiles} from '../../helpers/profiles';
 
 const mockGetSecureValue = getSecureValue as jest.MockedFunction<typeof getSecureValue>;
 
@@ -35,6 +36,7 @@ async function renderTest(onResult: (d: Record<string, string>) => void) {
 describe('useAuthHeaders', () => {
     beforeEach(() => {
         jest.clearAllMocks();
+        setProfiles([makeProfile('dev', 1)]);
     });
 
     it('returns headers with CG-Token when token exists', async () => {
@@ -42,6 +44,7 @@ describe('useAuthHeaders', () => {
         let headers: Record<string, string> = {};
         const {client} = await renderTest((d) => { headers = d; });
         expect(headers).toEqual({[AUTH_HEADER_NAME]: 'test-token'});
+        expect(mockGetSecureValue).toHaveBeenCalledWith('TOKEN_dev_1');
         cleanup();
         client.clear();
     });

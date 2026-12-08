@@ -1,5 +1,5 @@
 import {Series} from "@/enums/series";
-import {API_URL} from "@/services/env";
+import {requireActiveApiUrl} from "@/services/profiles";
 
 const seriesNames: Record<Series, string> = {
     [Series.IIDX]: 'beatmania IIDX',
@@ -35,7 +35,7 @@ export function formatGdHundredthsValue(value: number | undefined): string {
 }
 
 export function getIidxChartScreenshotUrl(id: number): string {
-    return `${API_URL}/api2/iidx/chart_screenshot/${id}.png`;
+    return `${requireActiveApiUrl()}/api2/iidx/chart_screenshot/${id}.png`;
 }
 
 const MINUTES_PER_PLAY = 2;

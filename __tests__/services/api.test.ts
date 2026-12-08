@@ -9,8 +9,13 @@ jest.mock('@/services/auth-headers', () => ({
     })),
 }));
 
-jest.mock('@/services/auth', () => ({
-    clearSession: jest.fn(),
+const mockRemoveProfile = jest.fn();
+let mockActiveProfile: {id: string} | null = {id: 'dev_1'};
+
+jest.mock('@/services/profiles', () => ({
+    getActiveProfile: () => mockActiveProfile,
+    requireActiveApiUrl: () => 'https://api.test.com/api/old_api',
+    removeProfile: (...args: unknown[]) => mockRemoveProfile(...args),
 }));
 
 jest.mock('expo-router', () => ({
@@ -22,6 +27,8 @@ global.fetch = mockFetch;
 
 beforeEach(() => {
     mockFetch.mockReset();
+    mockRemoveProfile.mockReset();
+    mockActiveProfile = {id: 'dev_1'};
 });
 
 describe('fetchApi', () => {
@@ -37,7 +44,7 @@ describe('fetchApi', () => {
         const result = await fetchApi('/api2/test');
         expect(result).toEqual(mockData);
         expect(mockFetch).toHaveBeenCalledWith(
-            expect.stringContaining('/api2/test'),
+            'https://api.test.com/api/old_api/api2/test',
             expect.objectContaining({headers: expect.objectContaining({[AUTH_HEADER_NAME]: 'test-token'})}),
         );
     });
@@ -76,7 +83,7 @@ describe('fetchApi', () => {
         expect(result).toEqual(mockData);
     });
 
-    it('throws on 401 after clearing session', async () => {
+    it('throws on 401 after removing the profile that sent the request', async () => {
         mockFetch.mockResolvedValue({
             ok: false,
             status: 401,
@@ -84,6 +91,29 @@ describe('fetchApi', () => {
         });
 
         await expect(fetchApi('/api2/test')).rejects.toThrow('Session expired');
+        expect(mockRemoveProfile).toHaveBeenCalledWith('dev_1');
+    });
+
+    it('expires the requesting profile even if another became active mid-request', async () => {
+        mockFetch.mockImplementation(async () => {
+            mockActiveProfile = {id: 'nageki_2'};
+            return {ok: false, status: 401, headers: {get: () => 'application/json'}};
+        });
+
+        await expect(fetchApi('/api2/test')).rejects.toThrow('Session expired');
+        expect(mockRemoveProfile).toHaveBeenCalledWith('dev_1');
+    });
+
+    it('does not expire the session on 401 for unauthenticated requests', async () => {
+        mockFetch.mockResolvedValue({
+            ok: false,
+            status: 401,
+            headers: {get: () => 'application/json'},
+            json: () => Promise.resolve({error: 'Wrong password'}),
+        });
+
+        await expect(fetchApi('/api2/authorize', undefined, {skipAuth: true})).rejects.toThrow('Wrong password');
+        expect(mockRemoveProfile).not.toHaveBeenCalled();
     });
 
     it('uses raw URL when skipRootUrl is true', async () => {

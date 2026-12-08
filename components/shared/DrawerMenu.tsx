@@ -1,4 +1,4 @@
-import {createContext, ReactNode, useContext, useMemo, useRef} from "react";
+import {createContext, ReactNode, useContext, useEffect, useMemo, useRef} from "react";
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import ReanimatedDrawerLayout, {
     DrawerLayoutMethods,
@@ -8,9 +8,13 @@ import ReanimatedDrawerLayout, {
 import {router, usePathname} from "expo-router";
 import type {Href} from "expo-router";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {Bug, Disc, Drum, Hexagon, House, LogOut, Menu, Settings} from "lucide-react-native";
+import {ArrowLeftRight, Bug, Disc, Drum, Hexagon, House, LogOut, Menu, Settings} from "lucide-react-native";
 import useTheme from "@/hooks/useTheme";
 import useUserData from "@/hooks/queries/useUserData";
+import useActiveProfile from "@/hooks/useActiveProfile";
+import {getEnvironment} from "@/constants/environments";
+import {syncProfileUsername} from "@/services/profiles";
+import {hexToRgba} from "@/lib/color-utils";
 
 type Item = {
     href: Href;
@@ -47,6 +51,13 @@ function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
     const {data} = useUserData();
     const theme = useTheme();
     const pathname = usePathname();
+    const activeProfile = useActiveProfile();
+
+    // The name typed at login may be an email, and migrated profiles have
+    // none: show the server's username once it is known.
+    useEffect(() => {
+        if (activeProfile && data?.username) syncProfileUsername(activeProfile.id, data.username);
+    }, [activeProfile, data?.username]);
 
     const items: Item[] = [
         {href: "/main/home", matchPrefix: "/main/home", title: "Home", icon: (c) => <House size={24} color={c}/>},
@@ -55,11 +66,20 @@ function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
         {href: "/main/gd/profile", matchPrefix: "/main/gd", title: "GITADORA", icon: (c) => <Drum size={24} color={c}/>, visible: !!data?.profiles.gd},
         {href: "/main/settings", matchPrefix: "/main/settings", title: "Settings", icon: (c) => <Settings size={24} color={c}/>},
         {href: "/main/debug/general", matchPrefix: "/main/debug", title: "Debug", icon: (c) => <Bug size={24} color={c}/>, visible: !!data?.developer},
+        {href: "/profiles", matchPrefix: "/profiles", title: "Switch account", icon: (c) => <ArrowLeftRight size={24} color={c}/>},
         {href: "/main/logout", matchPrefix: "/main/logout", title: "Logout", icon: (c) => <LogOut size={24} color={c}/>},
     ];
 
     return (
         <SafeAreaView style={[styles.drawerRoot, {backgroundColor: theme.background}]}>
+            {activeProfile && (
+                <View style={[styles.drawerHeader, {borderColor: hexToRgba(theme.primary, 0.4)}]}>
+                    <Text style={[styles.drawerHeaderName, {color: theme.text}]} numberOfLines={1}>{activeProfile.username}</Text>
+                    <Text style={[styles.drawerHeaderEnv, {color: hexToRgba(theme.text, 0.6)}]}>
+                        {getEnvironment(activeProfile.environmentId)?.name}
+                    </Text>
+                </View>
+            )}
             <View style={styles.drawerList}>
                 {items.filter(i => i.visible !== false).map(item => {
                     const active = pathname === item.matchPrefix || pathname.startsWith(item.matchPrefix + "/");
@@ -120,6 +140,18 @@ const styles = StyleSheet.create({
     },
     drawerRoot: {
         flex: 1,
+    },
+    drawerHeader: {
+        paddingHorizontal: 20,
+        paddingVertical: 14,
+        borderBottomWidth: 1,
+    },
+    drawerHeaderName: {
+        fontSize: 16,
+        fontWeight: "600",
+    },
+    drawerHeaderEnv: {
+        fontSize: 14,
     },
     drawerList: {
         paddingVertical: 8,

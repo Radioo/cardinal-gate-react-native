@@ -4,6 +4,7 @@ import IidxPlayRow from '@/components/iidx/IidxPlayRow';
 import {IidxPlay} from '@/types/iidx-play';
 import {TestRendererJSON} from '../../helpers/types';
 import {collectText} from '../../helpers/tree-utils';
+import {makeProfile, setProfiles} from '../../helpers/profiles';
 
 jest.mock('@/components/shared/modal/ShareImageModal', () => {
     const {createElement} = require('react');
@@ -38,6 +39,10 @@ const mockPlay: IidxPlay = {
 } as IidxPlay;
 
 describe('IidxPlayRow', () => {
+    beforeEach(() => {
+        setProfiles([makeProfile('dev', 1)]);
+    });
+
     it('renders the song name', async () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;

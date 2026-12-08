@@ -2,6 +2,7 @@ import React from 'react';
 import {render, screen} from '@testing-library/react-native';
 import ApiImage from '@/components/shared/ApiImage';
 import {AUTH_HEADER_NAME} from '@/services/auth-headers';
+import {makeProfile, setProfiles} from '../../helpers/profiles';
 
 let mockHeaders: Record<string, unknown> = {[AUTH_HEADER_NAME]: 'test'};
 let mockIsPending = false;
@@ -29,16 +30,17 @@ jest.mock('@/components/shared/feedback/ErrorScreen', () => {
 
 describe('ApiImage', () => {
     beforeEach(() => {
+        setProfiles([makeProfile('dev', 1)]);
         mockHeaders = {[AUTH_HEADER_NAME]: 'test'};
         mockIsPending = false;
         mockIsError = false;
     });
 
     it('renders Image with auth headers for API_URL same-origin requests', async () => {
-        await render(<ApiImage url="https://api.test.com/image.png" />);
+        await render(<ApiImage url="https://cgate.dev/api/old_api/image.png" />);
         const image = screen.getByTestId('expo-image');
         expect(image.props.source).toEqual({
-            uri: 'https://api.test.com/image.png',
+            uri: 'https://cgate.dev/api/old_api/image.png',
             headers: {[AUTH_HEADER_NAME]: 'test'},
         });
     });
@@ -54,7 +56,7 @@ describe('ApiImage', () => {
 
     it('passes contentFit and style props to Image', async () => {
         const style = {width: 100, height: 100};
-        await render(<ApiImage url="https://api.test.com/img.png" contentFit="cover" style={style} />);
+        await render(<ApiImage url="https://cgate.dev/api/old_api/img.png" contentFit="cover" style={style} />);
         const image = screen.getByTestId('expo-image');
         expect(image.props.contentFit).toBe('cover');
         expect(image.props.style).toEqual(style);
@@ -62,7 +64,7 @@ describe('ApiImage', () => {
 
     it('renders FullScreenLoader when headers are pending for API URLs', async () => {
         mockIsPending = true;
-        await render(<ApiImage url="https://api.test.com/img.png" />);
+        await render(<ApiImage url="https://cgate.dev/api/old_api/img.png" />);
         expect(screen.getAllByTestId('loader')).toHaveLength(1);
         expect(screen.queryAllByTestId('expo-image')).toHaveLength(0);
     });
@@ -76,7 +78,7 @@ describe('ApiImage', () => {
 
     it('renders ErrorScreen when headers fail for API URLs', async () => {
         mockIsError = true;
-        await render(<ApiImage url="https://api.test.com/img.png" />);
+        await render(<ApiImage url="https://cgate.dev/api/old_api/img.png" />);
         expect(screen.getAllByTestId('error-screen')).toHaveLength(1);
         expect(screen.queryAllByTestId('expo-image')).toHaveLength(0);
     });

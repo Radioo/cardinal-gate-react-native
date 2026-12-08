@@ -1,21 +1,17 @@
 import {Redirect} from "expo-router";
-import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
-import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
-import useAuthToken from "@/hooks/queries/useAuthToken";
+import useActiveProfile from "@/hooks/useActiveProfile";
+import useProfiles from "@/hooks/useProfiles";
 
 export default function Root() {
-    const {data: token, isPending, isError, error, refetch} = useAuthToken();
+    const activeProfile = useActiveProfile();
+    const profiles = useProfiles();
 
-    if (isPending) {
-        return <FullScreenLoader/>;
-    }
-
-    if (isError) {
-        return <ErrorScreen error={error} onRetry={refetch}/>;
-    }
-
-    if (token !== null) {
+    if (activeProfile !== null) {
         return <Redirect href="/main/home" />;
+    }
+
+    if (profiles.length > 0) {
+        return <Redirect href="/profiles" />;
     }
 
     return <Redirect href="/login" />;

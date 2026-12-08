@@ -14,7 +14,8 @@ jest.mock('expo-router', () => {
         capturedScreens[name] = options;
         return createElement('View', {testID: `screen-${name}`});
     };
-    return {Stack};
+    const Redirect = ({href}: {href: string}) => createElement('View', {testID: `redirect-${href}`});
+    return {Stack, Redirect};
 });
 
 jest.mock('@/components/shared/DrawerMenu', () => {
@@ -27,9 +28,11 @@ jest.mock('@/components/shared/DrawerMenu', () => {
 });
 
 import Layout from '@/app/main/_layout';
+import {clearProfiles, makeProfile, setProfiles} from '../../helpers/profiles';
 
 beforeEach(() => {
     Object.keys(capturedScreens).forEach(k => delete capturedScreens[k]);
+    setProfiles([makeProfile('dev', 1)]);
 });
 
 describe('Main Layout', () => {
@@ -43,5 +46,12 @@ describe('Main Layout', () => {
         expect(capturedScreens.settings).toMatchObject({title: 'Settings'});
         expect(capturedScreens.debug).toMatchObject({title: 'Debug'});
         expect(capturedScreens.logout).toMatchObject({title: 'Logout'});
+    });
+
+    it('redirects to the root route when no profile is active', async () => {
+        clearProfiles();
+        await render(<Layout />);
+        expect(screen.getByTestId('redirect-/')).toBeTruthy();
+        expect(capturedScreens.home).toBeUndefined();
     });
 });

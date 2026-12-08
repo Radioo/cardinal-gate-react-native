@@ -1,4 +1,5 @@
 import {downloadToLocalFile} from '@/services/image';
+import {makeProfile, setProfiles} from '../helpers/profiles';
 
 const mockFetchApiBlob = jest.fn();
 
@@ -34,6 +35,7 @@ class MockFileReader {
 
 describe('downloadToLocalFile', () => {
     beforeEach(() => {
+        setProfiles([makeProfile('dev', 1)]);
         mockFetchApiBlob.mockReset();
         mockWrite.mockReset();
     });
@@ -42,10 +44,10 @@ describe('downloadToLocalFile', () => {
         const blob = new Blob(['test']);
         mockFetchApiBlob.mockResolvedValue(blob);
 
-        await downloadToLocalFile('https://api.test.com/scorecard.png', 'scorecard.png');
+        await downloadToLocalFile('https://cgate.dev/api/old_api/scorecard.png', 'scorecard.png');
 
         expect(mockFetchApiBlob).toHaveBeenCalledWith(
-            'https://api.test.com/scorecard.png',
+            'https://cgate.dev/api/old_api/scorecard.png',
             undefined,
             {skipRootUrl: true, skipAuth: false},
         );

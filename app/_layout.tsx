@@ -21,6 +21,8 @@ import {PortalHost} from "@rn-primitives/portal";
 import GradientBackground from "@/components/shared/GradientBackground";
 import {registerToastHandler} from "@/lib/notifications";
 import {registerUnauthorizedHandler} from "@/services/api";
+import useProfilesInit from "@/hooks/useProfilesInit";
+import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     return (
@@ -30,8 +32,9 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     );
 }
 
-function redirectToLogin() {
-    router.replace("/login");
+// The root route decides between the profile list and adding an account.
+function redirectToStart() {
+    router.replace("/");
 }
 
 function removeWebLoader() {
@@ -46,10 +49,11 @@ export default function Layout() {
     const {primaryColor} = useThemeStore();
     const isDark = systemColorScheme === "dark";
     const dynamicVars = usePrimaryColorVars();
+    const profilesInit = useProfilesInit();
 
     useEffect(() => {
         registerToastHandler(useToastStore.getState().addToast);
-        registerUnauthorizedHandler(redirectToLogin);
+        registerUnauthorizedHandler(redirectToStart);
     }, []);
 
     useEffect(removeWebLoader, []);
@@ -64,7 +68,9 @@ export default function Layout() {
                         <GradientBackground />
                         <ThemeProvider value={navTheme}>
                             <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{flex: 1}}>
-                                <Stack screenOptions={{headerShown: false}}></Stack>
+                                {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false}}></Stack>}
+                                {profilesInit.status === "pending" && <FullScreenLoader/>}
+                                {profilesInit.status === "error" && <ErrorScreen error={profilesInit.error} onRetry={profilesInit.retry}/>}
                                 <StatusBar style="auto"/>
                             </KeyboardAvoidingView>
                         </ThemeProvider>

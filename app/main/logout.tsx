@@ -1,5 +1,5 @@
 import {router} from "expo-router";
-import {clearSession} from "@/services/auth";
+import {getActiveProfile, removeProfile} from "@/services/profiles";
 import {useEffect} from "react";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 import {displayMessage} from "@/lib/notifications";
@@ -9,11 +9,13 @@ export default function Logout() {
     useEffect(() => {
         (async () => {
             try {
-                await clearSession();
+                const profile = getActiveProfile();
+                if (profile) await removeProfile(profile.id);
             } catch (error) {
                 displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Failed to log out");
             } finally {
-                router.replace("/login");
+                // The root route picks the remaining accounts or the login screen.
+                router.replace("/");
             }
         })();
     }, []);

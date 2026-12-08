@@ -1,7 +1,16 @@
-import {Stack} from "expo-router";
+import {Redirect, Stack} from "expo-router";
 import DrawerMenu, {HamburgerButton} from "@/components/shared/DrawerMenu";
+import useActiveProfile from "@/hooks/useActiveProfile";
 
 export default function Layout() {
+    const activeProfile = useActiveProfile();
+
+    // Covers deep links and reloads on a /main route with nobody signed in,
+    // and the moment the active profile is removed.
+    if (activeProfile === null) {
+        return <Redirect href="/"/>;
+    }
+
     return (
         <DrawerMenu>
             <Stack screenOptions={{
