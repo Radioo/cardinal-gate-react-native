@@ -1,0 +1,74 @@
+name: Release
+
+# Push a tag such as v1.2.3 (or v1.2.3-beta.1 for a pre-release) to build both
+# apps and publish them as a GitHub release:
+#   git tag v1.2.3 && git push origin v1.2.3
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    uses: ./.github/workflows/android-build.yml
+    with:
+      version: ${{ github.ref_name }}
+    secrets: inherit
+
+  ios:
+    name: iOS
+    uses: ./.github/workflows/ios-build.yml
+    with:
+      version: ${{ github.ref_name }}
+      configuration: Release
+
+  release:
+    name: Publish release
+    needs: [android, ios]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download builds
+        uses: actions/download-artifact@v8
+        with:
+          path: builds
+          merge-multiple: true
+
+      - name: Name the files after the tag
+        run: |
+          mkdir dist
+          for ext in apk ipa; do
+            files=(builds/*.$ext)
+            if [ "${#files[@]}" -ne 1 ] || [ ! -f "${files[0]}" ]; then
+              echo "Expected exactly one .$ext build, found: ${files[*]}" >&2
+              ls -la builds >&2
+              exit 1
+            fi
+            mv "${files[0]}" "dist/CARDINALGATE-${GITHUB_REF_NAME}.$ext"
+          done
+          ls -la dist
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            prerelease=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes \
+            --verify-tag \
+            "${prerelease[@]}"

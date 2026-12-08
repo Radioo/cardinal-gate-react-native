@@ -14,6 +14,15 @@ on:
         options:
           - Debug
           - Release
+  workflow_call:
+    inputs:
+      version:
+        description: Release tag (v1.2.3); sets the app version shown to users
+        type: string
+        default: ""
+      configuration:
+        type: string
+        default: Release
 
 jobs:
   build:
@@ -46,6 +55,26 @@ jobs:
       - name: Install dependencies
         if: steps.cache-modules.outputs.cache-hit != 'true'
         run: npm ci
+
+      - name: Set app version from tag
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            // iOS only accepts digits and dots, so v1.2.0-beta.1 becomes 1.2.0.
+            const match = /^v?(\d+\.\d+\.\d+)(-[\w.]+)?$/.exec(process.env.VERSION);
+            if (!match) {
+              console.error(`Tag must look like v1.2.3 or v1.2.3-beta.1, got "${process.env.VERSION}"`);
+              process.exit(1);
+            }
+            const version = match[1];
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            app.expo.version = version;
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+            console.log(`App version set to ${version}`);
+          '
 
       - name: Calculate native fingerprint
         id: fingerprint
