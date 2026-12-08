@@ -1,7 +1,8 @@
+import TabScreenInset from "@/components/shared/layout/TabScreenInset";
 import {GdDifficultyType} from "@/enums/gd-difficulty-type";
 import {GdDifficultyContainer} from "@/types/gd-difficulty-container";
 import {GdDifficulty} from "@/enums/gd-difficulty";
-import {FlatList, View} from "react-native";
+import {FlatList} from "react-native";
 import GdDifficultyItem from "@/components/gd/GdDifficultyItem";
 import {Card} from "@/components/ui/card";
 import {Text} from "@/components/ui/text";
@@ -22,13 +23,13 @@ const difficulties: GdDifficultyContainer[] = Object.values(GdDifficultyType).fl
 
 export default function Gd() {
     return (
-        <View className="flex-1">
+        <TabScreenInset edges={["top"]} className="flex-1">
             <Card className="border-primary bg-primary-surface gap-0 rounded-none p-1.5 shadow-none">
                 <Text className="text-base leading-6">All of these should be readable and take only one line</Text>
             </Card>
-            <FlatList data={difficulties} renderItem={({item}) => (
+            <FlatList data={difficulties} contentInsetAdjustmentBehavior="automatic" renderItem={({item}) => (
                 <GdDifficultyItem difficulty={item} />
             )}/>
-        </View>
+        </TabScreenInset>
     )
 }

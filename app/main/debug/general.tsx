@@ -13,7 +13,7 @@ export default function General() {
     const [shareImageModalVisible, setShareImageModalVisible] = useState(false);
 
     return (
-        <ScrollView>
+        <ScrollView contentInsetAdjustmentBehavior="automatic">
             <ShareImageModal url={SAMPLE_SHARE_IMAGE_URL}
                              visible={shareImageModalVisible}
                              onClose={() => setShareImageModalVisible(false)}

@@ -1,3 +1,4 @@
+import TabScreenInset from "@/components/shared/layout/TabScreenInset";
 import {SdvxDifficulty} from "@/enums/sdvx-difficulty";
 import SdvxDifficultyItem from "@/components/sdvx/SdvxDifficultyItem";
 import {FlatList, useWindowDimensions} from "react-native";
@@ -28,6 +29,7 @@ const clearTypes: SdvxClearType[] = Object.values(SdvxClearType);
 const DifficultiesScene = () => (
     <FlatList
         data={difficulties}
+        contentInsetAdjustmentBehavior="automatic"
         renderItem={({item}) => (
             <SdvxDifficultyItem difficulty={item.difficulty} level={item.level} />
         )}
@@ -37,6 +39,7 @@ const DifficultiesScene = () => (
 const ClearTypesScene = () => (
     <FlatList
         data={clearTypes}
+        contentInsetAdjustmentBehavior="automatic"
         renderItem={({item}) => (
             <SdvxClearTypeItem clearType={item}/>
         )}
@@ -53,11 +56,13 @@ export default function Sdvx() {
     const [tabIndex, setTabIndex] = useState(0);
 
     return (
-        <TabView
-            onIndexChange={setTabIndex}
-            navigationState={{index: tabIndex, routes: tabRoutes}}
-            renderScene={renderScene}
-            initialLayout={{width: layout.width}}
-        />
+        <TabScreenInset edges={["top"]} style={{flex: 1}}>
+            <TabView
+                onIndexChange={setTabIndex}
+                navigationState={{index: tabIndex, routes: tabRoutes}}
+                renderScene={renderScene}
+                initialLayout={{width: layout.width}}
+            />
+        </TabScreenInset>
     );
 }

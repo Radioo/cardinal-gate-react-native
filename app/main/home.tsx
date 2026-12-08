@@ -3,7 +3,7 @@ import PlayCounts from "@/components/shared/PlayCounts";
 
 export default function Home() {
     return (
-        <ScrollView>
+        <ScrollView contentInsetAdjustmentBehavior="automatic">
             <PlayCounts/>
         </ScrollView>
     )

@@ -17,7 +17,7 @@ export default function ProfileLayout<T>({query, children}: ProfileLayoutProps<T
     if (query.isError) return <ErrorScreen error={query.error} onRetry={query.refetch}/>;
 
     return (
-        <ScrollView refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh}/>}>
+        <ScrollView contentInsetAdjustmentBehavior="automatic" refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh}/>}>
             {children(query.data)}
         </ScrollView>
     );

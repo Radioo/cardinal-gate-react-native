@@ -8,11 +8,15 @@ export default function Layout() {
                 name: "profile",
                 title: "Profile",
                 icon: (color) => <User size={24} color={color} />,
+                sf: {default: "person", selected: "person.fill"},
+                md: "person",
             },
             {
                 name: "skill",
                 title: "Skill",
                 icon: (color) => <List size={24} color={color} />,
+                sf: {default: "chart.bar", selected: "chart.bar.fill"},
+                md: "leaderboard",
             },
         ]} />
     );

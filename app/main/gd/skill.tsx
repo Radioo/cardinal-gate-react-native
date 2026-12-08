@@ -9,6 +9,7 @@ import GdTotalSkill from "@/components/gd/GdTotalSkill";
 import {GdGameMode} from "@/enums/gd-game-mode";
 import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/components/ui/select";
 import useTheme from "@/hooks/useTheme";
+import TabScreenInset from "@/components/shared/layout/TabScreenInset";
 
 export default function Skill() {
     const [selectedGameIndex, setSelectedGameIndex] = useState(0);
@@ -28,7 +29,7 @@ export default function Skill() {
     const guitarSkill = skillQuery.data.skill_data[GdGameMode.GUITAR_FREAKS];
 
     return (
-        <>
+        <TabScreenInset edges={["top"]} style={{flex: 1}}>
             <Select
                 value={selectedOption}
                 onValueChange={(option) => {
@@ -49,6 +50,6 @@ export default function Skill() {
                 <GdTotalSkill name="🎸 Skill" skill={guitarSkill.skill} allMusicSkill={guitarSkill.all_music_skill}/>
             </View>
             <GdSkillTabs data={skillQuery.data}/>
-        </>
+        </TabScreenInset>
     );
 }

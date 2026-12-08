@@ -20,9 +20,9 @@ export default function Settings() {
     ]
 
     return (
-        <View>
+        <View className="flex-1">
             <PrimaryColorSetting visible={colorPickerVisible} onClose={() => setColorPickerVisible(false)}/>
-            <FlatList data={items} renderItem={({item, index}) => (
+            <FlatList data={items} contentInsetAdjustmentBehavior="automatic" renderItem={({item, index}) => (
                 <Pressable className="p-[5px]"
                            style={index < items.length - 1 ? {borderBottomWidth: 1, borderColor: theme.primary} : undefined}
                            android_ripple={{color: theme.primarySurface}}

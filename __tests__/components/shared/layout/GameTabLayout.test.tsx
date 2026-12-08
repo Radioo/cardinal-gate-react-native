@@ -1,73 +1,56 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react-native';
 import GameTabLayout from '@/components/shared/layout/GameTabLayout';
+import type {GameTab} from '@/components/shared/layout/game-tabs';
 
-jest.mock('lucide-react-native', () => ({
-    User: 'User',
-    List: 'List',
-}));
+jest.mock('@/components/shared/GradientBackground', () => ({__esModule: true, default: () => null}));
 
-jest.mock('expo-router', () => {
+jest.mock('expo-router/native-tabs', () => {
     const {createElement} = require('react');
+    const {Text, View} = require('react-native');
+    const Trigger = Object.assign(
+        ({name, children}: {name: string; children: React.ReactNode}) =>
+            createElement(View, {testID: `tab-${name}`}, children),
+        {
+            Label: ({children}: {children: React.ReactNode}) => createElement(Text, null, children),
+            Icon: ({sf, md}: {sf: unknown; md: unknown}) =>
+                createElement(Text, null, `icon:${JSON.stringify(sf)}|${JSON.stringify(md)}`),
+        },
+    );
     return {
-        Tabs: Object.assign(
-            ({children}: {children: React.ReactNode}) => createElement('View', null, children),
-            {
-                Screen: (props: Record<string, unknown>) => createElement('View', props),
-            }
+        NativeTabs: Object.assign(
+            ({tintColor, children}: {tintColor: string; children: React.ReactNode}) =>
+                createElement(View, {testID: 'native-tabs', accessibilityHint: tintColor}, children),
+            {Trigger},
         ),
     };
 });
 
-describe('GameTabLayout', () => {
-    it('renders default tabs (Profile and Plays)', async () => {
+describe('GameTabLayout (iOS and Android)', () => {
+    it('shows Profile and Plays with SF and Material symbols by default', async () => {
         await render(<GameTabLayout />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toBeTruthy();
-        expect(json).toContain('Profile');
-        expect(json).toContain('Plays');
+
+        expect(screen.getByTestId('tab-profile')).toBeTruthy();
+        expect(screen.getByTestId('tab-plays')).toBeTruthy();
+        expect(screen.getByText('Profile')).toBeTruthy();
+        expect(screen.getByText('Plays')).toBeTruthy();
+        expect(screen.getByText('icon:{"default":"person","selected":"person.fill"}|"person"')).toBeTruthy();
+        expect(screen.getByText('icon:"list.bullet"|"format_list_bulleted"')).toBeTruthy();
     });
 
-    it('renders the correct number of default tab screens', async () => {
+    it('tints the tab bar with the primary colour', async () => {
         await render(<GameTabLayout />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain('"name":"profile"');
-        expect(json).toContain('"name":"plays"');
+        expect(screen.getByTestId('native-tabs').props.accessibilityHint).toMatch(/^#|^rgb|^hsl/);
     });
 
-    it('renders custom tabs when provided', async () => {
-        const customTabs = [
-            {
-                name: 'Skill',
-                title: 'Skill Points',
-                icon: (color: string) => <>{color}</>,
-            },
-            {
-                name: 'Records',
-                title: 'My Records',
-                icon: (color: string) => <>{color}</>,
-            },
+    it('renders only the tabs it is given', async () => {
+        const tabs: GameTab[] = [
+            {name: 'skill', title: 'Skill', icon: () => null, sf: 'chart.bar', md: 'leaderboard'},
         ];
-        await render(<GameTabLayout tabs={customTabs} />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain('Skill');
-        expect(json).toContain('Records');
-        expect(json).not.toContain('Profile');
-        expect(json).not.toContain('Plays');
-    });
+        await render(<GameTabLayout tabs={tabs} />);
 
-    it('renders a single tab when only one custom tab is provided', async () => {
-        const customTabs = [
-            {
-                name: 'Scores',
-                title: 'High Scores',
-                icon: (color: string) => <>{color}</>,
-            },
-        ];
-        await render(<GameTabLayout tabs={customTabs} />);
-        const json = JSON.stringify(screen.toJSON());
-        expect(json).toContain('Scores');
-        expect(json).not.toContain('Profile');
-        expect(json).not.toContain('Plays');
+        expect(screen.getByTestId('tab-skill')).toBeTruthy();
+        expect(screen.getByText('icon:"chart.bar"|"leaderboard"')).toBeTruthy();
+        expect(screen.queryByTestId('tab-profile')).toBeNull();
     });
 });

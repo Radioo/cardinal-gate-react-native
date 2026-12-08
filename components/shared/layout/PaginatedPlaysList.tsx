@@ -3,6 +3,7 @@ import {ReactElement} from "react";
 import {UseQueryResult} from "@tanstack/react-query";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
+import TabScreenInset from "@/components/shared/layout/TabScreenInset";
 import Pagination from "@/components/shared/Pagination";
 import usePullToRefresh from "@/hooks/usePullToRefresh";
 
@@ -38,6 +39,7 @@ export default function PaginatedPlaysList<T>({query, page, onPageChange, render
                     key={numColumns}
                     data={plays}
                     numColumns={numColumns}
+                    contentInsetAdjustmentBehavior="automatic"
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh}/>}
                     renderItem={({item}) => (
                         <View style={{flex: 1 / numColumns, padding: 5}}>
@@ -46,12 +48,15 @@ export default function PaginatedPlaysList<T>({query, page, onPageChange, render
                     )}
                 />
             }
-            <Pagination
-                currentPage={page}
-                totalPages={pages}
-                onPageChange={onPageChange}
-                isLoading={query.isPending}
-            />
+            {/* The page buttons stay put, so keep them above the floating iOS tab bar. */}
+            <TabScreenInset edges={["bottom"]}>
+                <Pagination
+                    currentPage={page}
+                    totalPages={pages}
+                    onPageChange={onPageChange}
+                    isLoading={query.isPending}
+                />
+            </TabScreenInset>
         </View>
     );
 }

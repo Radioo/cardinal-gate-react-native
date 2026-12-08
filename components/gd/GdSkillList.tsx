@@ -16,6 +16,7 @@ export default function GdSkillList({items}: {items: GdMusicSkillItem[]}) {
 
     return (
         <FlatList data={items}
+                  contentInsetAdjustmentBehavior="automatic"
                   keyExtractor={(_item, index) => index.toString()}
                   contentContainerStyle={{paddingVertical: 10}}
                   ItemSeparatorComponent={() => <View className="h-2.5" />}

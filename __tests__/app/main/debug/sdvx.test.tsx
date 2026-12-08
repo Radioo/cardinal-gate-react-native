@@ -1,6 +1,5 @@
 import React from 'react';
 import {render, screen} from '@testing-library/react-native';
-import {TestRendererJSON} from '../../../helpers/types';
 
 jest.mock('@/components/sdvx/SdvxDifficultyItem', () => {
     const {createElement} = require('react');
@@ -34,8 +33,7 @@ describe('Debug Sdvx', () => {
 
     it('renders a TabView', async () => {
         await render(<Sdvx />);
-        const tree = screen.toJSON() as TestRendererJSON;
-        expect(tree.props.testID).toBe('tab-view');
+        expect(screen.getByTestId('tab-view')).toBeTruthy();
     });
 
     it('passes correct tab routes with Difficulties and Clear Types', async () => {
