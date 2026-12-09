@@ -7,6 +7,7 @@
     "android": "expo run:android",
     "build:android": "eas build --profile development --platform android --local",
     "ios": "expo run:ios",
+    "ios:device": "expo run:ios --device ${IOS_DEVICE:-} --configuration Release",
     "web": "expo start --web",
     "test": "jest --watchAll",
     "lint": "expo lint . --max-warnings 0",
