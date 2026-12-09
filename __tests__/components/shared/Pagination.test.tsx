@@ -16,25 +16,19 @@ jest.mock("@/components/shared/modal/SetPageModal", () => {
 });
 
 describe("buildSlots", () => {
-    it("always returns exactly SLOT_COUNT slots", async () => {
-        expect(buildSlots(1, 1)).toHaveLength(SLOT_COUNT);
-        expect(buildSlots(1, 5)).toHaveLength(SLOT_COUNT);
+    it("returns exactly SLOT_COUNT slots once pages outnumber them", async () => {
         expect(buildSlots(1, 100)).toHaveLength(SLOT_COUNT);
         expect(buildSlots(50, 100)).toHaveLength(SLOT_COUNT);
         expect(buildSlots(100, 100)).toHaveLength(SLOT_COUNT);
-        expect(buildSlots(1, 0)).toHaveLength(SLOT_COUNT);
     });
 
-    it("returns all pages with empty padding when total <= 7", async () => {
+    it("returns only the real pages when total <= 7", async () => {
         const slots = buildSlots(1, 5);
-        const pages = slots.filter(s => s.type === "page").map(s => s.type === "page" ? s.page : null);
-        expect(pages).toEqual([1, 2, 3, 4, 5]);
-        expect(slots.filter(s => s.type === "empty")).toHaveLength(2);
+        expect(slots).toEqual([1, 2, 3, 4, 5].map(page => ({type: "page", page})));
     });
 
-    it("returns all empty slots when total is 0", async () => {
-        const slots = buildSlots(1, 0);
-        expect(slots.every(s => s.type === "empty")).toBe(true);
+    it("returns no slots when total is 0", async () => {
+        expect(buildSlots(1, 0)).toEqual([]);
     });
 
     it("shows near-start pattern: 1 2 3 4 5 … N", async () => {
@@ -69,9 +63,7 @@ describe("buildSlots", () => {
     });
 
     it("handles single page", async () => {
-        const slots = buildSlots(1, 1);
-        expect(slots[0]).toEqual({type: "page", page: 1});
-        expect(slots.filter(s => s.type === "empty")).toHaveLength(6);
+        expect(buildSlots(1, 1)).toEqual([{type: "page", page: 1}]);
     });
 });
 
@@ -93,32 +85,28 @@ describe("Pagination", () => {
     it("calls onPageChange with previous page on prev button press", async () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={3} totalPages={5} onPageChange={onPageChange}/>);
-        const buttons = screen.getAllByRole("button");
-        await fireEvent.press(buttons[0]);
+        await fireEvent.press(screen.getByLabelText("Previous page"));
         expect(onPageChange).toHaveBeenCalledWith(2);
     });
 
     it("calls onPageChange with next page on next button press", async () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={3} totalPages={5} onPageChange={onPageChange}/>);
-        const buttons = screen.getAllByRole("button");
-        await fireEvent.press(buttons[buttons.length - 1]);
+        await fireEvent.press(screen.getByLabelText("Next page"));
         expect(onPageChange).toHaveBeenCalledWith(4);
     });
 
     it("disables prev button on first page", async () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={1} totalPages={5} onPageChange={onPageChange}/>);
-        const buttons = screen.getAllByRole("button");
-        await fireEvent.press(buttons[0]);
+        await fireEvent.press(screen.getByLabelText("Previous page"));
         expect(onPageChange).not.toHaveBeenCalled();
     });
 
     it("disables next button on last page", async () => {
         const onPageChange = jest.fn();
         await render(<Pagination currentPage={5} totalPages={5} onPageChange={onPageChange}/>);
-        const buttons = screen.getAllByRole("button");
-        await fireEvent.press(buttons[buttons.length - 1]);
+        await fireEvent.press(screen.getByLabelText("Next page"));
         expect(onPageChange).not.toHaveBeenCalled();
     });
 
@@ -142,6 +130,24 @@ describe("Pagination", () => {
             <Pagination currentPage={6} totalPages={1} onPageChange={onPageChange} isLoading/>
         );
         expect(screen.getByText("20")).toBeTruthy();
+    });
+
+    it("marks the current page as selected", async () => {
+        await render(<Pagination currentPage={3} totalPages={5} onPageChange={jest.fn()}/>);
+        expect(screen.getByLabelText("Page 3").props.accessibilityState).toEqual(expect.objectContaining({selected: true}));
+        expect(screen.getByLabelText("Page 2").props.accessibilityState).toEqual(expect.objectContaining({selected: false}));
+    });
+
+    it("does not call onPageChange when the current page is pressed", async () => {
+        const onPageChange = jest.fn();
+        await render(<Pagination currentPage={3} totalPages={5} onPageChange={onPageChange}/>);
+        await fireEvent.press(screen.getByLabelText("Page 3"));
+        expect(onPageChange).not.toHaveBeenCalled();
+    });
+
+    it("labels the ellipsis as a go-to-page control", async () => {
+        await render(<Pagination currentPage={10} totalPages={20} onPageChange={jest.fn()}/>);
+        expect(screen.getAllByLabelText("Go to page")).toHaveLength(2);
     });
 
     it("shows ellipsis for large page counts", async () => {

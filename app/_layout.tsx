@@ -23,6 +23,9 @@ import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 import {colorScheme} from "nativewind";
+import {registerMonoFont} from "@/lib/register-mono-font";
+
+registerMonoFont();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
     return (

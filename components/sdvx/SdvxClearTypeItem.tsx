@@ -1,10 +1,7 @@
 import {SdvxClearType} from "@/enums/sdvx-clear-type";
 import {StyleProp, ViewStyle} from "react-native";
-import useTheme from "@/hooks/useTheme";
-import {deriveClearTypeChipPalette} from "@/lib/color-utils";
-import {SDVX_CHIP_HEIGHT} from "@/components/sdvx/SdvxDifficultyItem";
 import SdvxPerfectUltimateChainItem from "@/components/sdvx/SdvxPerfectUltimateChainItem";
-import Chip from "@/components/shared/chip/Chip";
+import LampTag from "@/components/shared/play-row/LampTag";
 
 export const SDVX_CLEAR_TYPE_DATA: Record<SdvxClearType, { text: string; color: string }> = {
     [SdvxClearType.NO_PLAY]: {text: "NO PLAY", color: "#7d7d7d"},
@@ -22,22 +19,11 @@ type SdvxClearTypeItemProps = {
 }
 
 export default function SdvxClearTypeItem({clearType, style}: SdvxClearTypeItemProps) {
-    const theme = useTheme();
-
     if (clearType === SdvxClearType.PERFECT_ULTIMATE_CHAIN) {
         return <SdvxPerfectUltimateChainItem style={style}/>;
     }
 
     const data = SDVX_CLEAR_TYPE_DATA[clearType] ?? {text: "", color: "#666666"};
-    const palette = deriveClearTypeChipPalette(data.color, theme.scheme === "dark");
 
-    return (
-        <Chip
-            height={SDVX_CHIP_HEIGHT}
-            border={palette.border}
-            layout="tight"
-            segments={[{text: data.text, background: palette.bg, textColor: palette.text}]}
-            style={style}
-        />
-    );
+    return <LampTag text={data.text} color={data.color} style={style}/>;
 }

@@ -14,4 +14,15 @@ describe("SdvxDifficultyItem", () => {
         expect(screen.getByText(SdvxDifficulty.NOVICE)).toBeTruthy();
         expect(screen.getByText("05")).toBeTruthy();
     });
+
+    it("shows a three-digit level as a decimal", async () => {
+        await render(<SdvxDifficultyItem difficulty={SdvxDifficulty.EXCEED} level={182}/>);
+        expect(screen.getByText("18.2")).toBeTruthy();
+    });
+
+    it("shows a three-digit level ending in zero without a decimal", async () => {
+        await render(<SdvxDifficultyItem difficulty={SdvxDifficulty.EXCEED} level={170}/>);
+        expect(screen.getByText("17")).toBeTruthy();
+        expect(screen.queryByText("17.0")).toBeNull();
+    });
 });

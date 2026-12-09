@@ -8,24 +8,24 @@ import Animated, {
 import React, {useEffect} from "react";
 import {StyleProp, ViewStyle} from "react-native";
 import useTheme from "@/hooks/useTheme";
+import {LAMP_TAG_FRAME_STYLE, LAMP_TAG_TEXT_STYLE} from "@/components/shared/play-row/LampTag";
 
-export type AnimatedChipPalette = {
+export type AnimatedLampPalette = {
     bg: string[];
     text: string[];
     border: string[];
 };
 
-type AnimatedClearChipProps = {
+type AnimatedLampTagProps = {
     label: string;
-    height: number;
-    light: AnimatedChipPalette;
-    dark: AnimatedChipPalette;
+    light: AnimatedLampPalette;
+    dark: AnimatedLampPalette;
     style?: StyleProp<ViewStyle>;
 };
 
 const ANIMATION_DURATION_MS = 2400;
 
-export default function AnimatedClearChip({label, height, light, dark, style}: AnimatedClearChipProps) {
+export default function AnimatedLampTag({label, light, dark, style}: AnimatedLampTagProps) {
     const theme = useTheme();
     const palette = theme.scheme === "dark" ? dark : light;
     const progress = useSharedValue(0);
@@ -46,26 +46,8 @@ export default function AnimatedClearChip({label, height, light, dark, style}: A
     }));
 
     return (
-        <Animated.View
-            style={[
-                {
-                    flexDirection: "row",
-                    alignSelf: "flex-start",
-                    flexShrink: 0,
-                    alignItems: "center",
-                    height,
-                    paddingHorizontal: 8,
-                    borderWidth: 1,
-                    overflow: "hidden",
-                },
-                containerAnimated,
-                style,
-            ]}
-        >
-            <Animated.Text
-                style={[{fontWeight: "bold", fontSize: 10, letterSpacing: 1.6, lineHeight: 12}, textAnimated]}
-                numberOfLines={1}
-            >
+        <Animated.View style={[LAMP_TAG_FRAME_STYLE, containerAnimated, style]}>
+            <Animated.Text style={[LAMP_TAG_TEXT_STYLE, textAnimated]} numberOfLines={1}>
                 {label}
             </Animated.Text>
         </Animated.View>

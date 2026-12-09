@@ -92,6 +92,27 @@ export function deriveDifficultyChipPalette(baseColor: string, isDark: boolean):
     };
 }
 
+export function mixHex(color: string, target: string, colorWeight: number): string {
+    const channel = (hex: string, offset: number) => parseInt(hex.slice(offset, offset + 2), 16);
+    const mix = (offset: number) => Math.round(channel(color, offset) * colorWeight + channel(target, offset) * (1 - colorWeight));
+    const toHex = (value: number) => value.toString(16).padStart(2, "0");
+    return `#${toHex(mix(1))}${toHex(mix(3))}${toHex(mix(5))}`;
+}
+
+export type TintPalette = {
+    background: string;
+    border: string;
+    text: string;
+};
+
+export function deriveTintPalette(color: string, isDark: boolean): TintPalette {
+    return {
+        background: hexToRgba(color, 0.18),
+        border: hexToRgba(color, 0.45),
+        text: isDark ? mixHex(color, "#ffffff", 0.55) : mixHex(color, "#000000", 0.52),
+    };
+}
+
 export function lightenHex(hex: string, amount: number): string {
     const {h, s, l} = hexToHsl(hex);
     return hslToHex(h, s, Math.min(100, l + amount * 100));

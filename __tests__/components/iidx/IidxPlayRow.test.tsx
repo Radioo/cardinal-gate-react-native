@@ -78,36 +78,36 @@ describe("IidxPlayRow", () => {
         expect(texts).toContain("BEMANI");
     });
 
-    it("renders PERFECT label with locale-formatted count", async () => {
+    it("renders PG label with locale-formatted perfect count", async () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("PERFECT");
+        expect(texts).toContain("PG");
         expect(texts).toContain("1,000");
     });
 
-    it("renders GREAT label with locale-formatted count", async () => {
+    it("renders GR label with locale-formatted great count", async () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("GREAT");
+        expect(texts).toContain("GR");
         expect(texts).toContain("500");
     });
 
-    it("renders MISS COUNT label with the miss count when present", async () => {
+    it("renders BP label with the miss count when present", async () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("MISS COUNT");
+        expect(texts).toContain("BP");
         expect(texts).toContain("10");
     });
 
-    it("renders an em-dash in the MISS COUNT cell when null", async () => {
+    it("renders an em-dash in the BP cell when the miss count is null", async () => {
         const playNoMiss = {...mockPlay, miss_count: null} as IidxPlay;
         await render(<IidxPlayRow play={playNoMiss}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("MISS COUNT");
+        expect(texts).toContain("BP");
         expect(texts).toContain("—");
     });
 
@@ -117,11 +117,17 @@ describe("IidxPlayRow", () => {
         expect((json.match(/"Camera"/g) || []).length).toBe(1);
     });
 
+    it("labels the score card button for screen readers", async () => {
+        await render(<IidxPlayRow play={mockPlay}/>);
+        expect(screen.getByLabelText("View score card")).toBeTruthy();
+    });
+
     it("does not render camera button when has_score_card is false", async () => {
         const playWithoutCard = {...mockPlay, has_score_card: false} as IidxPlay;
         await render(<IidxPlayRow play={playWithoutCard}/>);
         const json = JSON.stringify(screen.toJSON());
         expect(json).not.toContain('"Camera"');
+        expect(screen.queryByTestId("share-modal")).toBeNull();
     });
 
     it("passes correct props to difficulty component", async () => {

@@ -14,6 +14,11 @@ describe("IidxClearTypeItem", () => {
         expect(screen.getByText(IidxClearType.CLEAR)).toBeTruthy();
     });
 
+    it("renders the shortened label for EX_HARD_CLEAR", async () => {
+        await render(<IidxClearTypeItem clearType={IidxClearType.EX_HARD_CLEAR}/>);
+        expect(screen.getByText("EXH CLEAR")).toBeTruthy();
+    });
+
     it("delegates to FullCombo component for FULL_COMBO", async () => {
         await render(<IidxClearTypeItem clearType={IidxClearType.FULL_COMBO}/>);
         expect(screen.getByTestId("fc-item")).toBeTruthy();

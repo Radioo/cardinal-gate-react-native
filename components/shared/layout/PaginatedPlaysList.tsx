@@ -42,7 +42,7 @@ export default function PaginatedPlaysList<T>({query, page, onPageChange, render
                     contentInsetAdjustmentBehavior="automatic"
                     refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh}/>}
                     renderItem={({item}) => (
-                        <View style={{flex: 1 / numColumns, padding: 5}}>
+                        <View style={{flex: 1 / numColumns}}>
                             {renderItem(item)}
                         </View>
                     )}

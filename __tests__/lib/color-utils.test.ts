@@ -1,4 +1,4 @@
-import {hexToHsl, hexToHslVar, hexToRgba, lightenToHslVar, darkenToHslVar, buildPrimaryColorVars, buildColorPalette, lightenHex, darkenHex} from "@/lib/color-utils";
+import {hexToHsl, hexToHslVar, hexToRgba, lightenToHslVar, darkenToHslVar, buildPrimaryColorVars, buildColorPalette, lightenHex, darkenHex, mixHex, deriveTintPalette} from "@/lib/color-utils";
 
 describe("hexToRgba", () => {
     it("converts hex to rgba with given alpha", () => {
@@ -151,5 +151,35 @@ describe("buildPrimaryColorVars", () => {
     it("primary and ring share the same value", () => {
         const result = buildPrimaryColorVars("#e6832a", false);
         expect(result["--primary"]).toBe(result["--ring"]);
+    });
+});
+
+describe("mixHex", () => {
+    it("returns the colour itself at full weight", () => {
+        expect(mixHex("#c92626", "#ffffff", 1)).toBe("#c92626");
+    });
+
+    it("returns the target at zero weight", () => {
+        expect(mixHex("#c92626", "#000000", 0)).toBe("#000000");
+    });
+
+    it("blends channels by weight", () => {
+        expect(mixHex("#ff0000", "#0000ff", 0.5)).toBe("#800080");
+    });
+});
+
+describe("deriveTintPalette", () => {
+    it("lightens text towards white in dark mode", () => {
+        expect(deriveTintPalette("#000000", true).text).toBe("#737373");
+    });
+
+    it("darkens text towards black in light mode", () => {
+        expect(deriveTintPalette("#ffffff", false).text).toBe("#858585");
+    });
+
+    it("uses translucent background and border", () => {
+        const palette = deriveTintPalette("#ff0000", true);
+        expect(palette.background).toBe("rgba(255, 0, 0, 0.18)");
+        expect(palette.border).toBe("rgba(255, 0, 0, 0.45)");
     });
 });

@@ -44,38 +44,36 @@ describe("SdvxPlayRow", () => {
         expect(texts).toContain("Test Artist");
     });
 
-    it("renders the GRADE label and value", async () => {
+    it("renders the grade", async () => {
         await render(<SdvxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("GRADE");
         expect(texts).toContain("S");
     });
 
-    it("renders the SCORE label and formatted value", async () => {
+    it("renders the formatted score", async () => {
         await render(<SdvxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
-        expect(texts).toContain("SCORE");
         expect(texts).toContain("9,800,000");
     });
 
-    it("renders ex score line when ex_score is non-zero", async () => {
+    it("renders the EX stat when ex_score is non-zero", async () => {
         await render(<SdvxPlayRow play={mockPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
+        expect(texts).toContain("EX");
         expect(texts).toContain("1,500");
-        expect(texts.some(t => t.includes("EX"))).toBe(true);
     });
 
-    it("does not render ex score line when ex_score is 0", async () => {
+    it("does not render the EX stat when ex_score is 0", async () => {
         await render(<SdvxPlayRow play={{...mockPlay, ex_score: 0} as SdvxPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);
         expect(texts.some(t => t.includes("EX"))).toBe(false);
     });
 
-    it("does not render ex score line when ex_score is null", async () => {
+    it("does not render the EX stat when ex_score is null", async () => {
         await render(<SdvxPlayRow play={{...mockPlay, ex_score: null} as unknown as SdvxPlay}/>);
         const tree = screen.toJSON() as TestRendererJSON;
         const texts = collectText(tree);

@@ -1,5 +1,7 @@
 const { hairlineWidth } = require("nativewind/theme");
 
+const BUNDLED_MONO_FAMILY = "'JetBrains Mono'";
+
 module.exports = {
   darkMode: "class",
   content: [
@@ -45,6 +47,9 @@ module.exports = {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
+      },
+      fontFamily: {
+        mono: BUNDLED_MONO_FAMILY,
       },
       borderRadius: {
         lg: "var(--radius)",

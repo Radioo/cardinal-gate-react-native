@@ -2,22 +2,16 @@ import React from "react";
 import {render, screen} from "@testing-library/react-native";
 import IidxDifficultyItem from "@/components/iidx/IidxDifficultyItem";
 import {IidxDifficulty} from "@/enums/iidx-difficulty";
-import {IidxPlayStyle} from "@/enums/iidx-play-style";
 
 describe("IidxDifficultyItem", () => {
-    it("renders SP play style stamp for an SP chart", async () => {
+    it("renders the short difficulty label for an SP chart", async () => {
         await render(<IidxDifficultyItem difficulty={IidxDifficulty.SPA} level={12}/>);
-        expect(screen.getByText(IidxPlayStyle.SP)).toBeTruthy();
+        expect(screen.getByText("SPA")).toBeTruthy();
     });
 
-    it("renders DP play style stamp for a DP chart", async () => {
+    it("renders the short difficulty label for a DP chart", async () => {
         await render(<IidxDifficultyItem difficulty={IidxDifficulty.DPN} level={7}/>);
-        expect(screen.getByText(IidxPlayStyle.DP)).toBeTruthy();
-    });
-
-    it("renders the full difficulty name", async () => {
-        await render(<IidxDifficultyItem difficulty={IidxDifficulty.SPA} level={12}/>);
-        expect(screen.getByText("ANOTHER")).toBeTruthy();
+        expect(screen.getByText("DPN")).toBeTruthy();
     });
 
     it("renders a two-digit level as-is", async () => {

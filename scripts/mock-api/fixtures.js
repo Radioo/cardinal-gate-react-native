@@ -108,6 +108,8 @@ function sdvxGrade(score) {
     return "B";
 }
 
+const SDVX_LEVELS = [12, 170, 175, 182, 15, 189, 200, 181, 165, 18, 184, 190, 187, 143, 195, 183, 20, 186, 158, 188, 172, 185, 192, 16, 178, 199, 180];
+
 function sdvxPlay(i) {
     const clearType = SDVX_CLEAR_TYPES[i % SDVX_CLEAR_TYPES.length];
     const score = clearType === "PERFECT ULTIMATE CHAIN" ? 10_000_000 : 8_500_000 + ((i * 123_457) % 1_490_000);
@@ -116,7 +118,7 @@ function sdvxPlay(i) {
         title: `Mock Track ${i + 1}`,
         artist: `Mock Composer ${(i % 5) + 1}`,
         difficulty: SDVX_DIFFICULTIES[i % SDVX_DIFFICULTIES.length],
-        level: 12 + (i % 9),
+        level: SDVX_LEVELS[i % SDVX_LEVELS.length],
         score,
         ex_score: i % 4 === 0 ? null : 2000 + (i * 31) % 3000,
         clear_type: clearType,

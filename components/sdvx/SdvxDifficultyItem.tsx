@@ -1,15 +1,12 @@
 import {SdvxDifficulty} from "@/enums/sdvx-difficulty";
-import useTheme from "@/hooks/useTheme";
-import {deriveDifficultyChipPalette} from "@/lib/color-utils";
 import {memo} from "react";
-import Chip from "@/components/shared/chip/Chip";
+import DifficultyTile from "@/components/shared/play-row/DifficultyTile";
+import {formatSdvxLevel} from "@/lib/sdvx-level";
 
 type SdvxDifficultyProps = {
     difficulty: SdvxDifficulty;
     level: number;
 }
-
-export const SDVX_CHIP_HEIGHT = 22;
 
 const UNKNOWN_DIFFICULTY_COLOR = "#666666";
 
@@ -25,27 +22,12 @@ const DIFFICULTY_COLORS: Record<SdvxDifficulty, string> = {
     [SdvxDifficulty.MAXIMUM]: "#99aacc",
 };
 
-const SdvxDifficultyItemInner = ({difficulty, level}: SdvxDifficultyProps) => {
-    const theme = useTheme();
-    const baseColor = DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DIFFICULTY_COLOR;
-    const palette = deriveDifficultyChipPalette(baseColor, theme.scheme === "dark");
-
-    return (
-        <Chip
-            height={SDVX_CHIP_HEIGHT}
-            border={palette.border}
-            segments={[
-                {text: difficulty, background: palette.bg, textColor: palette.text},
-                {
-                    text: String(level).padStart(2, "0"),
-                    background: baseColor,
-                    textColor: palette.accentText,
-                    textStyle: "mono",
-                    paddingHorizontal: 7,
-                },
-            ]}
-        />
-    );
-};
+const SdvxDifficultyItemInner = ({difficulty, level}: SdvxDifficultyProps) => (
+    <DifficultyTile
+        label={difficulty}
+        level={formatSdvxLevel(level)}
+        color={DIFFICULTY_COLORS[difficulty] ?? UNKNOWN_DIFFICULTY_COLOR}
+    />
+);
 
 export default memo(SdvxDifficultyItemInner);

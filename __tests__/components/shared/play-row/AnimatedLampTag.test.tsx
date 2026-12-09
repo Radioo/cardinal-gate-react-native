@@ -1,6 +1,6 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
-import AnimatedClearChip from "@/components/shared/chip/AnimatedClearChip";
+import AnimatedLampTag from "@/components/shared/play-row/AnimatedLampTag";
 
 jest.mock("react-native-reanimated", () => {
     const {createElement} = require("react");
@@ -29,10 +29,10 @@ jest.mock("@/hooks/useTheme", () => ({
 const LIGHT = {bg: ["#a", "#b", "#c", "#a"], text: ["#x", "#y", "#z", "#x"], border: ["#p", "#q", "#r", "#p"]};
 const DARK = {bg: ["#1", "#2", "#3", "#1"], text: ["#4", "#5", "#6", "#4"], border: ["#7", "#8", "#9", "#7"]};
 
-describe("AnimatedClearChip", () => {
-    it("forwards the style prop to the outer chip", async () => {
+describe("AnimatedLampTag", () => {
+    it("forwards the style prop to the outer tag", async () => {
         await render(
-            <AnimatedClearChip label="X" height={22} light={LIGHT} dark={DARK} style={{marginLeft: 7}}/>,
+            <AnimatedLampTag label="X" light={LIGHT} dark={DARK} style={{marginLeft: 7}}/>,
         );
         const text = screen.getByText("X");
         let node: {parent: typeof text | null; props?: {style?: unknown}} | null = (text as {parent: typeof text | null}).parent;
@@ -57,7 +57,7 @@ describe("AnimatedClearChip", () => {
 
     it("animates through the light palette in light mode", async () => {
         mockScheme = "light";
-        await render(<AnimatedClearChip label="X" height={22} light={LIGHT} dark={DARK}/>);
+        await render(<AnimatedLampTag label="X" light={LIGHT} dark={DARK}/>);
         const {text, chip} = colours();
         expect(text).toBe(LIGHT.text[0]);
         expect(chip.backgroundColor).toBe(LIGHT.bg[0]);
@@ -66,7 +66,7 @@ describe("AnimatedClearChip", () => {
 
     it("animates through the dark palette in dark mode", async () => {
         mockScheme = "dark";
-        await render(<AnimatedClearChip label="X" height={22} light={LIGHT} dark={DARK}/>);
+        await render(<AnimatedLampTag label="X" light={LIGHT} dark={DARK}/>);
         const {text, chip} = colours();
         expect(text).toBe(DARK.text[0]);
         expect(chip.backgroundColor).toBe(DARK.bg[0]);
