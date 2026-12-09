@@ -1,4 +1,4 @@
-import {useQuery} from "@tanstack/react-query";
+import {keepPreviousData, useQuery} from "@tanstack/react-query";
 import {fetchApi} from "@/services/api";
 import {IidxPlay} from "@/types/iidx-play";
 import {IidxPlaysResponse} from "@/types/iidx-plays-response";
@@ -18,5 +18,6 @@ export default function useIidxPlays(page: number) {
             };
         },
         staleTime: Infinity,
+        placeholderData: keepPreviousData,
     });
 }

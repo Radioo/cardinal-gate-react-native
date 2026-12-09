@@ -1,6 +1,6 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
-import SdvxPlayRow from "@/components/sdvx/SdvxPlayRow";
+import SdvxPlayRow, {SdvxPlayRowSkeleton} from "@/components/sdvx/SdvxPlayRow";
 import {SdvxPlay} from "@/types/sdvx-play";
 import {SdvxDifficulty} from "@/enums/sdvx-difficulty";
 import {SdvxClearType} from "@/enums/sdvx-clear-type";
@@ -91,5 +91,12 @@ describe("SdvxPlayRow", () => {
         await render(<SdvxPlayRow play={mockPlay}/>);
         const clearItem = screen.getByTestId("sdvx-clear-type");
         expect(clearItem.props.clearType).toBe(SdvxClearType.CLEAR);
+    });
+
+    it("shapes its skeleton after the EX column", async () => {
+        await render(<SdvxPlayRowSkeleton variant={0}/>);
+        const widths = screen.getAllByTestId("play-row-skeleton-stat")
+            .map((cell) => Object.assign({}, ...[cell.props.style].flat().filter(Boolean)).width);
+        expect(widths).toEqual([58]);
     });
 });

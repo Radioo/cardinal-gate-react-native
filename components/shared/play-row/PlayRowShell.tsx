@@ -52,7 +52,7 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
                             {score}
                         </Text>
                     </View>
-                    <View className="flex-row items-center" style={{gap: 8}}>
+                    <View className="flex-row items-center" style={{gap: 8, height: 16}}>
                         <Text className="flex-1 text-[12px] leading-4" style={{color: mutedText}} numberOfLines={1}>
                             {artist ?? ""}
                         </Text>

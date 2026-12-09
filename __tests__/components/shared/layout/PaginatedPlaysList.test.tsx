@@ -24,10 +24,15 @@ jest.mock("@/components/shared/modal/SetPageModal", () => {
     return () => ReactLib.createElement("View");
 });
 
-jest.mock("@/components/shared/feedback/FullScreenLoader", () => {
-    const ReactLib = require("react");
-    return {__esModule: true, default: () => ReactLib.createElement("View", {testID: "loader"})};
+jest.mock("react-native-reanimated", () => {
+    const {FlatList} = require("react-native");
+    return {__esModule: true, default: {FlatList}};
 });
+
+jest.mock("@/hooks/useSkeletonPulse", () => ({
+    __esModule: true,
+    default: (active: boolean) => ({visible: active, pulseStyle: {}}),
+}));
 
 jest.mock("@/components/shared/feedback/ErrorScreen", () => {
     const ReactLib = require("react");
@@ -49,17 +54,22 @@ function mockQuery(partial: Partial<UseQueryResult<Resp>>): UseQueryResult<Resp>
 
 describe("PaginatedPlaysList", () => {
     const renderItem = (item: string) => <Text>{item}</Text>;
+    const renderSkeleton = (index: number) => <Text>{`skeleton-${index}`}</Text>;
 
-    it("renders FullScreenLoader when query is pending", async () => {
+    it("renders the skeleton when query is pending", async () => {
         await render(
             <PaginatedPlaysList<string>
                 query={mockQuery({isPending: true})}
                 page={1}
                 onPageChange={jest.fn()}
                 renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
             />,
         );
-        expect(screen.getAllByTestId("loader").length).toBe(1);
+        expect(screen.getByTestId("plays-skeleton")).toBeTruthy();
+        expect(screen.getByText("skeleton-0")).toBeTruthy();
+        expect(screen.getByLabelText("Loading plays")).toBeTruthy();
+        expect(screen.queryByTestId("plays-list")).toBeNull();
     });
 
     it("renders ErrorScreen when query has errored", async () => {
@@ -69,6 +79,7 @@ describe("PaginatedPlaysList", () => {
                 page={1}
                 onPageChange={jest.fn()}
                 renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
             />,
         );
         const errorScreen = screen.getByTestId("error-screen");
@@ -82,6 +93,7 @@ describe("PaginatedPlaysList", () => {
                 page={3}
                 onPageChange={jest.fn()}
                 renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
             />,
         );
         expect(screen.getByText("3")).toBeTruthy();
@@ -94,10 +106,40 @@ describe("PaginatedPlaysList", () => {
                 page={1}
                 onPageChange={jest.fn()}
                 renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
             />,
         );
-        expect(screen.queryAllByTestId("loader").length).toBe(0);
+        expect(screen.queryByTestId("plays-skeleton")).toBeNull();
+        expect(screen.getByText("Play 1")).toBeTruthy();
         expect(screen.queryAllByTestId("error-screen").length).toBe(0);
+    });
+
+    it("fades the previous page while the next one loads", async () => {
+        await render(
+            <PaginatedPlaysList<string>
+                query={mockQuery({data: {plays: ["Play 1"], pages: 2}, isPlaceholderData: true})}
+                page={2}
+                onPageChange={jest.fn()}
+                renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
+            />,
+        );
+        expect(screen.getByText("Play 1")).toBeTruthy();
+        expect(screen.queryByText("skeleton-0")).toBeNull();
+        expect(screen.getByTestId("plays-list")).toHaveStyle({opacity: 0.5});
+    });
+
+    it("shows the current page at full opacity", async () => {
+        await render(
+            <PaginatedPlaysList<string>
+                query={mockQuery({data: {plays: ["Play 1"], pages: 2}, isPlaceholderData: false})}
+                page={1}
+                onPageChange={jest.fn()}
+                renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
+            />,
+        );
+        expect(screen.getByTestId("plays-list")).not.toHaveStyle({opacity: 0.5});
     });
 
     describe("getNumColumns", () => {

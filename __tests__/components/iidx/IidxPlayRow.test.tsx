@@ -1,6 +1,6 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
-import IidxPlayRow from "@/components/iidx/IidxPlayRow";
+import IidxPlayRow, {IidxPlayRowSkeleton} from "@/components/iidx/IidxPlayRow";
 import {IidxPlay} from "@/types/iidx-play";
 import {TestRendererJSON} from "../../helpers/types";
 import {collectText} from "../../helpers/tree-utils";
@@ -141,5 +141,12 @@ describe("IidxPlayRow", () => {
         await render(<IidxPlayRow play={mockPlay}/>);
         const clearItem = screen.getByTestId("clear-type");
         expect(clearItem.props.clearType).toBe("CLEAR");
+    });
+
+    it("shapes its skeleton after the PG, GR and BP columns", async () => {
+        await render(<IidxPlayRowSkeleton variant={0}/>);
+        const widths = screen.getAllByTestId("play-row-skeleton-stat")
+            .map((cell) => Object.assign({}, ...[cell.props.style].flat().filter(Boolean)).width);
+        expect(widths).toEqual([58, 54, 44]);
     });
 });

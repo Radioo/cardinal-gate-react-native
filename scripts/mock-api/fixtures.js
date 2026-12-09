@@ -66,6 +66,48 @@ const IIDX_DIFFICULTIES = ["SPN", "SPH", "SPA", "SPL", "DPH", "DPA"];
 const IIDX_CLEAR_TYPES = ["FAILED", "ASSIST CLEAR", "EASY CLEAR", "CLEAR", "HARD CLEAR", "EX HARD CLEAR", "FULL COMBO"];
 const IIDX_GRADES = ["F", "E", "D", "C", "B", "A", "AA", "AAA"];
 
+const SONG_TITLES = [
+    "Ω",
+    "The Unbearable Lightness of Falling Through Seventeen Consecutive Midnight Skylines",
+    "Neon Drift",
+    "夜明けのプリズムと七色のメロディー",
+    "SUPERCALIFRAGILISTICEXPIALIDOCIOUSHYPERSPEEDREMIXEXTENDED",
+    "Hz",
+    "Glass Cathedral (Extended Mix)",
+    "Re:Boot ~ Phase 03 ~",
+    "When The Last Satellite Sings Her Lullaby To An Empty Ocean [Long Version]",
+    "Tidal",
+    "電脳少女は今日もバグってる",
+    "Ascension to the 128th Floor",
+    "Prism Overload!!",
+    "†Crimson Requiem†",
+    "Velocity",
+    "Midnight Express Bound For Nowhere In Particular",
+    "∞ Loop",
+    "Starlit Parade",
+];
+
+const ARTIST_NAMES = [
+    "DJ Mock",
+    "Lumina Collective feat. The Seventeen Voices of the Northern Harbor Choir",
+    "kaz",
+    "星野ミライ × Project:CRYSTAL",
+    "Y",
+    "Sora Takahashi vs. Neon Arcade Orchestra",
+    "M.O.C.K.",
+    "The Extraordinarily Long-Named Synthesizer Ensemble of Greater Tokyo",
+    "Rin",
+    "nora feat. echo",
+];
+
+function songTitle(i) {
+    return SONG_TITLES[i % SONG_TITLES.length];
+}
+
+function artistName(i) {
+    return ARTIST_NAMES[(i * 7) % ARTIST_NAMES.length];
+}
+
 function iidxPlay(i) {
     const notes = 800 + (i * 37) % 1200;
     const perfect = Math.floor(notes * (0.55 + ((i * 13) % 40) / 100));
@@ -75,8 +117,8 @@ function iidxPlay(i) {
     const clearType = IIDX_CLEAR_TYPES[i % IIDX_CLEAR_TYPES.length];
     return {
         id: 1000 + i,
-        name: `Mock Song ${i + 1}`,
-        artist: `Mock Artist ${(i % 7) + 1}`,
+        name: songTitle(i),
+        artist: artistName(i),
         difficulty: IIDX_DIFFICULTIES[i % IIDX_DIFFICULTIES.length],
         level: 5 + (i % 8),
         clear_type: clearType,
@@ -115,8 +157,8 @@ function sdvxPlay(i) {
     const score = clearType === "PERFECT ULTIMATE CHAIN" ? 10_000_000 : 8_500_000 + ((i * 123_457) % 1_490_000);
     return {
         id: 2000 + i,
-        title: `Mock Track ${i + 1}`,
-        artist: `Mock Composer ${(i % 5) + 1}`,
+        title: songTitle(i + 5),
+        artist: artistName(i + 2),
         difficulty: SDVX_DIFFICULTIES[i % SDVX_DIFFICULTIES.length],
         level: SDVX_LEVELS[i % SDVX_LEVELS.length],
         score,
@@ -139,7 +181,7 @@ function gdSkillItems(count, type, offset) {
             skill: Math.floor(level * percentage * 20 / 10000),
             percentage,
             difficulty: {type, difficulty: GD_DIFFICULTIES[(i + offset) % GD_DIFFICULTIES.length], level},
-            title: `Mock Tune ${offset + i + 1}`,
+            title: songTitle(offset + i),
         };
     });
 }

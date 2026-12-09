@@ -1,5 +1,6 @@
 import React from "react";
 import {waitFor} from "@testing-library/react-native";
+import {QueryClientProvider} from "@tanstack/react-query";
 import useIidxPlays from "@/hooks/queries/useIidxPlays";
 import {createTestClient, renderWithClient} from "@/__tests__/helpers/renderWithClient";
 import {IidxPlay} from "@/types/iidx-play";
@@ -66,6 +67,27 @@ describe("useIidxPlays", () => {
         const play = captured.at(-1)!.data!.plays[0] as IidxPlay;
         expect(play.title).toBe("Wire Song Name");
         expect((play as IidxPlay & {name?: string}).name).toBeUndefined();
+        client.cancelQueries();
+        await tree.unmount();
+        client.clear();
+    });
+
+    it("keeps the previous page on screen while the next one loads", async () => {
+        mockFetchApi.mockResolvedValueOnce({pages: 2, plays: []});
+        mockFetchApi.mockReturnValueOnce(new Promise(() => {}));
+        const captured: ReturnType<typeof useIidxPlays>[] = [];
+        const client = createTestClient();
+        const tree = await renderWithClient(
+            client,
+            React.createElement(Capture, {page: 1, sink: (value) => captured.push(value)}),
+        );
+        await waitFor(() => expect(captured.at(-1)?.isSuccess).toBe(true));
+        await tree.rerender(React.createElement(QueryClientProvider, {client},
+            React.createElement(Capture, {page: 2, sink: (value) => captured.push(value)})));
+        await waitFor(() => expect(mockFetchApi).toHaveBeenCalledWith("/api2/iidx/plays/2"));
+        const latest = captured.at(-1);
+        expect(latest?.isPlaceholderData).toBe(true);
+        expect(latest?.data?.pages).toBe(2);
         client.cancelQueries();
         await tree.unmount();
         client.clear();
