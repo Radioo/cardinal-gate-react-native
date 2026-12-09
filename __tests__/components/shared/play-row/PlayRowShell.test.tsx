@@ -48,6 +48,14 @@ describe("PlayRowShell", () => {
         expect(style.width).toBe(58);
     });
 
+    it("keeps each number right beside its label", async () => {
+        await renderShell({stats: [{label: "PG", value: "1,602", width: 58}]});
+        const cell = screen.getByTestId("play-stat-PG");
+        const style = Object.assign({}, ...[cell.props.style].flat().filter(Boolean));
+        expect(style.gap).toBe(4);
+        expect(style.justifyContent).not.toBe("space-between");
+    });
+
     it("renders the action slot when given", async () => {
         await renderShell({action: <Text>ACTION</Text>});
         expect(texts()).toContain("ACTION");

@@ -23,6 +23,7 @@ type PlayRowShellProps = {
 };
 
 const COLUMN_GAP = 12;
+const STAT_LABEL_GAP = 4;
 const TABULAR_NUMS = {fontVariant: ["tabular-nums" as const]};
 
 export default function PlayRowShell({difficulty, title, artist, score, grade, gradeDetail, lamp, stats = [], action}: PlayRowShellProps) {
@@ -78,8 +79,8 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
                     <View
                         key={stat.label}
                         testID={`play-stat-${stat.label}`}
-                        className="flex-row items-baseline justify-between"
-                        style={{width: stat.width, flexShrink: 0}}
+                        className="flex-row items-baseline"
+                        style={{width: stat.width, flexShrink: 0, gap: STAT_LABEL_GAP}}
                     >
                         <Text className="text-[11px] leading-4" style={{color: mutedText}}>
                             {stat.label}
