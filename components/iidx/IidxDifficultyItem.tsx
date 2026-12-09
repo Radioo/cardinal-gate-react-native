@@ -2,7 +2,7 @@ import {IidxDifficulty} from "@/enums/iidx-difficulty";
 import {memo} from "react";
 import DifficultyTile from "@/components/shared/play-row/DifficultyTile";
 
-export type IidxDifficultyProps = {
+type IidxDifficultyProps = {
     difficulty: IidxDifficulty;
     level: number;
 }

@@ -44,7 +44,7 @@ jest.mock("@/hooks/queries/useUserData", () => ({
 
 jest.mock("lucide-react-native", () => ({
     House: "House", Disc: "Disc", Hexagon: "Hexagon", Drum: "Drum",
-    Settings: "Settings", Bug: "Bug", LogOut: "LogOut", Menu: "Menu", ArrowLeftRight: "ArrowLeftRight",
+    Settings: "Settings", LogOut: "LogOut", Menu: "Menu", ArrowLeftRight: "ArrowLeftRight",
 }));
 
 beforeEach(() => {
@@ -55,34 +55,27 @@ beforeEach(() => {
 });
 
 describe("DrawerMenu", () => {
-    it("shows all items when profiles are present and user is developer", async () => {
-        mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}, developer: true}});
+    it("shows all items when profiles are present", async () => {
+        mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}}});
         await render(<DrawerMenu><></></DrawerMenu>);
         expect(screen.getByText("Home")).toBeTruthy();
         expect(screen.getByText("beatmania IIDX")).toBeTruthy();
         expect(screen.getByText("SOUND VOLTEX")).toBeTruthy();
         expect(screen.getByText("GITADORA")).toBeTruthy();
         expect(screen.getByText("Settings")).toBeTruthy();
-        expect(screen.getByText("Debug")).toBeTruthy();
         expect(screen.getByText("Logout")).toBeTruthy();
     });
 
     it("hides game items when profiles are absent", async () => {
-        mockUserData.mockReturnValue({data: {profiles: {iidx: null, sdvx: null, gd: null}, developer: false}});
+        mockUserData.mockReturnValue({data: {profiles: {iidx: null, sdvx: null, gd: null}}});
         await render(<DrawerMenu><></></DrawerMenu>);
         expect(screen.queryByText("beatmania IIDX")).toBeNull();
         expect(screen.queryByText("SOUND VOLTEX")).toBeNull();
         expect(screen.queryByText("GITADORA")).toBeNull();
     });
 
-    it("hides debug item when user is not a developer", async () => {
-        mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}, developer: false}});
-        await render(<DrawerMenu><></></DrawerMenu>);
-        expect(screen.queryByText("Debug")).toBeNull();
-    });
-
     it("navigates and closes drawer when an item is pressed", async () => {
-        mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}, developer: true}});
+        mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}}});
         await render(<DrawerMenu><></></DrawerMenu>);
         await fireEvent.press(screen.getByText("beatmania IIDX"));
         expect(mockReplace).toHaveBeenCalledWith("/main/iidx/profile");
@@ -96,7 +89,7 @@ describe("DrawerMenu", () => {
     });
 
     it("updates the saved username from the server", async () => {
-        mockUserData.mockReturnValue({data: {username: "alice", profiles: {iidx: null, sdvx: null, gd: null}, developer: false}});
+        mockUserData.mockReturnValue({data: {username: "alice", profiles: {iidx: null, sdvx: null, gd: null}}});
         await render(<DrawerMenu><></></DrawerMenu>);
         expect(useProfileStore.getState().profiles[0].username).toBe("alice");
         expect(screen.getByText("alice")).toBeTruthy();

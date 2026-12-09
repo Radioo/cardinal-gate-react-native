@@ -44,7 +44,6 @@ describe("Main Layout", () => {
         expect(capturedScreens.sdvx).toMatchObject({title: "SOUND VOLTEX"});
         expect(capturedScreens.gd).toMatchObject({title: "GITADORA"});
         expect(capturedScreens.settings).toMatchObject({title: "Settings"});
-        expect(capturedScreens.debug).toMatchObject({title: "Debug"});
         expect(capturedScreens.logout).toMatchObject({title: "Logout"});
     });
 

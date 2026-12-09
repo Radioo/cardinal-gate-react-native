@@ -21,7 +21,6 @@ export default function Layout() {
                 <Stack.Screen name="sdvx" options={{title: "SOUND VOLTEX"}}/>
                 <Stack.Screen name="gd" options={{title: "GITADORA"}}/>
                 <Stack.Screen name="settings" options={{title: "Settings"}}/>
-                <Stack.Screen name="debug" options={{title: "Debug"}}/>
                 <Stack.Screen name="logout" options={{title: "Logout"}}/>
             </Stack>
         </DrawerMenu>
