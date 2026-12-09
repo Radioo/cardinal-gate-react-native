@@ -52,4 +52,11 @@ describe("PlayRowShell", () => {
         await renderShell({action: <Text>ACTION</Text>});
         expect(texts()).toContain("ACTION");
     });
+
+    it("places the action between the title and the score", async () => {
+        await renderShell({action: <Text>ACTION</Text>});
+        const order = texts();
+        expect(order.indexOf("ACTION")).toBe(order.indexOf("Song Title") + 1);
+        expect(order.indexOf("3,412")).toBe(order.indexOf("ACTION") + 1);
+    });
 });

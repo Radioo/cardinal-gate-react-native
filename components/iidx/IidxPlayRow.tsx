@@ -47,7 +47,6 @@ export default function IidxPlayRow({play}: IidxPlayRowProps) {
                             width: TOUCH_TARGET,
                             height: TOUCH_TARGET,
                             margin: -12,
-                            marginRight: -14,
                             ...webStyle({cursor: "pointer"}),
                         }}
                         accessibilityRole="button"

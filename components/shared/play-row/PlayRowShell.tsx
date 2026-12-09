@@ -47,6 +47,7 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
                         <Text className="flex-1 font-semibold text-[15px] leading-5" numberOfLines={1}>
                             {title}
                         </Text>
+                        {action}
                         <Text className="font-mono font-bold text-[16px] leading-5" style={TABULAR_NUMS} numberOfLines={1}>
                             {score}
                         </Text>
@@ -88,7 +89,6 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
                         </Text>
                     </View>
                 ))}
-                {action ? <View style={{marginLeft: "auto"}}>{action}</View> : null}
             </View>
         </View>
     );
