@@ -47,6 +47,20 @@ jest.mock("lucide-react-native", () => ({
     Settings: "Settings", LogOut: "LogOut", Menu: "Menu", ArrowLeftRight: "ArrowLeftRight",
 }));
 
+jest.mock("@/components/shared/modal/ConfirmModal", () => {
+    const {createElement} = require("react");
+    return {
+        __esModule: true,
+        default: ({visible, message, onConfirm, onCancel}: {visible: boolean; message: string; onConfirm: () => void; onCancel: () => void}) =>
+            visible
+                ? createElement("View", {testID: "logout-confirm"},
+                    createElement("Text", null, message),
+                    createElement("Text", {onPress: onConfirm}, "Confirm logout"),
+                    createElement("Text", {onPress: onCancel}, "Cancel logout"))
+                : null,
+    };
+});
+
 beforeEach(() => {
     mockReplace.mockClear();
     mockUserData.mockReset();
@@ -100,5 +114,32 @@ describe("DrawerMenu", () => {
         await render(<DrawerMenu><></></DrawerMenu>);
         await fireEvent.press(screen.getByText("Switch account"));
         expect(mockReplace).toHaveBeenCalledWith("/profiles");
+    });
+
+    it("asks before logging out", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Logout"));
+        expect(mockReplace).not.toHaveBeenCalled();
+        expect(screen.getByTestId("logout-confirm")).toBeTruthy();
+        expect(screen.getByText(/typed@example.com will be removed/)).toBeTruthy();
+    });
+
+    it("logs out once confirmed", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Logout"));
+        await fireEvent.press(screen.getByText("Confirm logout"));
+        expect(mockReplace).toHaveBeenCalledWith("/main/logout");
+        expect(screen.queryByTestId("logout-confirm")).toBeNull();
+    });
+
+    it("stays logged in when cancelled", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Logout"));
+        await fireEvent.press(screen.getByText("Cancel logout"));
+        expect(mockReplace).not.toHaveBeenCalled();
+        expect(screen.queryByTestId("logout-confirm")).toBeNull();
     });
 });

@@ -1,4 +1,4 @@
-import {createContext, ReactNode, useContext, useEffect, useMemo, useRef} from "react";
+import {createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState} from "react";
 import {Pressable, StyleSheet, Text, View} from "react-native";
 import ReanimatedDrawerLayout, {
     DrawerLayoutMethods,
@@ -15,6 +15,7 @@ import useActiveProfile from "@/hooks/useActiveProfile";
 import {getEnvironment} from "@/constants/environments";
 import {syncProfileUsername} from "@/services/profiles";
 import {hexToRgba} from "@/lib/color-utils";
+import ConfirmModal from "@/components/shared/modal/ConfirmModal";
 
 type Item = {
     href: Href;
@@ -22,6 +23,7 @@ type Item = {
     title: string;
     icon: (color: string) => ReactNode;
     visible?: boolean;
+    confirmFirst?: boolean;
 };
 
 type DrawerActions = {
@@ -47,7 +49,7 @@ export function HamburgerButton() {
     );
 }
 
-function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
+function DrawerContent({onNavigate, onLogout}: {onNavigate: (href: Href) => void; onLogout: () => void}) {
     const {data} = useUserData();
     const theme = useTheme();
     const pathname = usePathname();
@@ -64,7 +66,7 @@ function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
         {href: "/main/gd/profile", matchPrefix: "/main/gd", title: "GITADORA", icon: (c) => <Drum size={24} color={c}/>, visible: !!data?.profiles.gd},
         {href: "/main/settings", matchPrefix: "/main/settings", title: "Settings", icon: (c) => <Settings size={24} color={c}/>},
         {href: "/profiles", matchPrefix: "/profiles", title: "Switch account", icon: (c) => <ArrowLeftRight size={24} color={c}/>},
-        {href: "/main/logout", matchPrefix: "/main/logout", title: "Logout", icon: (c) => <LogOut size={24} color={c}/>},
+        {href: "/main/logout", matchPrefix: "/main/logout", title: "Logout", icon: (c) => <LogOut size={24} color={c}/>, confirmFirst: true},
     ];
 
     return (
@@ -84,7 +86,7 @@ function DrawerContent({onNavigate}: {onNavigate: (href: Href) => void}) {
                     return (
                         <Pressable
                             key={item.matchPrefix}
-                            onPress={() => onNavigate(item.href)}
+                            onPress={() => (item.confirmFirst ? onLogout() : onNavigate(item.href))}
                             android_ripple={{color: "rgba(127,127,127,0.15)"}}
                             style={styles.drawerItem}
                         >
@@ -109,16 +111,29 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         closeDrawer: () => ref.current?.closeDrawer(),
     }), []);
 
+    const [confirmingLogout, setConfirmingLogout] = useState(false);
+    const activeProfile = useActiveProfile();
+
     const handleNavigate = (href: Href) => {
         actions.closeDrawer();
         router.replace(href);
+    };
+
+    const handleLogout = () => {
+        actions.closeDrawer();
+        setConfirmingLogout(true);
+    };
+
+    const confirmLogout = () => {
+        setConfirmingLogout(false);
+        router.replace("/main/logout");
     };
 
     return (
         <DrawerActionsContext.Provider value={actions}>
             <ReanimatedDrawerLayout
                 ref={ref}
-                renderNavigationView={() => <DrawerContent onNavigate={handleNavigate}/>}
+                renderNavigationView={() => <DrawerContent onNavigate={handleNavigate} onLogout={handleLogout}/>}
                 drawerPosition={DrawerPosition.LEFT}
                 drawerType={DrawerType.FRONT}
                 drawerWidth={280}
@@ -127,6 +142,17 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
             >
                 {children}
             </ReanimatedDrawerLayout>
+            <ConfirmModal
+                visible={confirmingLogout}
+                title="Log out?"
+                message={activeProfile
+                    ? `${activeProfile.username} will be removed from this device. You'll need to sign in again to use it.`
+                    : "You'll need to sign in again."}
+                confirmLabel="Log out"
+                destructive
+                onConfirm={confirmLogout}
+                onCancel={() => setConfirmingLogout(false)}
+            />
         </DrawerActionsContext.Provider>
     );
 }
