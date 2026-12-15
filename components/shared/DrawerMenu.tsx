@@ -1,5 +1,5 @@
 import {createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState} from "react";
-import {Pressable, StyleSheet, Text, View} from "react-native";
+import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import ReanimatedDrawerLayout, {
     DrawerLayoutMethods,
     DrawerPosition,
@@ -111,6 +111,7 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         closeDrawer: () => ref.current?.closeDrawer(),
     }), []);
 
+    const [drawerShown, setDrawerShown] = useState(false);
     const [confirmingLogout, setConfirmingLogout] = useState(false);
     const activeProfile = useActiveProfile();
 
@@ -139,8 +140,10 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
                 drawerWidth={280}
                 drawerBackgroundColor={theme.background}
                 edgeWidth={40}
+                onDrawerStateChanged={(_state, willShow) => setDrawerShown(willShow)}
             >
                 {children}
+                {Platform.OS === "web" && drawerShown && <View testID="drawer-click-blocker" style={styles.clickBlocker}/>}
             </ReanimatedDrawerLayout>
             <ConfirmModal
                 visible={confirmingLogout}
@@ -158,6 +161,13 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
 }
 
 const styles = StyleSheet.create({
+    clickBlocker: {
+        position: "absolute",
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+    },
     hamburger: {
         paddingHorizontal: 12,
     },

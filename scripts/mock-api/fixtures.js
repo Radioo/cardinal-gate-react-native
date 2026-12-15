@@ -134,7 +134,7 @@ function iidxPlay(i) {
     };
 }
 
-const iidxPlays = Array.from({length: 35}, (_, i) => iidxPlay(i));
+const iidxPlays = Array.from({length: 155}, (_, i) => iidxPlay(i));
 
 const SDVX_DIFFICULTIES = ["NOV", "ADV", "EXH", "MXM", "INF", "GRV", "HVN", "VVD", "XCD"];
 const SDVX_CLEAR_TYPES = ["PLAYED", "CLEAR", "EXCESSIVE CLEAR", "MAXXIVE CLEAR", "ULTIMATE CHAIN", "PERFECT ULTIMATE CHAIN"];
@@ -168,7 +168,7 @@ function sdvxPlay(i) {
     };
 }
 
-const sdvxPlays = Array.from({length: 27}, (_, i) => sdvxPlay(i));
+const sdvxPlays = Array.from({length: 127}, (_, i) => sdvxPlay(i));
 
 const GD_DIFFICULTIES = ["BASIC", "ADVANCED", "EXTREME", "MASTER"];
 

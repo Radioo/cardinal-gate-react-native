@@ -1,5 +1,6 @@
 import React from "react";
-import {render, screen, fireEvent} from "@testing-library/react-native";
+import {act, render, screen, fireEvent} from "@testing-library/react-native";
+import {Platform} from "react-native";
 
 import DrawerMenu from "@/components/shared/DrawerMenu";
 import {useProfileStore} from "@/store/profiles";
@@ -8,6 +9,7 @@ import {makeProfile, setProfiles} from "../../helpers/profiles";
 const mockReplace = jest.fn();
 const mockUserData = jest.fn();
 let mockPathname = "/main/home";
+let mockDrawerStateChanged: (state: number, willShow: boolean) => void;
 
 jest.mock("expo-router", () => ({
     router: {replace: (...args: unknown[]) => mockReplace(...args)},
@@ -16,7 +18,12 @@ jest.mock("expo-router", () => ({
 
 jest.mock("react-native-gesture-handler/ReanimatedDrawerLayout", () => {
     const {createElement, forwardRef} = require("react");
-    const Comp = forwardRef(({children, renderNavigationView}: {children: React.ReactNode; renderNavigationView: () => React.ReactNode}, _ref: unknown) => {
+    const Comp = forwardRef(({children, renderNavigationView, onDrawerStateChanged}: {
+        children: React.ReactNode;
+        renderNavigationView: () => React.ReactNode;
+        onDrawerStateChanged: (state: number, willShow: boolean) => void;
+    }, _ref: unknown) => {
+        mockDrawerStateChanged = onDrawerStateChanged;
         return createElement("View", null, createElement("View", {testID: "drawer-nav"}, renderNavigationView()), children);
     });
     return {
@@ -93,6 +100,18 @@ describe("DrawerMenu", () => {
         await render(<DrawerMenu><></></DrawerMenu>);
         await fireEvent.press(screen.getByText("beatmania IIDX"));
         expect(mockReplace).toHaveBeenCalledWith("/main/iidx/profile");
+    });
+
+    it("blocks clicks on the page behind the open drawer on web", async () => {
+        const platform = jest.replaceProperty(Platform, "OS", "web");
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        expect(screen.queryByTestId("drawer-click-blocker")).toBeNull();
+        await act(async () => mockDrawerStateChanged(2, true));
+        expect(screen.getByTestId("drawer-click-blocker")).toBeTruthy();
+        await act(async () => mockDrawerStateChanged(2, false));
+        expect(screen.queryByTestId("drawer-click-blocker")).toBeNull();
+        platform.restore();
     });
 
     it("shows the active account and its environment", async () => {
