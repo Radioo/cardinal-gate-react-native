@@ -58,7 +58,7 @@ export default function GdSkillTabs({data}: GdSkillTabsProps) {
         const scenes = Object.fromEntries(
             GD_TAB_CONFIG.map(({key, mode, category}) => [
                 key,
-                () => <GdSkillList items={data.skill_data[mode][category]} />,
+                () => <GdSkillList items={data.skill_data[mode]?.[category] ?? []} />,
             ])
         );
         return SceneMap(scenes);

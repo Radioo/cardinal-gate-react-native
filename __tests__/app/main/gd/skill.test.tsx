@@ -116,6 +116,17 @@ describe("Skill", () => {
         expect(lastSkillVersion).toBe(9);
     });
 
+    it.each([
+        ["drum", {gf: mockSkillData.skill_data.gf}, [undefined, 300000]],
+        ["guitar", {dm: mockSkillData.skill_data.dm}, [500000, undefined]],
+        ["drum and guitar", {}, [undefined, undefined]],
+    ])("renders the page when %s data is missing", async (_missing, skillData, expectedSkills) => {
+        mockSkillReturn = {...mockSkillReturn, data: {skill_data: skillData}};
+        await render(<Skill />);
+        expect(screen.getAllByTestId("total-skill").map((total) => total.props.skill)).toEqual(expectedSkills);
+        expect(screen.getByTestId("skill-tabs")).toBeTruthy();
+    });
+
     it("shows loader when profile is pending", async () => {
         mockProfileReturn = {data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()};
         await render(<Skill />);

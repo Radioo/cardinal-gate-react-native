@@ -45,8 +45,8 @@ export default function Skill() {
                     </SelectContent>
                 </Select>
                 <View className="flex-row gap-2.5">
-                    <GdTotalSkill name="🥁 Skill" skill={drumSkill.skill} allMusicSkill={drumSkill.all_music_skill}/>
-                    <GdTotalSkill name="🎸 Skill" skill={guitarSkill.skill} allMusicSkill={guitarSkill.all_music_skill}/>
+                    <GdTotalSkill name="🥁 Skill" skill={drumSkill?.skill} allMusicSkill={drumSkill?.all_music_skill}/>
+                    <GdTotalSkill name="🎸 Skill" skill={guitarSkill?.skill} allMusicSkill={guitarSkill?.all_music_skill}/>
                 </View>
             </View>
             <GdSkillTabs data={skillQuery.data}/>

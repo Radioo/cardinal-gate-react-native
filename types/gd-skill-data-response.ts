@@ -14,12 +14,12 @@ export type GdSkillCategory = "exist" | "new";
 export type GdGameModeData = {
     skill: number;
     all_music_skill: number;
-    new: GdMusicSkillItem[];
-    exist: GdMusicSkillItem[];
+    new?: GdMusicSkillItem[];
+    exist?: GdMusicSkillItem[];
 };
 
 export type GdSkillDataResponse = {
     skill_data: {
-        [key in GdGameMode]: GdGameModeData;
+        [key in GdGameMode]?: GdGameModeData;
     }
 }
