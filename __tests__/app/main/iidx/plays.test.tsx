@@ -5,6 +5,13 @@ import Plays from "@/app/main/iidx/plays";
 
 let mockUseIidxPlays: jest.Mock;
 
+jest.mock("expo-router", () => ({useIsFocused: () => true}));
+
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+    __esModule: true,
+    default: () => ({width: 402, height: 874, scale: 3, fontScale: 1}),
+}));
+
 jest.mock("@/hooks/queries/useIidxPlays", () => ({
     __esModule: true,
     default: (...args: unknown[]) => mockUseIidxPlays(...args),

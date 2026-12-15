@@ -1,6 +1,5 @@
-import {useContext} from "react";
-import {Platform, View, type ViewProps} from "react-native";
-import {SafeAreaInsetsContext} from "react-native-safe-area-context";
+import {View, type ViewProps} from "react-native";
+import useTabScreenInsets from "@/hooks/useTabScreenInsets";
 
 type Edge = "top" | "bottom";
 
@@ -9,16 +8,15 @@ type TabScreenInsetProps = ViewProps & {
 };
 
 export default function TabScreenInset({edges, style, ...props}: TabScreenInsetProps) {
-    const insets = useContext(SafeAreaInsetsContext);
-    const isIos = Platform.OS === "ios" && insets !== null;
+    const insets = useTabScreenInsets();
 
     return (
         <View
             {...props}
             style={[
                 {
-                    paddingTop: isIos && edges.includes("top") ? insets!.top : 0,
-                    paddingBottom: isIos && edges.includes("bottom") ? insets!.bottom : 0,
+                    paddingTop: edges.includes("top") ? insets.top : 0,
+                    paddingBottom: edges.includes("bottom") ? insets.bottom : 0,
                 },
                 style,
             ]}

@@ -1,13 +1,14 @@
 import React from "react";
-import {act, render, screen, fireEvent} from "@testing-library/react-native";
+import {act, render, screen, fireEvent, within} from "@testing-library/react-native";
 import {Platform} from "react-native";
 
-import DrawerMenu from "@/components/shared/DrawerMenu";
+import DrawerMenu, {HamburgerButton} from "@/components/shared/DrawerMenu";
 import {useProfileStore} from "@/store/profiles";
 import {makeProfile, setProfiles} from "../../helpers/profiles";
 
 const mockReplace = jest.fn();
 const mockUserData = jest.fn();
+let mockIsDesktop = false;
 let mockPathname = "/main/home";
 let mockDrawerStateChanged: (state: number, willShow: boolean) => void;
 
@@ -29,6 +30,7 @@ jest.mock("react-native-gesture-handler/ReanimatedDrawerLayout", () => {
     return {
         __esModule: true,
         default: Comp,
+        DrawerLockMode: {UNLOCKED: 0, LOCKED_CLOSED: 1, LOCKED_OPEN: 2},
         DrawerPosition: {LEFT: 0, RIGHT: 1},
         DrawerType: {FRONT: 0, BACK: 1, SLIDE: 2},
     };
@@ -50,7 +52,7 @@ jest.mock("@/hooks/queries/useUserData", () => ({
 }));
 
 jest.mock("lucide-react-native", () => ({
-    House: "House", Disc: "Disc", Hexagon: "Hexagon", Drum: "Drum",
+    House: "House",
     Settings: "Settings", LogOut: "LogOut", Menu: "Menu", ArrowLeftRight: "ArrowLeftRight",
 }));
 
@@ -72,10 +74,33 @@ beforeEach(() => {
     mockReplace.mockClear();
     mockUserData.mockReset();
     mockPathname = "/main/home";
+    mockIsDesktop = false;
     setProfiles([makeProfile("ganymede", 1, "typed@example.com")]);
 });
 
+jest.mock("@/hooks/useDesktopLayout", () => ({
+    __esModule: true,
+    default: () => ({isDesktop: mockIsDesktop, contentWidth: 800}),
+}));
+
 describe("DrawerMenu", () => {
+    it("shows the menu once, in a permanent sidebar, on desktop", async () => {
+        mockIsDesktop = true;
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><HamburgerButton/></DrawerMenu>);
+        expect(within(screen.getByTestId("desktop-sidebar")).getByText("Home")).toBeTruthy();
+        expect(screen.getAllByText("Home")).toHaveLength(1);
+        expect(JSON.stringify(screen.toJSON())).not.toContain('"Menu"');
+    });
+
+    it("keeps the menu in the drawer with a menu button on small screens", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><HamburgerButton/></DrawerMenu>);
+        expect(screen.queryByTestId("desktop-sidebar")).toBeNull();
+        expect(within(screen.getByTestId("drawer-nav")).getByText("Home")).toBeTruthy();
+        expect(JSON.stringify(screen.toJSON())).toContain('"Menu"');
+    });
+
     it("shows all items when profiles are present", async () => {
         mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}}});
         await render(<DrawerMenu><></></DrawerMenu>);

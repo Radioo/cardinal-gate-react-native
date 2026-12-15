@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, Text, View} from "react-native";
 import useTheme from "@/hooks/useTheme";
 import {ChevronLeft, ChevronRight} from "lucide-react-native";
 import SetPageModal from "@/components/shared/modal/SetPageModal";
-import {deriveTintPalette, hexToRgba} from "@/lib/color-utils";
+import {deriveTintPalette, getDividerColor, hexToRgba} from "@/lib/color-utils";
 import {webStyle} from "@/lib/web-style";
 
 const SLOT_COUNT = 7;
@@ -97,7 +97,7 @@ export default function Pagination({
     ];
 
     return (
-        <View style={[styles.root, {borderTopColor: hexToRgba(theme.text, isDark ? 0.08 : 0.1)}]}>
+        <View style={[styles.root, {borderTopColor: getDividerColor(theme.text, isDark)}]}>
             <View style={[styles.row, isLoading && styles.loadingRow]}>
                 <Pressable
                     onPress={() => onPageChange(clampPage(currentPage - 1))}

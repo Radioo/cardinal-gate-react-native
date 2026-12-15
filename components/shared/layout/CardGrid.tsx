@@ -1,5 +1,6 @@
 import {ReactNode, Children} from "react";
-import {View, useWindowDimensions, StyleSheet} from "react-native";
+import {View, StyleSheet} from "react-native";
+import useDesktopLayout from "@/hooks/useDesktopLayout";
 
 const BREAKPOINT_MD = 768;
 const BREAKPOINT_LG = 1024;
@@ -16,8 +17,8 @@ function getGridColumnsForBreakpoints(width: number, maxColumns: number): number
 }
 
 export default function CardGrid({children, maxColumns = 2}: CardGridProps) {
-    const {width} = useWindowDimensions();
-    const columns = getGridColumnsForBreakpoints(width, maxColumns);
+    const {contentWidth} = useDesktopLayout();
+    const columns = getGridColumnsForBreakpoints(contentWidth, maxColumns);
 
     if (columns === 1) {
         return <>{children}</>;

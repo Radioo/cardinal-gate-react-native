@@ -25,6 +25,13 @@ const summary = {
         {game: "sdvx", count: 876},
         {game: "gd", count: 321},
         {game: "ddr", count: 42},
+        {game: "popn", count: 268},
+        {game: "jubeat", count: 194},
+        {game: "nst", count: 137},
+        {game: "rb", count: 85},
+        {game: "msc", count: 61},
+        {game: "bs", count: 23},
+        {game: "deac", count: 4},
     ],
 };
 
@@ -172,7 +179,7 @@ const sdvxPlays = Array.from({length: 127}, (_, i) => sdvxPlay(i));
 
 const GD_DIFFICULTIES = ["BASIC", "ADVANCED", "EXTREME", "MASTER"];
 
-function gdSkillItems(count, type, offset) {
+function gdSkillItems(count, types, offset) {
     return Array.from({length: count}, (_, i) => {
         const level = 500 + ((i + offset) * 37) % 450;
         const percentage = 7000 + ((i + offset) * 211) % 3000;
@@ -180,15 +187,15 @@ function gdSkillItems(count, type, offset) {
             music_id: 3000 + offset + i,
             skill: Math.floor(level * percentage * 20 / 10000),
             percentage,
-            difficulty: {type, difficulty: GD_DIFFICULTIES[(i + offset) % GD_DIFFICULTIES.length], level},
+            difficulty: {type: types[i % types.length], difficulty: GD_DIFFICULTIES[(i + offset) % GD_DIFFICULTIES.length], level},
             title: songTitle(offset + i),
         };
-    });
+    }).sort((a, b) => b.skill - a.skill);
 }
 
-function gdGameMode(type, offset) {
-    const exist = gdSkillItems(25, type, offset);
-    const fresh = gdSkillItems(25, type, offset + 100);
+function gdGameMode(types, offset) {
+    const exist = gdSkillItems(25, types, offset);
+    const fresh = gdSkillItems(25, types, offset + 100);
     const skill = [...exist, ...fresh].reduce((total, item) => total + item.skill, 0);
     return {skill, all_music_skill: Math.floor(skill * 1.4), exist, new: fresh};
 }
@@ -196,8 +203,8 @@ function gdGameMode(type, offset) {
 function gdSkill(version) {
     return {
         skill_data: {
-            dm: gdGameMode("DRUM", version * 7),
-            gf: gdGameMode(version % 2 === 0 ? "GUITAR" : "BASS", version * 11),
+            dm: gdGameMode(["DRUM"], version * 7),
+            gf: gdGameMode(["GUITAR", "BASS", "GUITAR"], version * 11),
         },
     };
 }

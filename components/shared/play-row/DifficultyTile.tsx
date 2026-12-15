@@ -11,9 +11,10 @@ type DifficultyTileProps = {
     label: string;
     level: string;
     color: string;
+    minDigits?: number;
 };
 
-export default function DifficultyTile({label, level, color}: DifficultyTileProps) {
+export default function DifficultyTile({label, level, color, minDigits = 2}: DifficultyTileProps) {
     const theme = useTheme();
     const palette = deriveTintPalette(color, theme.scheme === "dark");
     const [whole, fraction] = level.split(LEVEL_DECIMAL_SEPARATOR);
@@ -43,7 +44,7 @@ export default function DifficultyTile({label, level, color}: DifficultyTileProp
                 style={{fontSize: 16, fontWeight: "700", lineHeight: 18, color: theme.text}}
                 numberOfLines={1}
             >
-                {whole.padStart(2, "0")}
+                {whole.padStart(minDigits, "0")}
                 {fraction !== undefined && (
                     <Text style={{fontSize: 11, fontWeight: "700"}}>
                         {LEVEL_DECIMAL_SEPARATOR}{fraction}

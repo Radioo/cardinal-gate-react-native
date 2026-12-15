@@ -11,7 +11,7 @@ type ErrorScreenProps = {
 export default function ErrorScreen({error, onRetry}: ErrorScreenProps) {
     return (
         <View className="flex-1 justify-center items-center gap-2.5">
-            <Card className="border-primary bg-primary-surface gap-0 rounded-none p-1.5 shadow-none">
+            <Card className="gap-0 px-4 py-2.5 shadow-none">
                 <Text className="text-base leading-6">{error.message}</Text>
             </Card>
             {onRetry ? (

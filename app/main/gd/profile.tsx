@@ -1,24 +1,26 @@
-import useTheme from "@/hooks/useTheme";
-import {User} from "lucide-react-native";
+import {useQueryClient} from "@tanstack/react-query";
+import GdLatestSkill from "@/components/gd/GdLatestSkill";
 import useGdProfile from "@/hooks/queries/useGdProfile";
-import ProfileRow from "@/components/shared/ProfileRow";
+import ProfileHeader from "@/components/shared/ProfileHeader";
 import ProfileLayout from "@/components/shared/layout/ProfileLayout";
-import CardGrid from "@/components/shared/layout/CardGrid";
+import {Series} from "@/enums/series";
 
 export default function Profile() {
     const query = useGdProfile();
-    const theme = useTheme();
+    const queryClient = useQueryClient();
+
+    const refreshAll = () => Promise.all([
+        query.refetch(),
+        queryClient.refetchQueries({queryKey: ["gdSkill"], type: "active"}),
+    ]);
 
     return (
-        <ProfileLayout query={query}>
-            {(data) => (
-                <CardGrid>
-                    <ProfileRow
-                        icon={<User size={24} color={theme.text}/>}
-                        label={data.name}
-                        value=""
-                    />
-                </CardGrid>
+        <ProfileLayout query={query} onRefresh={refreshAll}>
+            {({name, games: [latestGame]}) => (
+                <>
+                    <ProfileHeader series={Series.GD} name={name}/>
+                    {latestGame ? <GdLatestSkill game={latestGame}/> : null}
+                </>
             )}
         </ProfileLayout>
     )

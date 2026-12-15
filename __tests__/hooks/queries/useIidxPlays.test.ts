@@ -72,6 +72,19 @@ describe("useIidxPlays", () => {
         client.clear();
     });
 
+    it("asks for a given page size", async () => {
+        mockFetchApi.mockResolvedValueOnce({pages: 1, plays: []});
+        function SizedPage() {
+            useIidxPlays(2, 21);
+            return null;
+        }
+        const client = createTestClient();
+        const tree = await renderWithClient(client, React.createElement(SizedPage));
+        expect(mockFetchApi).toHaveBeenCalledWith("/api2/iidx/plays/2?per_page=21");
+        await tree.unmount();
+        client.clear();
+    });
+
     it("keeps the previous page on screen while the next one loads", async () => {
         mockFetchApi.mockResolvedValueOnce({pages: 2, plays: []});
         mockFetchApi.mockReturnValueOnce(new Promise(() => {}));

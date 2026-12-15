@@ -31,6 +31,7 @@ npx expo start        # then add an account on the Mock environment
 
 - Log in with any username and password. Each username gets its own token and data, so switching accounts is visible. Username `fail` returns a login error.
 - `curl -X POST localhost:4010/__mock/expire` makes the next authenticated request return 401, so you can test the session-expired flow.
+- The plays endpoints accept an optional `per_page` (default 10, capped at 200).
 - `MOCK_API_PORT` changes the port. `MOCK_API_DELAY` sets artificial latency in ms (default 300).
 
 ## Testing

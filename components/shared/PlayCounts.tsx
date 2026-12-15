@@ -1,41 +1,60 @@
+import {View} from "react-native";
+import {router} from "expo-router";
 import {Text} from "@/components/ui/text";
+import GamePlaysCard from "@/components/shared/GamePlaysCard";
+import CardGrid from "@/components/shared/layout/CardGrid";
+import PageContent from "@/components/shared/layout/PageContent";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
-import {View} from "react-native";
-import {Card} from "@/components/ui/card";
-import {Clock} from "lucide-react-native";
+import {SUPPORTED_GAMES} from "@/constants/games";
 import useTheme from "@/hooks/useTheme";
-import {getSeriesName, formatPlayTimeHours} from "@/services/game";
 import useSummary from "@/hooks/queries/useSummary";
+import useUserData from "@/hooks/queries/useUserData";
+import {getSeriesName, formatPlayTimeHours} from "@/services/game";
+import {formatCount} from "@/lib/format-count";
 
 export default function PlayCounts() {
     const {data, isPending, isError, error, refetch} = useSummary();
+    const {data: userData} = useUserData();
     const theme = useTheme();
 
     if(isPending) {
-        return <FullScreenLoader style={{height: 100}}/>
+        return <FullScreenLoader/>
     }
 
     if(isError) {
         return <ErrorScreen error={error} onRetry={refetch}/>
     }
 
+    const totalCount = data.play_counts.reduce((total, item) => total + item.count, 0);
+    const mostPlayedFirst = [...data.play_counts].sort((a, b) => b.count - a.count);
+
     return (
-        <View className="m-2.5 gap-[5px]">
-            <Card className="border-primary bg-primary-surface gap-0 rounded-none p-1.5 shadow-none">
-                <View className="flex-row items-center gap-[5px]">
-                    <Clock size={24} color={theme.text} />
-                    <Text className="text-base leading-6">Estimated play time: {formatPlayTimeHours(data.play_counts)} hours</Text>
-                </View>
-            </Card>
-            <Card className="border-primary bg-primary-surface gap-0 rounded-none p-1.5 shadow-none">
-                {data.play_counts.map((item, index) => (
-                    <View key={index} className="flex-row justify-between">
-                        <Text className="text-base leading-6">{getSeriesName(item.game)}</Text>
-                        <Text className="text-base leading-6">{item.count.toLocaleString()} plays</Text>
-                    </View>
-                ))}
-            </Card>
-        </View>
+        <PageContent>
+            <View className="px-1 pt-2.5 pb-3">
+                <Text className="text-sm" style={{color: theme.icon}}>Total plays</Text>
+                <Text className="font-mono font-bold text-4xl leading-[48px]">{formatCount(totalCount)}</Text>
+                <Text className="text-sm" style={{color: theme.icon}}>
+                    About {formatPlayTimeHours(data.play_counts)} hours of play time
+                </Text>
+            </View>
+            <CardGrid>
+                {mostPlayedFirst.map(({game, count}) => {
+                    const supportedGame = SUPPORTED_GAMES.find(({series}) => series === game);
+                    const canOpen = supportedGame !== undefined && !!userData?.profiles[game];
+                    return (
+                        <View key={game} className="p-1">
+                            <GamePlaysCard
+                                series={game}
+                                title={supportedGame?.title ?? getSeriesName(game)}
+                                count={count}
+                                totalCount={totalCount}
+                                onPress={canOpen ? () => router.push(supportedGame.href) : undefined}
+                            />
+                        </View>
+                    );
+                })}
+            </CardGrid>
+        </PageContent>
     )
 }

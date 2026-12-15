@@ -2,7 +2,8 @@ import React from "react";
 import {Text} from "react-native";
 import {render, screen} from "@testing-library/react-native";
 import {UseQueryResult} from "@tanstack/react-query";
-import PaginatedPlaysList, {getNumColumns} from "@/components/shared/layout/PaginatedPlaysList";
+import PaginatedPlaysList from "@/components/shared/layout/PaginatedPlaysList";
+import {getNumColumns} from "@/lib/plays-per-page";
 
 jest.mock("@/hooks/usePullToRefresh", () => ({
     __esModule: true,
@@ -140,6 +141,17 @@ describe("PaginatedPlaysList", () => {
             />,
         );
         expect(screen.getByTestId("plays-list")).not.toHaveStyle({opacity: 0.5});
+    });
+
+    it("drops the divider under the last row only when the page is fitted to the window", async () => {
+        const query = mockQuery({data: {plays: ["Play 1", "Play 2"], pages: 1}});
+        const props = {query, page: 1, onPageChange: jest.fn(), renderItem, renderSkeleton};
+        const {rerender} = await render(<PaginatedPlaysList<string> {...props} fit={{perPage: 2, topInset: 20}}/>);
+        const [first, last] = screen.getAllByTestId("play-cell");
+        expect(first).not.toHaveStyle({overflow: "hidden"});
+        expect(last).toHaveStyle({overflow: "hidden"});
+        await rerender(<PaginatedPlaysList<string> {...props}/>);
+        expect(screen.getAllByTestId("play-cell")[1]).not.toHaveStyle({overflow: "hidden"});
     });
 
     describe("getNumColumns", () => {

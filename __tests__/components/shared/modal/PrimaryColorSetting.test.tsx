@@ -1,6 +1,6 @@
 import React from "react";
 import {Platform} from "react-native";
-import {render, screen, fireEvent} from "@testing-library/react-native";
+import {act, render, screen, fireEvent} from "@testing-library/react-native";
 import PrimaryColorSetting from "@/components/shared/modal/PrimaryColorSetting";
 
 let capturedColorPickerProps: Record<string, unknown> = {};
@@ -28,9 +28,10 @@ jest.mock("@/modules/expo-material-you/src", () => ({
 }));
 
 const mockSetPrimaryColor = jest.fn();
+let mockPrimaryColor = "#f28b28";
 
 jest.mock("@/store/theme", () => ({
-    useThemeStore: () => ({primaryColor: "#f28b28", setPrimaryColor: mockSetPrimaryColor}),
+    useThemeStore: () => ({primaryColor: mockPrimaryColor, setPrimaryColor: mockSetPrimaryColor}),
 }));
 
 jest.mock("@/components/shared/modal/ModalBase", () => {
@@ -47,6 +48,7 @@ describe("PrimaryColorSetting", () => {
     beforeEach(() => {
         capturedColorPickerProps = {};
         mockSetPrimaryColor.mockClear();
+        mockPrimaryColor = "#f28b28";
         mockGetMaterialYouAccent.mockReset().mockReturnValue(null);
     });
 
@@ -92,5 +94,25 @@ describe("PrimaryColorSetting", () => {
 
         expect(mockSetPrimaryColor).toHaveBeenCalledWith("#5B5EA6");
         expect(onClose).toHaveBeenCalled();
+    });
+
+    it("reopens on the colour that was applied", async () => {
+        const onClose = jest.fn();
+        const {rerender} = await render(<PrimaryColorSetting visible={true} onClose={onClose} />);
+        mockPrimaryColor = "#288bf2";
+        await rerender(<PrimaryColorSetting visible={false} onClose={onClose} />);
+        await rerender(<PrimaryColorSetting visible={true} onClose={onClose} />);
+        expect(capturedColorPickerProps.value).toBe("#288bf2");
+    });
+
+    it("forgets a colour that was picked and then cancelled", async () => {
+        const onClose = jest.fn();
+        const {rerender} = await render(<PrimaryColorSetting visible={true} onClose={onClose} />);
+        await act(async () => (capturedColorPickerProps.onCompleteJS as (color: {hex: string}) => void)({hex: "#00ff00"}));
+        await fireEvent.press(screen.getByText("Cancel"));
+        await rerender(<PrimaryColorSetting visible={false} onClose={onClose} />);
+        await rerender(<PrimaryColorSetting visible={true} onClose={onClose} />);
+        await fireEvent.press(screen.getByText("Apply"));
+        expect(mockSetPrimaryColor).toHaveBeenCalledWith("#f28b28");
     });
 });

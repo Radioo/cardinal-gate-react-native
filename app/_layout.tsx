@@ -5,7 +5,7 @@ import {GestureHandlerRootView} from "react-native-gesture-handler";
 import Toaster from "@/components/shared/feedback/Toaster";
 import {StatusBar} from "expo-status-bar";
 import {KeyboardAvoidingView, Platform, View} from "react-native";
-import {useColorScheme as useSystemColorScheme} from "@/hooks/useColorScheme";
+import {useColorScheme} from "@/hooks/useColorScheme";
 import {QueryClientProvider} from "@tanstack/react-query";
 import {useReactQueryDevTools} from "@dev-plugins/react-query";
 import ErrorScreen from "@/components/shared/feedback/ErrorScreen";
@@ -15,6 +15,7 @@ import {getNavTheme} from "@/lib/theme";
 import {useThemeStore} from "@/store/theme";
 import {useToastStore} from "@/store/toast";
 import {useEffect, useMemo} from "react";
+import useApplyAppearance from "@/hooks/useApplyAppearance";
 import usePrimaryColorVars from "@/hooks/usePrimaryColorVars";
 import {PortalHost} from "@rn-primitives/portal";
 import GradientBackground from "@/components/shared/GradientBackground";
@@ -22,7 +23,6 @@ import {registerToastHandler} from "@/lib/notifications";
 import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
-import {colorScheme} from "nativewind";
 import {registerMonoFont} from "@/lib/register-mono-font";
 
 registerMonoFont();
@@ -47,9 +47,8 @@ function removeWebLoader() {
 
 export default function Layout() {
     useReactQueryDevTools(queryClient);
-    const systemColorScheme = useSystemColorScheme();
     const {primaryColor} = useThemeStore();
-    const isDark = systemColorScheme === "dark";
+    const isDark = useColorScheme() === "dark";
     const dynamicVars = usePrimaryColorVars();
     const profilesInit = useProfilesInit();
 
@@ -60,11 +59,7 @@ export default function Layout() {
 
     useEffect(removeWebLoader, []);
 
-    useEffect(() => {
-        if (Platform.OS === "web") {
-            colorScheme.set(isDark ? "dark" : "light");
-        }
-    }, [isDark]);
+    useApplyAppearance();
 
     const navTheme = useMemo(() => getNavTheme(primaryColor, isDark), [primaryColor, isDark]);
 

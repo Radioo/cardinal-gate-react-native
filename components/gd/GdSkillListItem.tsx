@@ -1,30 +1,47 @@
-import {Text} from "@/components/ui/text";
-import {View} from "react-native";
-import {Card} from "@/components/ui/card";
-import {GdMusicSkillItem} from "@/types/gd-skill-data-response";
-import GdDifficultyItem from "@/components/gd/GdDifficultyItem";
 import {memo} from "react";
+import {View} from "react-native";
+import GdDifficultyTile from "@/components/gd/GdDifficultyTile";
+import ListRow from "@/components/shared/ListRow";
+import {Text} from "@/components/ui/text";
+import {GdDifficultyType} from "@/enums/gd-difficulty-type";
+import useTheme from "@/hooks/useTheme";
 import {formatGdHundredthsValue} from "@/services/game";
+import {GdMusicSkillItem} from "@/types/gd-skill-data-response";
+
+const RANK_WIDTH = 20;
+const TABULAR_NUMS = {fontVariant: ["tabular-nums" as const]};
 
 type GdSkillListItemProps = {
     item: GdMusicSkillItem;
     index: number;
-}
+};
 
-const GdSkillListItemInner = ({item, index}: GdSkillListItemProps) => {
+function GdSkillListItem({item, index}: GdSkillListItemProps) {
+    const theme = useTheme();
+    const {type} = item.difficulty;
+
     return (
-        <Card className="border-primary bg-primary-surface rounded-none p-1.5 shadow-none flex-row gap-[5px] items-center mx-2.5">
-            <Text className="leading-10 text-3xl font-mono font-bold">#{(index + 1).toString().padStart(2, "0")}</Text>
-            <View className="flex-col justify-between flex-1">
-                <Text className="text-base leading-6" numberOfLines={1} ellipsizeMode="tail">{item.title}</Text>
-                <GdDifficultyItem difficulty={item.difficulty}/>
+        <ListRow style={{flexDirection: "row", alignItems: "center", gap: 12}}>
+            <Text className="font-mono text-[13px] leading-5 text-right" style={{width: RANK_WIDTH, color: theme.icon}}>
+                {index + 1}
+            </Text>
+            <GdDifficultyTile difficulty={item.difficulty}/>
+            <View className="flex-1 min-w-0" style={{gap: 2}}>
+                <Text className="font-semibold text-[15px] leading-5" numberOfLines={1}>{item.title}</Text>
+                <View className="flex-row items-center" style={{gap: 8}}>
+                    <Text className="font-mono text-[12px] leading-4" style={[TABULAR_NUMS, {color: theme.icon}]}>
+                        {formatGdHundredthsValue(item.percentage)}%
+                    </Text>
+                    {type !== GdDifficultyType.DRUM && (
+                        <Text className="font-semibold text-[11px] leading-4" style={{color: theme.icon}}>{type}</Text>
+                    )}
+                </View>
             </View>
-            <View>
-                <Text className="text-base leading-6 font-bold text-right">{formatGdHundredthsValue(item.skill)}</Text>
-                <Text className="text-base leading-6 text-right">{formatGdHundredthsValue(item.percentage)}%</Text>
-            </View>
-        </Card>
-    )
+            <Text className="font-mono font-bold text-[16px] leading-5" style={TABULAR_NUMS}>
+                {formatGdHundredthsValue(item.skill)}
+            </Text>
+        </ListRow>
+    );
 }
 
-export default memo(GdSkillListItemInner);
+export default memo(GdSkillListItem);

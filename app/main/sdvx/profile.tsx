@@ -1,38 +1,27 @@
-import {Text} from "@/components/ui/text";
 import useSdvxProfile from "@/hooks/queries/useSdvxProfile";
-import useTheme from "@/hooks/useTheme";
-import {User, Star, Hexagon} from "lucide-react-native";
-import ProfileRow from "@/components/shared/ProfileRow";
+import ProfileHeader from "@/components/shared/ProfileHeader";
+import StatGrid, {Stat} from "@/components/shared/StatGrid";
 import ProfileLayout from "@/components/shared/layout/ProfileLayout";
-import CardGrid from "@/components/shared/layout/CardGrid";
+import {Series} from "@/enums/series";
 import {formatArcadeId} from "@/services/game";
+import {SdvxProfileResponse} from "@/types/sdvx-profile-response";
+
+function sdvxStats({skill_level, volforce}: SdvxProfileResponse): Stat[] {
+    const skillLevel = {label: "Skill Level", value: skill_level};
+    if (volforce === null) return [skillLevel];
+    return [{label: "VOLFORCE", value: volforce.formattedValue, detail: volforce.name}, skillLevel];
+}
 
 export default function Profile() {
     const query = useSdvxProfile();
-    const theme = useTheme();
 
     return (
         <ProfileLayout query={query}>
             {(data) => (
-                <CardGrid>
-                    <ProfileRow
-                        icon={<User size={24} color={theme.text}/>}
-                        label={data.name}
-                        value={<Text className="text-base leading-6 font-mono">{formatArcadeId(data.id)}</Text>}
-                    />
-                    <ProfileRow
-                        icon={<Star size={24} color={theme.text}/>}
-                        label="Skill Level"
-                        value={data.skill_level}
-                    />
-                    {data.volforce !== null && (
-                        <ProfileRow
-                            icon={<Hexagon size={24} color={theme.text}/>}
-                            label="VOLFORCE"
-                            value={`${data.volforce.formattedValue} ${data.volforce.name}`}
-                        />
-                    )}
-                </CardGrid>
+                <>
+                    <ProfileHeader series={Series.SDVX} name={data.name} arcadeId={formatArcadeId(data.id)}/>
+                    <StatGrid stats={sdvxStats(data)}/>
+                </>
             )}
         </ProfileLayout>
     )

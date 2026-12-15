@@ -10,6 +10,7 @@ import PlayRowSkeleton from "@/components/shared/play-row/PlayRowSkeleton";
 import IidxDifficultyItem from "@/components/iidx/IidxDifficultyItem";
 import {getIidxChartScreenshotUrl} from "@/services/game";
 import {webStyle} from "@/lib/web-style";
+import {formatCount} from "@/lib/format-count";
 
 type IidxPlayRowProps = {
     play: IidxPlay;
@@ -20,9 +21,9 @@ const STAT_WIDTHS = {PG: 58, GR: 54, BP: 44};
 
 function iidxStats(play: IidxPlay): PlayStat[] {
     return [
-        {label: "PG", value: play.perfect_count.toLocaleString(), width: STAT_WIDTHS.PG},
-        {label: "GR", value: play.great_count.toLocaleString(), width: STAT_WIDTHS.GR},
-        {label: "BP", value: play.miss_count !== null ? play.miss_count.toLocaleString() : "—", width: STAT_WIDTHS.BP},
+        {label: "PG", value: formatCount(play.perfect_count), width: STAT_WIDTHS.PG},
+        {label: "GR", value: formatCount(play.great_count), width: STAT_WIDTHS.GR},
+        {label: "BP", value: play.miss_count !== null ? formatCount(play.miss_count) : "—", width: STAT_WIDTHS.BP},
     ];
 }
 
@@ -40,7 +41,7 @@ export default function IidxPlayRow({play}: IidxPlayRowProps) {
                 difficulty={<IidxDifficultyItem difficulty={play.difficulty} level={play.level}/>}
                 title={play.title}
                 artist={play.artist}
-                score={play.ex_score.toLocaleString()}
+                score={formatCount(play.ex_score)}
                 grade={play.grade}
                 gradeDetail={`${play.percentage.toFixed(2)}%`}
                 lamp={<IidxClearTypeItem clearType={play.clear_type}/>}

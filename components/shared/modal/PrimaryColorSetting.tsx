@@ -26,12 +26,11 @@ function useMaterialYouAccent(): string | null {
     return accent;
 }
 
-type PrimaryColorSettingProps = {
-    visible: boolean;
+type PrimaryColorFormProps = {
     onClose: () => void;
 }
 
-export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSettingProps) {
+function PrimaryColorForm({onClose}: PrimaryColorFormProps) {
     const theme = useTheme();
     const {primaryColor, setPrimaryColor} = useThemeStore();
     const tempColor = useRef(primaryColor);
@@ -56,30 +55,40 @@ export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSett
     }
 
     return (
-        <ModalBase visible={visible}>
-            <View className="w-full p-5 gap-2.5" style={{backgroundColor: theme.background}}>
-                <ColorPicker key={pickerKey} style={pickerStyle} value={pickerStartColor} onCompleteJS={onSelectColor}>
-                    <Preview style={squareCorners}/>
-                    <Panel1 style={squareCorners} thumbInnerStyle={thumbStyle} thumbShape="rect"/>
-                    <HueSlider style={squareCorners} thumbShape="rect"/>
-                    <OpacitySlider style={squareCorners} thumbShape="rect"/>
-                </ColorPicker>
+        <View className="w-full p-5 gap-2.5" style={{backgroundColor: theme.background}}>
+            <ColorPicker key={pickerKey} style={pickerStyle} value={pickerStartColor} onCompleteJS={onSelectColor}>
+                <Preview style={squareCorners}/>
+                <Panel1 style={squareCorners} thumbInnerStyle={thumbStyle} thumbShape="rect"/>
+                <HueSlider style={squareCorners} thumbShape="rect"/>
+                <OpacitySlider style={squareCorners} thumbShape="rect"/>
+            </ColorPicker>
 
-                {materialYouAccent && (
-                    <Button className="h-10 px-2.5" onPress={onApplyMaterialYou}>
-                        <Text className="font-bold">Use Material You Color</Text>
-                    </Button>
-                )}
+            {materialYouAccent && (
+                <Button className="h-10 px-2.5" onPress={onApplyMaterialYou}>
+                    <Text className="font-bold">Use Material You Color</Text>
+                </Button>
+            )}
 
-                <View className="flex-row gap-2.5">
-                    <Button className="flex-1 h-10 px-2.5" onPress={onApplyAndClose}>
-                        <Text className="font-bold">Apply</Text>
-                    </Button>
-                    <Button className="flex-1 h-10 px-2.5" onPress={onClose}>
-                        <Text className="font-bold">Cancel</Text>
-                    </Button>
-                </View>
+            <View className="flex-row gap-2.5">
+                <Button className="flex-1 h-10 px-2.5" onPress={onApplyAndClose}>
+                    <Text className="font-bold">Apply</Text>
+                </Button>
+                <Button className="flex-1 h-10 px-2.5" onPress={onClose}>
+                    <Text className="font-bold">Cancel</Text>
+                </Button>
             </View>
-        </ModalBase>
+        </View>
     )
+}
+
+type PrimaryColorSettingProps = PrimaryColorFormProps & {
+    visible: boolean;
+}
+
+export default function PrimaryColorSetting({visible, onClose}: PrimaryColorSettingProps) {
+    return (
+        <ModalBase visible={visible}>
+            <PrimaryColorForm onClose={onClose}/>
+        </ModalBase>
+    );
 }

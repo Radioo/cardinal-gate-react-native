@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from "react";
 import type {ColorSchemeName} from "react-native";
+import {useThemeStore} from "@/store/theme";
 
 const query = "(prefers-color-scheme: dark)";
 
@@ -18,5 +19,7 @@ function getServerSnapshot(): ColorSchemeName {
 }
 
 export function useColorScheme(): ColorSchemeName {
-    return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    const systemScheme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+    const appearance = useThemeStore(state => state.appearance);
+    return appearance === "system" ? systemScheme : appearance;
 }

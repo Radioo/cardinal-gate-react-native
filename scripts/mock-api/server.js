@@ -6,6 +6,7 @@ const fixtures = require("./fixtures");
 
 const PORT = Number(process.env.MOCK_API_PORT ?? 4010);
 const DELAY_MS = Number(process.env.MOCK_API_DELAY ?? 300);
+const MAX_PER_PAGE = 200;
 const API_PATH = "/api/old_api";
 const TOKEN_PREFIX = "mock-token:";
 const SCREENSHOT_PNG = fs.readFileSync(require.resolve("../../public/icon-512.png"));
@@ -24,15 +25,22 @@ function send(res, status, body, contentType = "application/json") {
     res.end(payload);
 }
 
-function paginate(items, page) {
-    const pages = Math.max(1, Math.ceil(items.length / fixtures.PAGE_SIZE));
-    const start = (page - 1) * fixtures.PAGE_SIZE;
-    return {pages, plays: items.slice(start, start + fixtures.PAGE_SIZE)};
+function parsePositiveInteger(value) {
+    const number = Number(value);
+    return Number.isInteger(number) && number >= 1 ? number : null;
 }
 
-function parsePage(value) {
-    const page = Number(value ?? 1);
-    return Number.isInteger(page) && page >= 1 ? page : null;
+function playsPage(items, pageValue, url) {
+    const page = parsePositiveInteger(pageValue ?? 1);
+    if (!page) return [400, {error: "Invalid page"}];
+    const requestedPerPage = parsePositiveInteger(url.searchParams.get("per_page") ?? fixtures.PAGE_SIZE);
+    if (!requestedPerPage) return [400, {error: "Invalid per_page"}];
+    const perPage = Math.min(requestedPerPage, MAX_PER_PAGE);
+    const start = (page - 1) * perPage;
+    return [200, {
+        pages: Math.max(1, Math.ceil(items.length / perPage)),
+        plays: items.slice(start, start + perPage),
+    }];
 }
 
 function readBody(req) {
@@ -66,16 +74,10 @@ const routes = [
     [/^\/api2\/me$/, (m, url, username) => [200, {...fixtures.userData, account_id: accountIdFor(username), username}]],
     [/^\/api2\/summary$/, () => [200, fixtures.summary]],
     [/^\/api2\/iidx\/profile$/, () => [200, fixtures.iidxProfile]],
-    [/^\/api2\/iidx\/plays\/(\d+)$/, (m) => {
-        const page = parsePage(m[1]);
-        return page ? [200, paginate(fixtures.iidxPlays, page)] : [400, {error: "Invalid page"}];
-    }],
+    [/^\/api2\/iidx\/plays\/(\d+)$/, (m, url) => playsPage(fixtures.iidxPlays, m[1], url)],
     [/^\/api2\/iidx\/chart_screenshot\/(\d+)\.png$/, () => [200, SCREENSHOT_PNG, "image/png"]],
     [/^\/api2\/sdvx\/profile$/, () => [200, fixtures.sdvxProfile]],
-    [/^\/api2\/sdvx\/plays$/, (m, url) => {
-        const page = parsePage(url.searchParams.get("page"));
-        return page ? [200, paginate(fixtures.sdvxPlays, page)] : [400, {error: "Invalid page"}];
-    }],
+    [/^\/api2\/sdvx\/plays$/, (m, url) => playsPage(fixtures.sdvxPlays, url.searchParams.get("page"), url)],
     [/^\/api2\/gd\/profile$/, () => [200, fixtures.gdProfile]],
     [/^\/api2\/gd\/skill\/(\d+)$/, (m) => {
         const version = Number(m[1]);

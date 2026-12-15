@@ -59,9 +59,9 @@ jest.mock("@/components/ui/select", () => {
     return {Select, SelectTrigger, SelectValue, SelectContent, SelectItem};
 });
 
-jest.mock("@/components/gd/GdSkillTabs", () => {
+jest.mock("@/components/gd/GdSkillSongs", () => {
     const {createElement} = require("react");
-    return {__esModule: true, default: (props: Record<string, unknown>) => createElement("View", {testID: "skill-tabs", ...props})};
+    return {__esModule: true, default: (props: Record<string, unknown>) => createElement("View", {testID: "skill-songs", ...props})};
 });
 
 jest.mock("@/components/gd/GdTotalSkill", () => {
@@ -95,7 +95,7 @@ describe("Skill", () => {
         await render(<Skill />);
         expect(screen.getByTestId("select")).toBeTruthy();
         expect(screen.getAllByTestId("total-skill")).toHaveLength(2);
-        expect(screen.getByTestId("skill-tabs")).toBeTruthy();
+        expect(screen.getByTestId("skill-songs")).toBeTruthy();
     });
 
     it("renders select items for each game version", async () => {
@@ -116,6 +116,26 @@ describe("Skill", () => {
         expect(lastSkillVersion).toBe(9);
     });
 
+    it("lists the songs of the chosen instrument", async () => {
+        await render(<Skill />);
+        expect(screen.getByTestId("skill-songs").props.songs).toBe(mockSkillData.skill_data.dm);
+        await fireEvent.press(screen.getByRole("radio", {name: "Guitar, skill 3000.00"}));
+        expect(screen.getByTestId("skill-songs").props.songs).toBe(mockSkillData.skill_data.gf);
+    });
+
+    it("keeps the chosen instrument and the version picker while another version loads", async () => {
+        const {rerender} = await render(<Skill />);
+        await fireEvent.press(screen.getByRole("radio", {name: "Guitar, skill 3000.00"}));
+        const loaded = mockSkillReturn;
+        mockSkillReturn = {...loaded, data: undefined, isPending: true};
+        await rerender(<Skill />);
+        expect(screen.getByTestId("loader")).toBeTruthy();
+        expect(screen.getByTestId("select")).toBeTruthy();
+        mockSkillReturn = loaded;
+        await rerender(<Skill />);
+        expect(screen.getByTestId("skill-songs").props.songs).toBe(mockSkillData.skill_data.gf);
+    });
+
     it.each([
         ["drum", {gf: mockSkillData.skill_data.gf}, [undefined, 300000]],
         ["guitar", {dm: mockSkillData.skill_data.dm}, [500000, undefined]],
@@ -124,7 +144,7 @@ describe("Skill", () => {
         mockSkillReturn = {...mockSkillReturn, data: {skill_data: skillData}};
         await render(<Skill />);
         expect(screen.getAllByTestId("total-skill").map((total) => total.props.skill)).toEqual(expectedSkills);
-        expect(screen.getByTestId("skill-tabs")).toBeTruthy();
+        expect(screen.getByTestId("skill-songs")).toBeTruthy();
     });
 
     it("shows loader when profile is pending", async () => {
@@ -145,6 +165,15 @@ describe("Skill", () => {
         await render(<Skill />);
         const errorScreen = screen.getByTestId("error-screen");
         expect(errorScreen.props.message).toBe("Skill failed");
+        expect(screen.getByTestId("select")).toBeTruthy();
+    });
+
+    it("shows the empty state when the player has no game versions", async () => {
+        mockProfileReturn = {...mockProfileReturn, data: {name: "TestPlayer", games: []}};
+        mockSkillReturn = {data: undefined, isPending: true, isError: false, error: null, refetch: jest.fn()};
+        await render(<Skill />);
+        expect(screen.getByText("No data")).toBeTruthy();
+        expect(screen.queryByTestId("loader")).toBeNull();
     });
 
     it("shows loader when skill is pending", async () => {

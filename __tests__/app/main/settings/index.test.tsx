@@ -1,35 +1,39 @@
 import React from "react";
-import {render} from "@testing-library/react-native";
-
+import {fireEvent, render, screen} from "@testing-library/react-native";
 import Settings from "@/app/main/settings/index";
-
-let capturedPrimaryColorSettingProps: Record<string, unknown> | null = null;
+import {useThemeStore} from "@/store/theme";
 
 jest.mock("@/components/shared/modal/PrimaryColorSetting", () => {
     const {createElement} = require("react");
     return {
         __esModule: true,
-        default: (props: Record<string, unknown>) => {
-            capturedPrimaryColorSettingProps = props;
-            return createElement("View", {testID: "primary-color-setting", ...props});
-        },
+        default: ({visible}: {visible: boolean}) => visible ? createElement("View", {testID: "color-picker"}) : null,
     };
 });
 
-jest.mock("lucide-react-native", () => ({
-    Paintbrush: (props: Record<string, unknown>) => require("react").createElement("View", {...props, testID: "icon-paintbrush"}),
-}));
-
-describe("Settings Index", () => {
+describe("Settings", () => {
     beforeEach(() => {
-        jest.clearAllMocks();
-        capturedPrimaryColorSettingProps = null;
+        useThemeStore.setState({primaryColor: "#123456", appearance: "system"});
     });
 
-    it("PrimaryColorSetting starts not visible", async () => {
-        await render(<Settings />);
-        const props = capturedPrimaryColorSettingProps as Record<string, unknown>;
-        expect(props).toBeTruthy();
-        expect(props.visible).toBe(false);
+    it("opens the colour picker only when the primary colour is pressed", async () => {
+        await render(<Settings/>);
+        expect(screen.queryByTestId("color-picker")).toBeNull();
+        await fireEvent.press(screen.getByRole("button", {name: "Primary color"}));
+        expect(screen.getByTestId("color-picker")).toBeTruthy();
+    });
+
+    it("previews the current primary colour", async () => {
+        await render(<Settings/>);
+        expect(screen.getByTestId("primary-color-swatch")).toHaveStyle({backgroundColor: "#123456"});
+    });
+
+    it("selects the chosen theme", async () => {
+        await render(<Settings/>);
+        expect(screen.getByRole("radio", {name: "System"})).toBeChecked();
+        await fireEvent.press(screen.getByRole("radio", {name: "Dark"}));
+        expect(useThemeStore.getState().appearance).toBe("dark");
+        expect(screen.getByRole("radio", {name: "Dark"})).toBeChecked();
+        expect(screen.getByRole("radio", {name: "System"})).not.toBeChecked();
     });
 });

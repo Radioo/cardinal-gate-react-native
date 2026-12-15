@@ -1,7 +1,7 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
 import {TestRendererJSON} from "../../../helpers/types";
-import {collectText, findAll} from "../../../helpers/tree-utils";
+import {collectText} from "../../../helpers/tree-utils";
 
 import Profile from "@/app/main/sdvx/profile";
 
@@ -18,16 +18,6 @@ jest.mock("@/hooks/usePullToRefresh", () => ({
 }));
 
 jest.mock("@/services/game", () => ({formatArcadeId: (id: number) => `${String(id).slice(0, 4)}-${String(id).slice(4, 8)}`}));
-
-jest.mock("lucide-react-native", () => {
-    const {createElement} = require("react");
-    const makeIcon = (name: string) => (props: Record<string, unknown>) => createElement("View", {...props, testID: `icon-${name}`});
-    return {
-        User: makeIcon("user"),
-        Star: makeIcon("star"),
-        Hexagon: makeIcon("hexagon"),
-    };
-});
 
 jest.mock("@/components/shared/feedback/FullScreenLoader", () => {
     const {createElement} = require("react");
@@ -101,7 +91,7 @@ describe("SDVX Profile", () => {
         const tree = screen.toJSON() as TestRendererJSON;
         const allText = collectText(tree);
         expect(allText).toContain("VOLFORCE");
-        expect(allText).toContain("20.000 IMPERIAL IV");
+        expect(allText).toContain("20.000");
     });
 
     it("does not display VOLFORCE when null", async () => {
@@ -121,7 +111,5 @@ describe("SDVX Profile", () => {
         const tree = screen.toJSON() as TestRendererJSON;
         const allText = collectText(tree);
         expect(allText).not.toContain("VOLFORCE");
-        const icons = findAll(tree, n => n.props?.testID === "icon-hexagon");
-        expect(icons.length).toBe(0);
     });
 });

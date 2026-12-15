@@ -2,19 +2,24 @@ import {createContext, ReactNode, useContext, useEffect, useMemo, useRef, useSta
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import ReanimatedDrawerLayout, {
     DrawerLayoutMethods,
+    DrawerLockMode,
     DrawerPosition,
     DrawerType,
 } from "react-native-gesture-handler/ReanimatedDrawerLayout";
 import {router, usePathname} from "expo-router";
 import type {Href} from "expo-router";
 import {SafeAreaView} from "react-native-safe-area-context";
-import {ArrowLeftRight, Disc, Drum, Hexagon, House, LogOut, Menu, Settings} from "lucide-react-native";
+import {ArrowLeftRight, House, LogOut, Menu, Settings} from "lucide-react-native";
+import useDesktopLayout from "@/hooks/useDesktopLayout";
 import useTheme from "@/hooks/useTheme";
 import useUserData from "@/hooks/queries/useUserData";
 import useActiveProfile from "@/hooks/useActiveProfile";
+import SeriesIcon from "@/components/shared/SeriesIcon";
+import {SUPPORTED_GAMES} from "@/constants/games";
+import {SIDEBAR_WIDTH} from "@/constants/layout";
 import {getEnvironment} from "@/constants/environments";
 import {syncProfileUsername} from "@/services/profiles";
-import {hexToRgba} from "@/lib/color-utils";
+import {getDividerColor, hexToRgba} from "@/lib/color-utils";
 import ConfirmModal from "@/components/shared/modal/ConfirmModal";
 
 type Item = {
@@ -41,7 +46,11 @@ export function useDrawerActions(): DrawerActions {
 
 export function HamburgerButton() {
     const {openDrawer} = useDrawerActions();
+    const {isDesktop} = useDesktopLayout();
     const theme = useTheme();
+
+    if (isDesktop) return <View style={styles.headerSpacer}/>;
+
     return (
         <Pressable onPress={openDrawer} hitSlop={12} style={styles.hamburger}>
             <Menu size={24} color={theme.text}/>
@@ -61,9 +70,13 @@ function DrawerContent({onNavigate, onLogout}: {onNavigate: (href: Href) => void
 
     const items: Item[] = [
         {href: "/main/home", matchPrefix: "/main/home", title: "Home", icon: (c) => <House size={24} color={c}/>},
-        {href: "/main/iidx/profile", matchPrefix: "/main/iidx", title: "beatmania IIDX", icon: (c) => <Disc size={24} color={c}/>, visible: !!data?.profiles.iidx},
-        {href: "/main/sdvx/profile", matchPrefix: "/main/sdvx", title: "SOUND VOLTEX", icon: (c) => <Hexagon size={24} color={c}/>, visible: !!data?.profiles.sdvx},
-        {href: "/main/gd/profile", matchPrefix: "/main/gd", title: "GITADORA", icon: (c) => <Drum size={24} color={c}/>, visible: !!data?.profiles.gd},
+        ...SUPPORTED_GAMES.map(({series, title, href, matchPrefix}) => ({
+            href,
+            matchPrefix,
+            title,
+            icon: (c: string) => <SeriesIcon series={series} size={24} color={c}/>,
+            visible: !!data?.profiles[series],
+        })),
         {href: "/main/settings", matchPrefix: "/main/settings", title: "Settings", icon: (c) => <Settings size={24} color={c}/>},
         {href: "/profiles", matchPrefix: "/profiles", title: "Switch account", icon: (c) => <ArrowLeftRight size={24} color={c}/>},
         {href: "/main/logout", matchPrefix: "/main/logout", title: "Logout", icon: (c) => <LogOut size={24} color={c}/>, confirmFirst: true},
@@ -105,6 +118,7 @@ function DrawerContent({onNavigate, onLogout}: {onNavigate: (href: Href) => void
 export default function DrawerMenu({children}: {children: ReactNode}) {
     const ref = useRef<DrawerLayoutMethods>(null);
     const theme = useTheme();
+    const {isDesktop} = useDesktopLayout();
 
     const actions = useMemo<DrawerActions>(() => ({
         openDrawer: () => ref.current?.openDrawer(),
@@ -114,6 +128,10 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
     const [drawerShown, setDrawerShown] = useState(false);
     const [confirmingLogout, setConfirmingLogout] = useState(false);
     const activeProfile = useActiveProfile();
+
+    useEffect(() => {
+        if (isDesktop) actions.closeDrawer();
+    }, [isDesktop, actions]);
 
     const handleNavigate = (href: Href) => {
         actions.closeDrawer();
@@ -130,21 +148,33 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         router.replace("/main/logout");
     };
 
+    const menu = <DrawerContent onNavigate={handleNavigate} onLogout={handleLogout}/>;
+
     return (
         <DrawerActionsContext.Provider value={actions}>
-            <ReanimatedDrawerLayout
-                ref={ref}
-                renderNavigationView={() => <DrawerContent onNavigate={handleNavigate} onLogout={handleLogout}/>}
-                drawerPosition={DrawerPosition.LEFT}
-                drawerType={DrawerType.FRONT}
-                drawerWidth={280}
-                drawerBackgroundColor={theme.background}
-                edgeWidth={40}
-                onDrawerStateChanged={(_state, willShow) => setDrawerShown(willShow)}
-            >
-                {children}
-                {Platform.OS === "web" && drawerShown && <View testID="drawer-click-blocker" style={styles.clickBlocker}/>}
-            </ReanimatedDrawerLayout>
+            <View style={styles.root}>
+                {isDesktop && (
+                    <View testID="desktop-sidebar" style={[styles.sidebar, {borderColor: getDividerColor(theme.text, theme.scheme === "dark")}]}>
+                        {menu}
+                    </View>
+                )}
+                <View style={styles.content}>
+                    <ReanimatedDrawerLayout
+                        ref={ref}
+                        renderNavigationView={() => (isDesktop ? null : menu)}
+                        drawerLockMode={isDesktop ? DrawerLockMode.LOCKED_CLOSED : DrawerLockMode.UNLOCKED}
+                        drawerPosition={DrawerPosition.LEFT}
+                        drawerType={DrawerType.FRONT}
+                        drawerWidth={280}
+                        drawerBackgroundColor={theme.background}
+                        edgeWidth={40}
+                        onDrawerStateChanged={(_state, willShow) => setDrawerShown(willShow)}
+                    >
+                        {children}
+                        {Platform.OS === "web" && drawerShown && <View testID="drawer-click-blocker" style={styles.clickBlocker}/>}
+                    </ReanimatedDrawerLayout>
+                </View>
+            </View>
             <ConfirmModal
                 visible={confirmingLogout}
                 title="Log out?"
@@ -161,12 +191,26 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
 }
 
 const styles = StyleSheet.create({
+    root: {
+        flex: 1,
+        flexDirection: "row",
+    },
+    sidebar: {
+        width: SIDEBAR_WIDTH,
+        borderRightWidth: 1,
+    },
+    content: {
+        flex: 1,
+    },
     clickBlocker: {
         position: "absolute",
         top: 0,
         right: 0,
         bottom: 0,
         left: 0,
+    },
+    headerSpacer: {
+        width: 12,
     },
     hamburger: {
         paddingHorizontal: 12,

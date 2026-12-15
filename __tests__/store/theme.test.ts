@@ -28,5 +28,6 @@ describe("useThemeStore", () => {
         await AsyncStorage.setItem("theme-storage", JSON.stringify({state: {primaryColor: "#123456"}, version: 0}));
         await useThemeStore.persist.rehydrate();
         expect(useThemeStore.getState().primaryColor).toBe("#123456");
+        expect(useThemeStore.getState().appearance).toBe("system");
     });
 });

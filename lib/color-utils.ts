@@ -5,6 +5,10 @@ export function hexToRgba(hex: string, alpha: number): string {
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
+export function getDividerColor(textColor: string, isDark: boolean): string {
+    return hexToRgba(textColor, isDark ? 0.08 : 0.1);
+}
+
 export function hexToHsl(hex: string): { h: number; s: number; l: number } {
     const r = parseInt(hex.slice(1, 3), 16) / 255;
     const g = parseInt(hex.slice(3, 5), 16) / 255;

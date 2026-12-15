@@ -19,17 +19,6 @@ jest.mock("@/hooks/usePullToRefresh", () => ({
 
 jest.mock("@/services/game", () => ({formatArcadeId: (id: number) => `${String(id).slice(0, 4)}-${String(id).slice(4, 8)}`}));
 
-jest.mock("lucide-react-native", () => {
-    const {createElement} = require("react");
-    const makeIcon = (name: string) => (props: Record<string, unknown>) => createElement("View", {...props, testID: `icon-${name}`});
-    return {
-        User: makeIcon("user"),
-        Hash: makeIcon("hash"),
-        Star: makeIcon("star"),
-        MousePointerClick: makeIcon("mouse-pointer-click"),
-    };
-});
-
 jest.mock("@/components/shared/feedback/FullScreenLoader", () => {
     const {createElement} = require("react");
     return {__esModule: true, default: () => createElement("View", {testID: "loader"})};
@@ -91,5 +80,28 @@ describe("IIDX Profile", () => {
         const allText = collectText(tree);
         expect(allText.some(t => t.includes("Kaiden"))).toBe(true);
         expect(allText.some(t => t.includes("10th Dan"))).toBe(true);
+    });
+
+    it("displays play and input counts with separators", async () => {
+        mockUseIidxProfile = jest.fn(() => ({
+            data: {
+                dj_name: "TEST",
+                iidx_id: 12345678,
+                sp_play_count: 1180,
+                dp_play_count: 54,
+                sp_class: 10,
+                dp_class: 4,
+                key_count: 2456789,
+                scratch_count: 98765,
+            },
+            isPending: false,
+            isError: false,
+            error: null,
+            refetch: jest.fn(),
+        }));
+        await render(<Profile />);
+        for (const value of ["1,180", "54", "2,456,789", "98,765"]) {
+            expect(screen.getByText(value)).toBeTruthy();
+        }
     });
 });

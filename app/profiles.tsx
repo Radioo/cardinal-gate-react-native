@@ -48,7 +48,7 @@ export default function ProfilesScreen() {
                         return (
                             <View
                                 key={profile.id}
-                                className="flex-row items-center border border-primary"
+                                className={`flex-row items-center border ${isActive ? "border-primary" : "border-border"}`}
                                 style={{backgroundColor: isActive ? hexToRgba(theme.primary, 0.12) : theme.background}}
                             >
                                 <Pressable

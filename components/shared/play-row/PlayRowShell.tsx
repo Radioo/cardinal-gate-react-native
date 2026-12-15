@@ -1,8 +1,9 @@
 import {ReactNode} from "react";
 import {View} from "react-native";
 import {Text} from "@/components/ui/text";
+import ListRow from "@/components/shared/ListRow";
 import useTheme from "@/hooks/useTheme";
-import {darkenHex, hexToRgba} from "@/lib/color-utils";
+import {darkenHex} from "@/lib/color-utils";
 
 export type PlayStat = {
     label: string;
@@ -33,14 +34,7 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
     const gradeColor = isDark ? theme.primary : darkenHex(theme.primary, 0.15);
 
     return (
-        <View
-            style={{
-                paddingHorizontal: 16,
-                paddingVertical: 10,
-                borderBottomWidth: 1,
-                borderBottomColor: hexToRgba(theme.text, isDark ? 0.08 : 0.1),
-            }}
-        >
+        <ListRow>
             <View className="flex-row" style={{gap: COLUMN_GAP}}>
                 {difficulty}
                 <View className="flex-1 min-w-0" style={{gap: 2}}>
@@ -91,6 +85,6 @@ export default function PlayRowShell({difficulty, title, artist, score, grade, g
                     </View>
                 ))}
             </View>
-        </View>
+        </ListRow>
     );
 }

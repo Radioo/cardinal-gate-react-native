@@ -4,11 +4,6 @@ import GdSkillListItem from "@/components/gd/GdSkillListItem";
 import {GdDifficultyType} from "@/enums/gd-difficulty-type";
 import {GdDifficulty} from "@/enums/gd-difficulty";
 
-jest.mock("@/components/gd/GdDifficultyItem", () => {
-    const {createElement} = require("react");
-    return {__esModule: true, default: (props: Record<string, unknown>) => createElement("View", props)};
-});
-
 const mockItem = {
     music_id: 1,
     title: "Test Song",
@@ -25,9 +20,16 @@ describe("GdSkillListItem", () => {
         expect(screen.getByText("95.00%")).toBeTruthy();
     });
 
-    it("renders a zero-padded rank from the index", async () => {
+    it("renders the rank from the index", async () => {
         await render(<GdSkillListItem item={mockItem} index={2}/>);
-        expect(screen.getByText("#03")).toBeTruthy();
+        expect(screen.getByText("3")).toBeTruthy();
+    });
+
+    it("names the part for guitar and bass but not for drum", async () => {
+        const {rerender} = await render(<GdSkillListItem item={mockItem} index={0}/>);
+        expect(screen.queryByText("DRUM")).toBeNull();
+        await rerender(<GdSkillListItem item={{...mockItem, difficulty: {...mockItem.difficulty, type: GdDifficultyType.BASS}}} index={0}/>);
+        expect(screen.getByText("BASS")).toBeTruthy();
     });
 
     it("renders ??? for a negative skill value", async () => {

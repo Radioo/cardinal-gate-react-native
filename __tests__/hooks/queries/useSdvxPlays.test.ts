@@ -31,6 +31,19 @@ describe("useSdvxPlays", () => {
         client.clear();
     });
 
+    it("asks for a given page size", async () => {
+        (fetchApi as jest.Mock).mockResolvedValueOnce({pages: 1, plays: []});
+        function SizedPage() {
+            useSdvxPlays(2, 21);
+            return null;
+        }
+        const client = createTestClient();
+        const tree = await renderWithClient(client, React.createElement(SizedPage));
+        expect((fetchApi as jest.Mock)).toHaveBeenCalledWith("/api2/sdvx/plays?page=2&per_page=21");
+        await tree.unmount();
+        client.clear();
+    });
+
     it("keeps the previous page on screen while the next one loads", async () => {
         const mockedFetch = fetchApi as jest.Mock;
         mockedFetch.mockResolvedValueOnce({pages: 3, plays: []});
