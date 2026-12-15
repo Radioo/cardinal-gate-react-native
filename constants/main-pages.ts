@@ -4,7 +4,6 @@ export const MAIN_PAGES = [
     {name: "sdvx", title: "SOUND VOLTEX"},
     {name: "gd", title: "GITADORA"},
     {name: "settings", title: "Settings"},
-    {name: "logout", title: "Logout"},
 ] as const;
 
 export function getMainPageTitle(pathname: string): string {

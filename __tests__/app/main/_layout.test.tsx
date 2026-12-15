@@ -45,7 +45,6 @@ describe("Main Layout", () => {
         ["/main/sdvx/profile", "SOUND VOLTEX"],
         ["/main/gd/skill", "GITADORA"],
         ["/main/settings", "Settings"],
-        ["/main/logout", "Logout"],
     ])("shows one shared header for every page, titled for %s", async (pathname, title) => {
         mockPathname = pathname;
         await render(<Layout />);
@@ -55,7 +54,7 @@ describe("Main Layout", () => {
 
     it("registers every page", async () => {
         await render(<PagesLayout />);
-        expect(Object.keys(capturedScreens)).toEqual(["home", "iidx", "sdvx", "gd", "settings", "logout"]);
+        expect(Object.keys(capturedScreens)).toEqual(["home", "iidx", "sdvx", "gd", "settings"]);
     });
 
     it("redirects to the root route when no profile is active", async () => {

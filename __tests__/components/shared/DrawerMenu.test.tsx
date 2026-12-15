@@ -9,6 +9,8 @@ import {makeProfile, setProfiles} from "../../helpers/profiles";
 const mockReplace = jest.fn();
 const mockUserData = jest.fn();
 const mockCloseDrawer = jest.fn();
+const mockRemoveProfile = jest.fn();
+const mockDisplayMessage = jest.fn();
 let mockIsDesktop = false;
 let mockPathname = "/main/home";
 let mockDrawerStateChanged: (state: number, willShow: boolean) => void;
@@ -16,6 +18,15 @@ let mockDrawerStateChanged: (state: number, willShow: boolean) => void;
 jest.mock("expo-router", () => ({
     router: {replace: (...args: unknown[]) => mockReplace(...args)},
     usePathname: () => mockPathname,
+}));
+
+jest.mock("@/services/profiles", () => ({
+    ...jest.requireActual("@/services/profiles"),
+    removeProfile: (...args: unknown[]) => mockRemoveProfile(...args),
+}));
+
+jest.mock("@/lib/notifications", () => ({
+    displayMessage: (...args: unknown[]) => mockDisplayMessage(...args),
 }));
 
 jest.mock("react-native-gesture-handler/ReanimatedDrawerLayout", () => {
@@ -75,6 +86,8 @@ jest.mock("@/components/shared/modal/ConfirmModal", () => {
 beforeEach(() => {
     mockReplace.mockClear();
     mockCloseDrawer.mockClear();
+    mockRemoveProfile.mockReset().mockResolvedValue(undefined);
+    mockDisplayMessage.mockClear();
     mockUserData.mockReset();
     mockPathname = "/main/home";
     mockIsDesktop = false;
@@ -214,8 +227,18 @@ describe("DrawerMenu", () => {
         await render(<DrawerMenu><></></DrawerMenu>);
         await fireEvent.press(screen.getByText("Logout"));
         await fireEvent.press(screen.getByText("Confirm logout"));
-        expect(mockReplace).toHaveBeenCalledWith("/main/logout");
+        expect(mockRemoveProfile).toHaveBeenCalledWith("ganymede_1");
+        expect(mockReplace).not.toHaveBeenCalled();
         expect(screen.queryByTestId("logout-confirm")).toBeNull();
+    });
+
+    it("says why when logging out fails", async () => {
+        mockRemoveProfile.mockRejectedValueOnce(new Error("secure store offline"));
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Logout"));
+        await fireEvent.press(screen.getByText("Confirm logout"));
+        expect(mockDisplayMessage.mock.calls[0][1]).toBe("secure store offline");
     });
 
     it("stays logged in when cancelled", async () => {

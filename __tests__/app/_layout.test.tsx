@@ -1,9 +1,10 @@
 import React from "react";
 import {act, fireEvent, render, screen} from "@testing-library/react-native";
-import {Keyboard, Platform} from "react-native";
+import {Keyboard, Platform, Text} from "react-native";
 
 import * as SplashScreen from "expo-splash-screen";
 import useIidxWidgetSync from "@/hooks/useIidxWidgetSync";
+import {buildColorPalette} from "@/lib/color-utils";
 import Layout, {ErrorBoundary} from "@/app/_layout";
 
 jest.mock("@/hooks/useIidxWidgetSync", () => ({__esModule: true, default: jest.fn()}));
@@ -109,6 +110,15 @@ describe("Layout", () => {
         expect(screen.getByTestId("keyboard-area")).toHaveStyle({paddingBottom: 300});
         listen.mockRestore();
         Platform.OS = platformBefore;
+    });
+
+    it("gives every screen a solid background so the previous one never shows through", async () => {
+        mockInitProfiles.mockResolvedValue(undefined);
+        await render(<Layout />);
+        const {screenLayout} = screen.getByTestId("stack").props;
+        await render(screenLayout({children: <Text>Page</Text>}));
+        expect(screen.getByTestId("opaque-screen")).toHaveStyle({backgroundColor: buildColorPalette("#000000").dark.background});
+        expect(screen.getByText("Page")).toBeTruthy();
     });
 
     it("hides the splash screen when the app fails to render", async () => {

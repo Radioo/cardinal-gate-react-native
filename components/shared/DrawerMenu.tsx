@@ -18,19 +18,19 @@ import SeriesIcon from "@/components/shared/SeriesIcon";
 import {SUPPORTED_GAMES} from "@/constants/games";
 import {SIDEBAR_WIDTH} from "@/constants/layout";
 import {getEnvironment} from "@/constants/environments";
-import {syncProfileUsername} from "@/services/profiles";
+import {removeProfile, syncProfileUsername} from "@/services/profiles";
+import {displayMessage} from "@/lib/notifications";
+import {MessageSeverity} from "@/enums/message-severity";
 import {getDividerColor, hexToRgba} from "@/lib/color-utils";
 import ConfirmModal from "@/components/shared/modal/ConfirmModal";
 
 const PAGE_ARRIVAL_TIMEOUT_MS = 500;
 
-type Item = {
-    href: Href;
-    matchPrefix: string;
+type Item = ({href: Href; onPress?: never} | {href?: never; onPress: () => void}) & {
     title: string;
     icon: (color: string) => ReactNode;
+    matchPrefix?: string;
     visible?: boolean;
-    confirmFirst?: boolean;
 };
 
 type DrawerActions = {
@@ -80,8 +80,8 @@ function DrawerContent({onNavigate, onLogout}: {onNavigate: (href: Href) => void
             visible: !!data?.profiles[series],
         })),
         {href: "/main/settings", matchPrefix: "/main/settings", title: "Settings", icon: (c) => <Settings size={24} color={c}/>},
-        {href: "/profiles", matchPrefix: "/profiles", title: "Switch account", icon: (c) => <ArrowLeftRight size={24} color={c}/>},
-        {href: "/main/logout", matchPrefix: "/main/logout", title: "Logout", icon: (c) => <LogOut size={24} color={c}/>, confirmFirst: true},
+        {href: "/profiles", title: "Switch account", icon: (c) => <ArrowLeftRight size={24} color={c}/>},
+        {onPress: onLogout, title: "Logout", icon: (c) => <LogOut size={24} color={c}/>},
     ];
 
     return (
@@ -96,12 +96,12 @@ function DrawerContent({onNavigate, onLogout}: {onNavigate: (href: Href) => void
             )}
             <View style={styles.drawerList}>
                 {items.filter(i => i.visible !== false).map(item => {
-                    const active = pathname === item.matchPrefix || pathname.startsWith(item.matchPrefix + "/");
+                    const active = item.matchPrefix !== undefined && (pathname === item.matchPrefix || pathname.startsWith(item.matchPrefix + "/"));
                     const color = active ? theme.primary : theme.text;
                     return (
                         <Pressable
-                            key={item.matchPrefix}
-                            onPress={() => (item.confirmFirst ? onLogout() : onNavigate(item.href))}
+                            key={item.title}
+                            onPress={item.onPress ?? (() => onNavigate(item.href))}
                             android_ripple={{color: "rgba(127,127,127,0.15)"}}
                             style={styles.drawerItem}
                         >
@@ -172,9 +172,14 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         setConfirmingLogout(true);
     };
 
-    const confirmLogout = () => {
+    const confirmLogout = async () => {
         setConfirmingLogout(false);
-        router.replace("/main/logout");
+        if (!activeProfile) return;
+        try {
+            await removeProfile(activeProfile.id);
+        } catch (error) {
+            displayMessage(MessageSeverity.ERROR, error instanceof Error ? error.message : "Failed to log out");
+        }
     };
 
     const menu = <DrawerContent onNavigate={handleNavigate} onLogout={handleLogout}/>;

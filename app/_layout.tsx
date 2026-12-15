@@ -14,11 +14,12 @@ import {queryClient} from "@/services/query-client";
 import {getNavTheme} from "@/lib/theme";
 import {useThemeStore} from "@/store/theme";
 import {useToastStore} from "@/store/toast";
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {type ReactNode, useCallback, useEffect, useMemo, useState} from "react";
 import useApplyAppearance from "@/hooks/useApplyAppearance";
 import usePrimaryColorVars from "@/hooks/usePrimaryColorVars";
 import {PortalHost} from "@rn-primitives/portal";
 import GradientBackground from "@/components/shared/GradientBackground";
+import OpaqueScreen from "@/components/shared/layout/OpaqueScreen";
 import {registerToastHandler} from "@/lib/notifications";
 import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
@@ -40,6 +41,8 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
         </SafeAreaProvider>
     );
 }
+
+const renderOpaqueScreen = ({children}: {children: ReactNode}) => <OpaqueScreen>{children}</OpaqueScreen>;
 
 function redirectToStart() {
     router.replace("/");
@@ -82,7 +85,7 @@ export default function Layout() {
                         <GradientBackground />
                         <ThemeProvider value={navTheme}>
                             <KeyboardAvoidingView testID="keyboard-area" behavior={Platform.OS === "web" ? undefined : "padding"} style={{flex: 1}}>
-                                {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false}}></Stack>}
+                                {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false}} screenLayout={renderOpaqueScreen}/>}
                                 {profilesInit.status === "pending" && <FullScreenLoader/>}
                                 {profilesInit.status === "error" && <ErrorScreen error={profilesInit.error} onRetry={profilesInit.retry}/>}
                                 <StatusBar style="auto"/>
