@@ -54,7 +54,7 @@ export default function PaginatedPlaysList<T>({query, page, fit, onPageChange, r
     return (
         <View className="flex-1">
             <Animated.FlatList
-                key={`${numColumns}-${page}`}
+                key={`${loading ? "skeleton" : "plays"}-${numColumns}-${page}`}
                 testID={loading ? "plays-skeleton" : "plays-list"}
                 style={[
                     loading ? skeleton.pulseStyle : undefined,

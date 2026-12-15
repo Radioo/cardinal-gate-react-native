@@ -2,12 +2,14 @@ import React from "react";
 import {render, screen} from "@testing-library/react-native";
 
 import Layout from "@/app/main/_layout";
+import PagesLayout from "@/app/main/(pages)/_layout";
 import {clearProfiles, makeProfile, setProfiles} from "../../helpers/profiles";
 
 type ScreenOptions = {
     title?: string;
 };
 
+let mockPathname = "/main/home";
 const capturedScreens: Record<string, ScreenOptions> = {};
 
 jest.mock("expo-router", () => {
@@ -18,7 +20,7 @@ jest.mock("expo-router", () => {
         return createElement("View", {testID: `screen-${name}`});
     };
     const Redirect = ({href}: {href: string}) => createElement("View", {testID: `redirect-${href}`});
-    return {Stack, Redirect};
+    return {Stack, Redirect, usePathname: () => mockPathname};
 });
 
 jest.mock("@/components/shared/DrawerMenu", () => {
@@ -36,21 +38,30 @@ beforeEach(() => {
 });
 
 describe("Main Layout", () => {
-    it("registers all stack screens with titles", async () => {
+    it.each([
+        ["/main/home", "Home"],
+        ["/main/iidx/profile", "beatmania IIDX"],
+        ["/main/iidx/plays", "beatmania IIDX"],
+        ["/main/sdvx/profile", "SOUND VOLTEX"],
+        ["/main/gd/skill", "GITADORA"],
+        ["/main/settings", "Settings"],
+        ["/main/logout", "Logout"],
+    ])("shows one shared header for every page, titled for %s", async (pathname, title) => {
+        mockPathname = pathname;
         await render(<Layout />);
-        expect(screen.toJSON()).toBeTruthy();
-        expect(capturedScreens.home).toMatchObject({title: "Home"});
-        expect(capturedScreens.iidx).toMatchObject({title: "beatmania IIDX"});
-        expect(capturedScreens.sdvx).toMatchObject({title: "SOUND VOLTEX"});
-        expect(capturedScreens.gd).toMatchObject({title: "GITADORA"});
-        expect(capturedScreens.settings).toMatchObject({title: "Settings"});
-        expect(capturedScreens.logout).toMatchObject({title: "Logout"});
+        expect(Object.keys(capturedScreens)).toEqual(["(pages)"]);
+        expect(capturedScreens["(pages)"]).toEqual({title});
+    });
+
+    it("registers every page", async () => {
+        await render(<PagesLayout />);
+        expect(Object.keys(capturedScreens)).toEqual(["home", "iidx", "sdvx", "gd", "settings", "logout"]);
     });
 
     it("redirects to the root route when no profile is active", async () => {
         clearProfiles();
         await render(<Layout />);
         expect(screen.getByTestId("redirect-/")).toBeTruthy();
-        expect(capturedScreens.home).toBeUndefined();
+        expect(capturedScreens).toEqual({});
     });
 });

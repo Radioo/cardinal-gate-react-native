@@ -2,6 +2,7 @@ import React from "react";
 import {act, render, screen} from "@testing-library/react-native";
 
 import * as SplashScreen from "expo-splash-screen";
+import useIidxWidgetSync from "@/hooks/useIidxWidgetSync";
 import Layout, {ErrorBoundary} from "@/app/_layout";
 
 jest.mock("@/hooks/useIidxWidgetSync", () => ({__esModule: true, default: jest.fn()}));
@@ -83,6 +84,14 @@ describe("Layout", () => {
         await act(async () => finishInit());
         expect(screen.getByTestId("stack")).toBeTruthy();
         expect(screen.getByTestId("intro").props.status).toBe("ready");
+    });
+
+    it("refreshes the widget only after the intro has finished", async () => {
+        mockInitProfiles.mockResolvedValue(undefined);
+        await render(<Layout />);
+        expect(useIidxWidgetSync).toHaveBeenLastCalledWith(false);
+        await act(async () => screen.getByTestId("intro").props.onFinished());
+        expect(useIidxWidgetSync).toHaveBeenLastCalledWith(true);
     });
 
     it("hides the splash screen when the app fails to render", async () => {

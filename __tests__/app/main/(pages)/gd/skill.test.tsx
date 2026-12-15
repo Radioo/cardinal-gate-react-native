@@ -1,6 +1,6 @@
 import React from "react";
 import {render, screen, fireEvent} from "@testing-library/react-native";
-import Skill from "@/app/main/gd/skill";
+import Skill from "@/app/main/(pages)/gd/skill";
 
 const mockProfileData = {
     games: [{name: "GITADORA HIGH-VOLTAGE", version: 10}, {name: "GITADORA FUZZ-UP", version: 9}],

@@ -1,9 +1,9 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../../helpers/types";
-import {collectText} from "../../../helpers/tree-utils";
+import {TestRendererJSON} from "../../../../helpers/types";
+import {collectText} from "../../../../helpers/tree-utils";
 
-import Profile from "@/app/main/sdvx/profile";
+import Profile from "@/app/main/(pages)/sdvx/profile";
 
 let mockUseSdvxProfile: jest.Mock;
 

@@ -1,4 +1,4 @@
-import {useEffect, useState} from "react";
+import {useCallback, useEffect, useState} from "react";
 import {Appearance, LayoutChangeEvent, Platform, StyleSheet, View} from "react-native";
 import * as SplashScreen from "expo-splash-screen";
 import Animated, {
@@ -6,9 +6,9 @@ import Animated, {
     ReduceMotion,
     SharedValue,
     useAnimatedStyle,
+    useFrameCallback,
     useReducedMotion,
     useSharedValue,
-    withDelay,
     withTiming,
 } from "react-native-reanimated";
 import Svg, {G, Path} from "react-native-svg";
@@ -22,8 +22,13 @@ import {
     IntroPanel,
     IntroSize,
 } from "@/lib/app-intro";
+import {holdResponses} from "@/lib/response-hold";
 
 const HOLD_MS = 250;
+const MAX_IDLE_WAIT_MS = 300;
+const MAX_CALM_WAIT_MS = 300;
+const CALM_FRAME_MS = 25;
+const CALM_FRAME_COUNT = 3;
 const OPEN_MS = 700;
 const REDUCED_MOTION_FADE_MS = 200;
 const ANDROID_SPLASH_FADE_MS = 100;
@@ -37,6 +42,7 @@ const SHADOW_LAYER_OPACITY = 0.03;
 interface AppIntroProps {
     status: "pending" | "ready" | "error";
     onSplashHidden: () => void;
+    onFinished: () => void;
 }
 
 interface PanelProps {
@@ -85,7 +91,7 @@ function MovingPanel({panel, progress, children}: PanelProps) {
     );
 }
 
-export default function AppIntro({status, onSplashHidden}: AppIntroProps) {
+export default function AppIntro({status, onSplashHidden, onFinished}: AppIntroProps) {
     const [scheme] = useState<keyof typeof SPLASH_BACKGROUNDS>(() => Appearance.getColorScheme() === "dark" ? "dark" : "light");
     const [size, setSize] = useState<IntroSize | null>(null);
     const [shown, setShown] = useState(false);
@@ -93,7 +99,9 @@ export default function AppIntro({status, onSplashHidden}: AppIntroProps) {
     const reducedMotion = useReducedMotion();
     const progress = useSharedValue(0);
     const fade = useSharedValue(1);
-    const opening = status === "ready" && shown;
+    const calmFrames = useSharedValue(0);
+    const started = useSharedValue(false);
+    const opening = status === "ready" && shown && !finished;
 
     useEffect(() => {
         if (status === "error") {
@@ -102,28 +110,50 @@ export default function AppIntro({status, onSplashHidden}: AppIntroProps) {
         }
     }, [status, onSplashHidden]);
 
-    useEffect(() => {
-        if (!opening) {
+    const finish = useCallback(() => {
+        setFinished(true);
+        onFinished();
+    }, [onFinished]);
+
+    const openWhenCalm = useFrameCallback(({timeSincePreviousFrame, timeSinceFirstFrame}) => {
+        "worklet";
+        if (started.value) {
             return;
         }
-        const finish = () => setFinished(true);
+        const isCalm = timeSincePreviousFrame !== null && timeSincePreviousFrame < CALM_FRAME_MS;
+        calmFrames.value = isCalm ? calmFrames.value + 1 : 0;
+        if (calmFrames.value < CALM_FRAME_COUNT && timeSinceFirstFrame < MAX_CALM_WAIT_MS) {
+            return;
+        }
+        started.value = true;
         const onEnd = () => {
             "worklet";
             scheduleOnRN(finish);
         };
-        const frame = requestAnimationFrame(() => {
-            if (reducedMotion) {
-                fade.value = withDelay(
-                    HOLD_MS,
-                    withTiming(0, {duration: REDUCED_MOTION_FADE_MS, reduceMotion: ReduceMotion.Never}, onEnd),
-                    ReduceMotion.Never,
-                );
-                return;
-            }
-            progress.value = withDelay(HOLD_MS, withTiming(1, {duration: OPEN_MS, easing: Easing.linear}, onEnd));
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [opening, reducedMotion, progress, fade]);
+        if (reducedMotion) {
+            fade.value = withTiming(0, {duration: REDUCED_MOTION_FADE_MS, reduceMotion: ReduceMotion.Never}, onEnd);
+        } else {
+            progress.value = withTiming(1, {duration: OPEN_MS, easing: Easing.linear}, onEnd);
+        }
+    }, false);
+
+    useEffect(() => {
+        if (!opening) {
+            return;
+        }
+        let releaseResponses: (() => void) | undefined;
+        let idleCallback: number | undefined;
+        const hold = setTimeout(() => {
+            releaseResponses = holdResponses();
+            idleCallback = requestIdleCallback(() => openWhenCalm.setActive(true), {timeout: MAX_IDLE_WAIT_MS});
+        }, HOLD_MS);
+        return () => {
+            clearTimeout(hold);
+            if (idleCallback !== undefined) cancelIdleCallback(idleCallback);
+            openWhenCalm.setActive(false);
+            releaseResponses?.();
+        };
+    }, [opening, openWhenCalm]);
 
     const fadeStyle = useAnimatedStyle(() => ({opacity: fade.value}));
     const seamCoverStyle = useAnimatedStyle(() => ({opacity: easeOpen(progress.value) > 0 ? 0 : 1}));

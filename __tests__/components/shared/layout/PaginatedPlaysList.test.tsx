@@ -25,9 +25,17 @@ jest.mock("@/components/shared/modal/SetPageModal", () => {
     return () => ReactLib.createElement("View");
 });
 
+const mockListMounted = jest.fn();
 jest.mock("react-native-reanimated", () => {
     const {FlatList} = require("react-native");
-    return {__esModule: true, default: {FlatList}};
+    const {createElement, useEffect} = require("react");
+    const CountedFlatList = (props: Record<string, unknown>) => {
+        useEffect(() => {
+            mockListMounted();
+        }, []);
+        return createElement(FlatList, props);
+    };
+    return {__esModule: true, default: {FlatList: CountedFlatList}};
 });
 
 jest.mock("@/hooks/useSkeletonPulse", () => ({
@@ -113,6 +121,23 @@ describe("PaginatedPlaysList", () => {
         expect(screen.queryByTestId("plays-skeleton")).toBeNull();
         expect(screen.getByText("Play 1")).toBeTruthy();
         expect(screen.queryAllByTestId("error-screen").length).toBe(0);
+    });
+
+    it("shows loaded plays in a fresh list so they never inherit the skeleton's faded look", async () => {
+        const renderList = (query: UseQueryResult<Resp>) => (
+            <PaginatedPlaysList<string>
+                query={query}
+                page={1}
+                onPageChange={jest.fn()}
+                renderItem={renderItem}
+                renderSkeleton={renderSkeleton}
+            />
+        );
+        const {rerender} = await render(renderList(mockQuery({isPending: true})));
+        mockListMounted.mockClear();
+        await rerender(renderList(mockQuery({data: {plays: ["Play 1"], pages: 1}})));
+        expect(screen.getByText("Play 1")).toBeTruthy();
+        expect(mockListMounted).toHaveBeenCalledTimes(1);
     });
 
     it("fades the previous page while the next one loads", async () => {

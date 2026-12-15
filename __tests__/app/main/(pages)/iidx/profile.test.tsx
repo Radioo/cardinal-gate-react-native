@@ -1,9 +1,9 @@
 import React from "react";
 import {render, screen} from "@testing-library/react-native";
-import {TestRendererJSON} from "../../../helpers/types";
-import {collectText} from "../../../helpers/tree-utils";
+import {TestRendererJSON} from "../../../../helpers/types";
+import {collectText} from "../../../../helpers/tree-utils";
 
-import Profile from "@/app/main/iidx/profile";
+import Profile from "@/app/main/(pages)/iidx/profile";
 
 let mockUseIidxProfile: jest.Mock;
 

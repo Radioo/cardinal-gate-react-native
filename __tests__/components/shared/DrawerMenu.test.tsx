@@ -8,6 +8,7 @@ import {makeProfile, setProfiles} from "../../helpers/profiles";
 
 const mockReplace = jest.fn();
 const mockUserData = jest.fn();
+const mockCloseDrawer = jest.fn();
 let mockIsDesktop = false;
 let mockPathname = "/main/home";
 let mockDrawerStateChanged: (state: number, willShow: boolean) => void;
@@ -18,12 +19,13 @@ jest.mock("expo-router", () => ({
 }));
 
 jest.mock("react-native-gesture-handler/ReanimatedDrawerLayout", () => {
-    const {createElement, forwardRef} = require("react");
+    const {createElement, forwardRef, useImperativeHandle} = require("react");
     const Comp = forwardRef(({children, renderNavigationView, onDrawerStateChanged}: {
         children: React.ReactNode;
         renderNavigationView: () => React.ReactNode;
         onDrawerStateChanged: (state: number, willShow: boolean) => void;
-    }, _ref: unknown) => {
+    }, ref: unknown) => {
+        useImperativeHandle(ref, () => ({openDrawer: jest.fn(), closeDrawer: () => mockCloseDrawer()}));
         mockDrawerStateChanged = onDrawerStateChanged;
         return createElement("View", null, createElement("View", {testID: "drawer-nav"}, renderNavigationView()), children);
     });
@@ -72,6 +74,7 @@ jest.mock("@/components/shared/modal/ConfirmModal", () => {
 
 beforeEach(() => {
     mockReplace.mockClear();
+    mockCloseDrawer.mockClear();
     mockUserData.mockReset();
     mockPathname = "/main/home";
     mockIsDesktop = false;
@@ -82,6 +85,12 @@ jest.mock("@/hooks/useDesktopLayout", () => ({
     __esModule: true,
     default: () => ({isDesktop: mockIsDesktop, contentWidth: 800}),
 }));
+
+async function wait(ms: number) {
+    await act(async () => {
+        await new Promise(resolve => setTimeout(resolve, ms));
+    });
+}
 
 describe("DrawerMenu", () => {
     it("shows the menu once, in a permanent sidebar, on desktop", async () => {
@@ -120,11 +129,42 @@ describe("DrawerMenu", () => {
         expect(screen.queryByText("GITADORA")).toBeNull();
     });
 
-    it("navigates and closes drawer when an item is pressed", async () => {
+    it("opens the page at once and closes the drawer when it has arrived", async () => {
         mockUserData.mockReturnValue({data: {profiles: {iidx: 1, sdvx: 2, gd: 3}}});
-        await render(<DrawerMenu><></></DrawerMenu>);
+        const {rerender} = await render(<DrawerMenu><></></DrawerMenu>);
         await fireEvent.press(screen.getByText("beatmania IIDX"));
         expect(mockReplace).toHaveBeenCalledWith("/main/iidx/profile");
+        expect(mockCloseDrawer).not.toHaveBeenCalled();
+        mockPathname = "/main/iidx/profile";
+        await rerender(<DrawerMenu><></></DrawerMenu>);
+        await wait(100);
+        expect(mockCloseDrawer).toHaveBeenCalledTimes(1);
+        await wait(500);
+        expect(mockCloseDrawer).toHaveBeenCalledTimes(1);
+    });
+
+    it("just closes the drawer when the page is already open", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Home"));
+        expect(mockCloseDrawer).toHaveBeenCalledTimes(1);
+        expect(mockReplace).not.toHaveBeenCalled();
+    });
+
+    it("closes the drawer even if the page never arrives", async () => {
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Settings"));
+        await wait(600);
+        expect(mockCloseDrawer).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens the page right away from the permanent sidebar", async () => {
+        mockIsDesktop = true;
+        mockUserData.mockReturnValue({data: undefined});
+        await render(<DrawerMenu><></></DrawerMenu>);
+        await fireEvent.press(screen.getByText("Settings"));
+        expect(mockReplace).toHaveBeenCalledWith("/main/settings");
     });
 
     it("blocks clicks on the page behind the open drawer on web", async () => {

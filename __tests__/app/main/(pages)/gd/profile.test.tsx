@@ -1,8 +1,8 @@
 import React from "react";
 import {screen} from "@testing-library/react-native";
-import Profile from "@/app/main/gd/profile";
+import Profile from "@/app/main/(pages)/gd/profile";
 import {fetchApi} from "@/services/api";
-import {createTestClient, renderWithClient} from "../../../helpers/renderWithClient";
+import {createTestClient, renderWithClient} from "../../../../helpers/renderWithClient";
 
 jest.mock("@/services/api", () => ({fetchApi: jest.fn()}));
 

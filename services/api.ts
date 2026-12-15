@@ -1,5 +1,6 @@
 import {AUTH_HEADER_NAME, buildAuthRequestInit} from "@/services/auth-headers";
 import {getActiveProfile, getProfileApiUrl, getProfileToken, removeProfile, requireActiveApiUrl} from "@/services/profiles";
+import {untilResponsesAllowed} from "@/lib/response-hold";
 import {Profile} from "@/types/profile";
 
 type FetchApiOptions = {
@@ -51,6 +52,7 @@ async function baseFetch(
     const url = options.skipRootUrl ? endpoint : `${requireActiveApiUrl()}${endpoint}`;
 
     const response = await fetch(url, requestInit);
+    await untilResponsesAllowed();
 
     if (response.status === 401 && !options.skipAuth) {
         if (profileId !== null) await removeProfile(profileId);

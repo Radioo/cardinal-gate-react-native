@@ -1,4 +1,4 @@
-import {createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState} from "react";
+import {createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState} from "react";
 import {Platform, Pressable, StyleSheet, Text, View} from "react-native";
 import ReanimatedDrawerLayout, {
     DrawerLayoutMethods,
@@ -21,6 +21,8 @@ import {getEnvironment} from "@/constants/environments";
 import {syncProfileUsername} from "@/services/profiles";
 import {getDividerColor, hexToRgba} from "@/lib/color-utils";
 import ConfirmModal from "@/components/shared/modal/ConfirmModal";
+
+const PAGE_ARRIVAL_TIMEOUT_MS = 500;
 
 type Item = {
     href: Href;
@@ -125,6 +127,8 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         closeDrawer: () => ref.current?.closeDrawer(),
     }), []);
 
+    const pathname = usePathname();
+    const arrivalTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const [drawerShown, setDrawerShown] = useState(false);
     const [confirmingLogout, setConfirmingLogout] = useState(false);
     const activeProfile = useActiveProfile();
@@ -133,8 +137,33 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
         if (isDesktop) actions.closeDrawer();
     }, [isDesktop, actions]);
 
+    const stopWaitingForPage = useCallback(() => {
+        const wasWaiting = arrivalTimer.current !== undefined;
+        clearTimeout(arrivalTimer.current);
+        arrivalTimer.current = undefined;
+        return wasWaiting;
+    }, []);
+
+    useEffect(() => {
+        if (stopWaitingForPage()) requestAnimationFrame(() => requestAnimationFrame(actions.closeDrawer));
+    }, [pathname, actions, stopWaitingForPage]);
+
+    useEffect(() => () => {
+        stopWaitingForPage();
+    }, [stopWaitingForPage]);
+
     const handleNavigate = (href: Href) => {
-        actions.closeDrawer();
+        stopWaitingForPage();
+        if (href === pathname) {
+            actions.closeDrawer();
+            return;
+        }
+        if (!isDesktop) {
+            arrivalTimer.current = setTimeout(() => {
+                stopWaitingForPage();
+                actions.closeDrawer();
+            }, PAGE_ARRIVAL_TIMEOUT_MS);
+        }
         router.replace(href);
     };
 
@@ -168,7 +197,9 @@ export default function DrawerMenu({children}: {children: ReactNode}) {
                         drawerWidth={280}
                         drawerBackgroundColor={theme.background}
                         edgeWidth={40}
-                        onDrawerStateChanged={(_state, willShow) => setDrawerShown(willShow)}
+                        onDrawerStateChanged={(_state, willShow) => {
+                            if (Platform.OS === "web") setDrawerShown(willShow);
+                        }}
                     >
                         {children}
                         {Platform.OS === "web" && drawerShown && <View testID="drawer-click-blocker" style={styles.clickBlocker}/>}

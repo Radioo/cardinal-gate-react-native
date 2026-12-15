@@ -59,7 +59,9 @@ export default function Layout() {
     const profilesInit = useProfilesInit();
     const [splashHidden, setSplashHidden] = useState(false);
     const onSplashHidden = useCallback(() => setSplashHidden(true), []);
-    useIidxWidgetSync(profilesInit.status === "ready");
+    const [introFinished, setIntroFinished] = useState(false);
+    const onIntroFinished = useCallback(() => setIntroFinished(true), []);
+    useIidxWidgetSync(profilesInit.status === "ready" && introFinished);
 
     useEffect(() => {
         registerToastHandler(useToastStore.getState().addToast);
@@ -88,7 +90,7 @@ export default function Layout() {
                         </ThemeProvider>
                         <Toaster />
                         <PortalHost />
-                        <AppIntro status={profilesInit.status} onSplashHidden={onSplashHidden}/>
+                        <AppIntro status={profilesInit.status} onSplashHidden={onSplashHidden} onFinished={onIntroFinished}/>
                     </View>
                 </SafeAreaProvider>
             </GestureHandlerRootView>

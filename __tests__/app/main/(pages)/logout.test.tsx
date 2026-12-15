@@ -1,7 +1,7 @@
 import React from "react";
 import {render, waitFor} from "@testing-library/react-native";
 
-import Logout from "@/app/main/logout";
+import Logout from "@/app/main/(pages)/logout";
 
 const mockReplace = jest.fn();
 const mockRemoveProfile = jest.fn().mockResolvedValue(undefined);

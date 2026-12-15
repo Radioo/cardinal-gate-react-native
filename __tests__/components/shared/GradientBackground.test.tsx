@@ -1,29 +1,20 @@
 import React from "react";
-import {render} from "@testing-library/react-native";
-import {Platform} from "react-native";
+import {render, screen} from "@testing-library/react-native";
+import {StyleSheet} from "react-native";
 import GradientBackground from "@/components/shared/GradientBackground";
 
-jest.mock("expo-linear-gradient", () => {
-    const {createElement} = require("react");
-    return {
-        LinearGradient: (props: {children?: React.ReactNode; testID?: string}) =>
-            createElement("View", {testID: props.testID ?? "linear-gradient", ...props}, props.children),
-    };
-});
-
+jest.mock("@/hooks/useColorScheme", () => ({useColorScheme: () => "light"}));
 jest.mock("@/store/theme", () => ({
     useThemeStore: () => ({primaryColor: "#3b82f6"}),
 }));
 
 describe("GradientBackground", () => {
-    afterEach(() => {
-        Platform.OS = "ios";
-    });
-
-    it("renders on native with LinearGradient elements", async () => {
-        Platform.OS = "ios";
-        const {toJSON} = await render(<GradientBackground />);
-        const json = JSON.stringify(toJSON());
-        expect(json).toContain("linear-gradient");
+    it("fades the primary color out from the top and the left on native", async () => {
+        await render(<GradientBackground />);
+        const style = StyleSheet.flatten(screen.getByTestId("gradient-background").props.style);
+        const image: string = style.experimental_backgroundImage;
+        expect(image).toContain("linear-gradient(to right, rgba(59, 130, 246, 0.08) 0%");
+        expect(image).toContain("linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 0%");
+        expect(image).toContain("rgba(59, 130, 246, 0) 70%");
     });
 });

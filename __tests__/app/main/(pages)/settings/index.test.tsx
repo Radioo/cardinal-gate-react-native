@@ -1,6 +1,6 @@
 import React from "react";
 import {fireEvent, render, screen} from "@testing-library/react-native";
-import Settings from "@/app/main/settings/index";
+import Settings from "@/app/main/(pages)/settings/index";
 import {useThemeStore} from "@/store/theme";
 
 jest.mock("@/components/shared/modal/PrimaryColorSetting", () => {
