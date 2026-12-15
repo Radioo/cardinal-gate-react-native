@@ -1,4 +1,4 @@
-import {type TextInputInstance, View} from "react-native";
+import {ScrollView, type TextInputInstance, useWindowDimensions, View} from "react-native";
 import InlineSpinner from "@/components/shared/feedback/InlineSpinner";
 import {useRef, useState} from "react";
 import Logo from "@/assets/svg/Logo";
@@ -17,7 +17,10 @@ import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from "@/c
 import useProfiles from "@/hooks/useProfiles";
 import useActiveProfile from "@/hooks/useActiveProfile";
 
+const LOGO_HEIGHT_SHARE = 0.25;
+
 export default function LoginScreen() {
+    const {height: windowHeight} = useWindowDimensions();
     const passwordRef = useRef<TextInputInstance>(null);
     const totpRef = useRef<TextInputInstance>(null);
     const [loading, setLoading] = useState(false);
@@ -69,8 +72,11 @@ export default function LoginScreen() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false, gestureEnabled: false }} />
-            <View className="flex-1 justify-center items-center gap-10">
-                <Logo width="50%" height="25%"/>
+            <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerClassName="grow justify-center items-center gap-10 py-10"
+            >
+                <Logo width="50%" height={windowHeight * LOGO_HEIGHT_SHARE}/>
                 <View className="w-1/2 min-w-[300px] max-w-[400px] gap-4">
                     <View className="gap-1.5">
                         <Text nativeID="environment-label" variant="small" className="text-muted-foreground">Environment</Text>
@@ -152,7 +158,7 @@ export default function LoginScreen() {
                         </Button>
                     )}
                 </View>
-            </View>
+            </ScrollView>
         </>
     );
 }

@@ -81,7 +81,7 @@ export default function Layout() {
                     <View style={[{flex: 1, backgroundColor: isDark ? "#151718" : "#fff"}, dynamicVars]}>
                         <GradientBackground />
                         <ThemeProvider value={navTheme}>
-                            <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{flex: 1}}>
+                            <KeyboardAvoidingView testID="keyboard-area" behavior={Platform.OS === "web" ? undefined : "padding"} style={{flex: 1}}>
                                 {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false}}></Stack>}
                                 {profilesInit.status === "pending" && <FullScreenLoader/>}
                                 {profilesInit.status === "error" && <ErrorScreen error={profilesInit.error} onRetry={profilesInit.retry}/>}

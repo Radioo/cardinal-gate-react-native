@@ -60,6 +60,13 @@ describe("LoginScreen", () => {
         clearProfiles();
     });
 
+    it("keeps the whole form scrollable and its buttons tappable while the keyboard is open", async () => {
+        const nodes = await getTree();
+        const [scroller] = findAllInArray(nodes, n => n.type === "RCTScrollView");
+        expect(scroller.props.keyboardShouldPersistTaps).toBe("handled");
+        expect(findAllInArray([scroller], n => n.type === "TextInput")).toHaveLength(3);
+    });
+
     it("renders password field with secureTextEntry", async () => {
         const nodes = await getTree();
         const inputs = findAllInArray(nodes, n => n.type === "TextInput");

@@ -5,6 +5,7 @@
   "scripts": {
     "start": "expo start",
     "android": "expo run:android",
+    "android:device": "expo run:android --device ${ANDROID_DEVICE:-} --variant release --no-bundler",
     "build:android": "eas build --profile development --platform android --local",
     "ios": "expo run:ios",
     "ios:device": "expo run:ios --device ${IOS_DEVICE:-} --configuration Release",

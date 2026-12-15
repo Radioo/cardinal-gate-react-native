@@ -1,5 +1,6 @@
 import React from "react";
-import {act, render, screen} from "@testing-library/react-native";
+import {act, fireEvent, render, screen} from "@testing-library/react-native";
+import {Keyboard, Platform} from "react-native";
 
 import * as SplashScreen from "expo-splash-screen";
 import useIidxWidgetSync from "@/hooks/useIidxWidgetSync";
@@ -92,6 +93,22 @@ describe("Layout", () => {
         expect(useIidxWidgetSync).toHaveBeenLastCalledWith(false);
         await act(async () => screen.getByTestId("intro").props.onFinished());
         expect(useIidxWidgetSync).toHaveBeenLastCalledWith(true);
+    });
+
+    it.each(["ios", "android"] as const)("moves the app above the keyboard on %s", async (platform) => {
+        const platformBefore = Platform.OS;
+        Platform.OS = platform;
+        const listen = jest.spyOn(Keyboard, "addListener");
+        mockInitProfiles.mockResolvedValue(undefined);
+        await render(<Layout />);
+        const area = screen.getByTestId("keyboard-area");
+        await fireEvent(area, "layout", {persist: jest.fn(), nativeEvent: {layout: {x: 0, y: 0, width: 400, height: 800}}});
+        const showEvent = platform === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+        const onShow = listen.mock.calls.find(([event]) => event === showEvent)?.[1] as (event: object) => void;
+        await act(async () => onShow({duration: 0, endCoordinates: {screenX: 0, screenY: 500, width: 400, height: 300}}));
+        expect(screen.getByTestId("keyboard-area")).toHaveStyle({paddingBottom: 300});
+        listen.mockRestore();
+        Platform.OS = platformBefore;
     });
 
     it("hides the splash screen when the app fails to render", async () => {
