@@ -14,3 +14,10 @@ for variant in light dark tinted clear; do
   rsvg-convert -w 1024 -h 1024 "$src" -o "$out"
   echo "✓ ${out}"
 done
+
+for variant in light dark; do
+  src="assets/source/splash-${variant}.svg"
+  out="assets/images/splash-${variant}.png"
+  rsvg-convert -w 1024 -h 1024 "$src" -o "$out"
+  echo "✓ ${out}"
+done

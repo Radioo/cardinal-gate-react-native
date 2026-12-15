@@ -1,7 +1,8 @@
 import React from "react";
 import {act, render, screen} from "@testing-library/react-native";
 
-import Layout from "@/app/_layout";
+import * as SplashScreen from "expo-splash-screen";
+import Layout, {ErrorBoundary} from "@/app/_layout";
 
 jest.mock("@/hooks/useIidxWidgetSync", () => ({__esModule: true, default: jest.fn()}));
 
@@ -48,9 +49,15 @@ jest.mock("@rn-primitives/portal", () => {
 });
 
 jest.mock("@/hooks/useColorScheme", () => ({useColorScheme: () => "dark"}));
+jest.mock("expo-splash-screen", () => ({preventAutoHideAsync: jest.fn(() => Promise.resolve(true)), hide: jest.fn()}));
+jest.mock("@/components/intro/AppIntro", () => {
+    const {createElement} = require("react");
+    return {__esModule: true, default: (props: Record<string, unknown>) => createElement("View", {...props, testID: "intro"})};
+});
 jest.mock("@/components/shared/feedback/Toaster", () => ({__esModule: true, default: () => null}));
 
 const mockInitProfiles = jest.fn();
+jest.mock("@/components/shared/feedback/ErrorScreen", () => ({__esModule: true, default: () => null}));
 jest.mock("@/services/profiles", () => ({initProfiles: () => mockInitProfiles()}));
 jest.mock("@/components/shared/feedback/FullScreenLoader", () => {
     const {createElement} = require("react");
@@ -75,5 +82,11 @@ describe("Layout", () => {
         await render(<Layout />);
         await act(async () => finishInit());
         expect(screen.getByTestId("stack")).toBeTruthy();
+        expect(screen.getByTestId("intro").props.status).toBe("ready");
+    });
+
+    it("hides the splash screen when the app fails to render", async () => {
+        await render(<ErrorBoundary error={new Error("Broken")} retry={jest.fn()} />);
+        expect(SplashScreen.hide).toHaveBeenCalled();
     });
 });

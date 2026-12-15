@@ -13,4 +13,14 @@ describe("useApplyAppearance", () => {
         expect(setColorScheme).toHaveBeenLastCalledWith("auto");
         setColorScheme.mockRestore();
     });
+
+    it("leaves the system theme alone until it is enabled", async () => {
+        const setColorScheme = jest.spyOn(Appearance, "setColorScheme").mockImplementation(() => {});
+        useThemeStore.setState({appearance: "dark"});
+        const {rerender} = await renderHook(({enabled}: {enabled: boolean}) => useApplyAppearance(enabled), {initialProps: {enabled: false}});
+        expect(setColorScheme).not.toHaveBeenCalled();
+        await rerender({enabled: true});
+        expect(setColorScheme).toHaveBeenLastCalledWith("dark");
+        setColorScheme.mockRestore();
+    });
 });

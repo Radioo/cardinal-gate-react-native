@@ -14,7 +14,7 @@ import {queryClient} from "@/services/query-client";
 import {getNavTheme} from "@/lib/theme";
 import {useThemeStore} from "@/store/theme";
 import {useToastStore} from "@/store/toast";
-import {useEffect, useMemo} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import useApplyAppearance from "@/hooks/useApplyAppearance";
 import usePrimaryColorVars from "@/hooks/usePrimaryColorVars";
 import {PortalHost} from "@rn-primitives/portal";
@@ -24,11 +24,16 @@ import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
 import useIidxWidgetSync from "@/hooks/useIidxWidgetSync";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
+import AppIntro from "@/components/intro/AppIntro";
+import * as SplashScreen from "expo-splash-screen";
 import {registerMonoFont} from "@/lib/register-mono-font";
 
 registerMonoFont();
+void SplashScreen.preventAutoHideAsync();
 
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+    useEffect(() => SplashScreen.hide(), []);
+
     return (
         <SafeAreaProvider>
             <ErrorScreen error={error} onRetry={retry}/>
@@ -52,6 +57,8 @@ export default function Layout() {
     const isDark = useColorScheme() === "dark";
     const dynamicVars = usePrimaryColorVars();
     const profilesInit = useProfilesInit();
+    const [splashHidden, setSplashHidden] = useState(false);
+    const onSplashHidden = useCallback(() => setSplashHidden(true), []);
     useIidxWidgetSync(profilesInit.status === "ready");
 
     useEffect(() => {
@@ -61,7 +68,7 @@ export default function Layout() {
 
     useEffect(removeWebLoader, []);
 
-    useApplyAppearance();
+    useApplyAppearance(splashHidden);
 
     const navTheme = useMemo(() => getNavTheme(primaryColor, isDark), [primaryColor, isDark]);
 
@@ -81,6 +88,7 @@ export default function Layout() {
                         </ThemeProvider>
                         <Toaster />
                         <PortalHost />
+                        <AppIntro status={profilesInit.status} onSplashHidden={onSplashHidden}/>
                     </View>
                 </SafeAreaProvider>
             </GestureHandlerRootView>
