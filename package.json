@@ -1,6 +1,6 @@
 {
   "name": "cardinal-gate-react-native",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "version": "1.0.0",
   "scripts": {
     "start": "expo start",
@@ -47,6 +47,7 @@
   },
   "dependencies": {
     "@expo-google-fonts/jetbrains-mono": "^0.4.1",
+    "@expo/ui": "~58.1.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-masked-view/masked-view": "^0.3.2",
     "@rn-primitives/checkbox": "^1.5.2",
@@ -59,6 +60,7 @@
     "clsx": "^2.1.1",
     "expo": "~58.1.1",
     "expo-asset": "~58.0.21",
+    "expo-background-task": "~58.0.14",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.22",
     "expo-device": "~58.0.5",
@@ -76,11 +78,14 @@
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",
     "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.15",
+    "expo-widgets": "~58.0.33",
     "lucide-react-native": "^1.89.0",
     "nativewind": "^4.2.7",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
+    "react-native-android-widget": "^0.26.1",
     "react-native-gesture-handler": "~3.3.0",
     "react-native-pager-view": "^10.0.3",
     "react-native-reanimated": "4.7.1",

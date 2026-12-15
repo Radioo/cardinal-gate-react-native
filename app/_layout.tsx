@@ -22,6 +22,7 @@ import GradientBackground from "@/components/shared/GradientBackground";
 import {registerToastHandler} from "@/lib/notifications";
 import {registerUnauthorizedHandler} from "@/services/api";
 import useProfilesInit from "@/hooks/useProfilesInit";
+import useIidxWidgetSync from "@/hooks/useIidxWidgetSync";
 import FullScreenLoader from "@/components/shared/feedback/FullScreenLoader";
 import {registerMonoFont} from "@/lib/register-mono-font";
 
@@ -51,6 +52,7 @@ export default function Layout() {
     const isDark = useColorScheme() === "dark";
     const dynamicVars = usePrimaryColorVars();
     const profilesInit = useProfilesInit();
+    useIidxWidgetSync(profilesInit.status === "ready");
 
     useEffect(() => {
         registerToastHandler(useToastStore.getState().addToast);

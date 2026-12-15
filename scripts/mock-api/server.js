@@ -70,10 +70,14 @@ function accountIdFor(username) {
     return hash + 1;
 }
 
+function djNameFor(username) {
+    return fixtures.DJ_NAMES[accountIdFor(username) % fixtures.DJ_NAMES.length];
+}
+
 const routes = [
     [/^\/api2\/me$/, (m, url, username) => [200, {...fixtures.userData, account_id: accountIdFor(username), username}]],
     [/^\/api2\/summary$/, () => [200, fixtures.summary]],
-    [/^\/api2\/iidx\/profile$/, () => [200, fixtures.iidxProfile]],
+    [/^\/api2\/iidx\/profile$/, (m, url, username) => [200, {...fixtures.iidxProfile, dj_name: djNameFor(username)}]],
     [/^\/api2\/iidx\/plays\/(\d+)$/, (m, url) => playsPage(fixtures.iidxPlays, m[1], url)],
     [/^\/api2\/iidx\/chart_screenshot\/(\d+)\.png$/, () => [200, SCREENSHOT_PNG, "image/png"]],
     [/^\/api2\/sdvx\/profile$/, () => [200, fixtures.sdvxProfile]],

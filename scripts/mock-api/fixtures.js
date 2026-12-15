@@ -1,3 +1,5 @@
+const {GD_SONGS, IIDX_SONGS, SDVX_SONGS} = require("./songs");
+
 const PAGE_SIZE = 10;
 
 const userData = {
@@ -35,6 +37,8 @@ const summary = {
     ],
 };
 
+const DJ_NAMES = ["MOCK", "TIDAL", "NOVA", "ECHO", "PRISM"];
+
 const iidxProfile = {
     iidx_id: 12345678,
     dj_name: "MOCK",
@@ -69,54 +73,24 @@ const gdProfile = {
     ],
 };
 
-const IIDX_DIFFICULTIES = ["SPN", "SPH", "SPA", "SPL", "DPH", "DPA"];
 const IIDX_CLEAR_TYPES = ["FAILED", "ASSIST CLEAR", "EASY CLEAR", "CLEAR", "HARD CLEAR", "EX HARD CLEAR", "FULL COMBO"];
 const IIDX_GRADES = ["F", "E", "D", "C", "B", "A", "AA", "AAA"];
 
-const SONG_TITLES = [
-    "Ω",
-    "The Unbearable Lightness of Falling Through Seventeen Consecutive Midnight Skylines",
-    "Neon Drift",
-    "夜明けのプリズムと七色のメロディー",
-    "SUPERCALIFRAGILISTICEXPIALIDOCIOUSHYPERSPEEDREMIXEXTENDED",
-    "Hz",
-    "Glass Cathedral (Extended Mix)",
-    "Re:Boot ~ Phase 03 ~",
-    "When The Last Satellite Sings Her Lullaby To An Empty Ocean [Long Version]",
-    "Tidal",
-    "電脳少女は今日もバグってる",
-    "Ascension to the 128th Floor",
-    "Prism Overload!!",
-    "†Crimson Requiem†",
-    "Velocity",
-    "Midnight Express Bound For Nowhere In Particular",
-    "∞ Loop",
-    "Starlit Parade",
-];
-
-const ARTIST_NAMES = [
-    "DJ Mock",
-    "Lumina Collective feat. The Seventeen Voices of the Northern Harbor Choir",
-    "kaz",
-    "星野ミライ × Project:CRYSTAL",
-    "Y",
-    "Sora Takahashi vs. Neon Arcade Orchestra",
-    "M.O.C.K.",
-    "The Extraordinarily Long-Named Synthesizer Ensemble of Greater Tokyo",
-    "Rin",
-    "nora feat. echo",
-];
-
-function songTitle(i) {
-    return SONG_TITLES[i % SONG_TITLES.length];
+function pickChart(songs, chartsOf, i) {
+    const song = songs[i % songs.length];
+    const charts = chartsOf(song);
+    const rotation = i + Math.floor(i / songs.length);
+    const [difficulty, chart] = charts[charts.length - 1 - (rotation % Math.min(3, charts.length))];
+    return {song, difficulty, chart};
 }
 
-function artistName(i) {
-    return ARTIST_NAMES[(i * 7) % ARTIST_NAMES.length];
+function iidxChartsOf(style) {
+    return (song) => Object.entries(song.charts).filter(([difficulty]) => difficulty.startsWith(style));
 }
 
 function iidxPlay(i) {
-    const notes = 800 + (i * 37) % 1200;
+    const {song, difficulty, chart} = pickChart(IIDX_SONGS, iidxChartsOf(i % 6 === 5 ? "DP" : "SP"), i);
+    const notes = chart.notes;
     const perfect = Math.floor(notes * (0.55 + ((i * 13) % 40) / 100));
     const great = Math.floor((notes - perfect) * 0.7);
     const exScore = perfect * 2 + great;
@@ -124,10 +98,10 @@ function iidxPlay(i) {
     const clearType = IIDX_CLEAR_TYPES[i % IIDX_CLEAR_TYPES.length];
     return {
         id: 1000 + i,
-        name: songTitle(i),
-        artist: artistName(i),
-        difficulty: IIDX_DIFFICULTIES[i % IIDX_DIFFICULTIES.length],
-        level: 5 + (i % 8),
+        name: song.title,
+        artist: song.artist,
+        difficulty,
+        level: chart.level,
         clear_type: clearType,
         dead: clearType === "FAILED",
         ex_score: exScore,
@@ -143,7 +117,6 @@ function iidxPlay(i) {
 
 const iidxPlays = Array.from({length: 155}, (_, i) => iidxPlay(i));
 
-const SDVX_DIFFICULTIES = ["NOV", "ADV", "EXH", "MXM", "INF", "GRV", "HVN", "VVD", "XCD"];
 const SDVX_CLEAR_TYPES = ["PLAYED", "CLEAR", "EXCESSIVE CLEAR", "MAXXIVE CLEAR", "ULTIMATE CHAIN", "PERFECT ULTIMATE CHAIN"];
 
 function sdvxGrade(score) {
@@ -157,17 +130,16 @@ function sdvxGrade(score) {
     return "B";
 }
 
-const SDVX_LEVELS = [12, 170, 175, 182, 15, 189, 200, 181, 165, 18, 184, 190, 187, 143, 195, 183, 20, 186, 158, 188, 172, 185, 192, 16, 178, 199, 180];
-
 function sdvxPlay(i) {
+    const {song, difficulty, chart} = pickChart(SDVX_SONGS, (entry) => Object.entries(entry.levels), i);
     const clearType = SDVX_CLEAR_TYPES[i % SDVX_CLEAR_TYPES.length];
     const score = clearType === "PERFECT ULTIMATE CHAIN" ? 10_000_000 : 8_500_000 + ((i * 123_457) % 1_490_000);
     return {
         id: 2000 + i,
-        title: songTitle(i + 5),
-        artist: artistName(i + 2),
-        difficulty: SDVX_DIFFICULTIES[i % SDVX_DIFFICULTIES.length],
-        level: SDVX_LEVELS[i % SDVX_LEVELS.length],
+        title: song.title,
+        artist: song.artist,
+        difficulty,
+        level: chart,
         score,
         ex_score: i % 4 === 0 ? null : 2000 + (i * 31) % 3000,
         clear_type: clearType,
@@ -177,25 +149,29 @@ function sdvxPlay(i) {
 
 const sdvxPlays = Array.from({length: 127}, (_, i) => sdvxPlay(i));
 
-const GD_DIFFICULTIES = ["BASIC", "ADVANCED", "EXTREME", "MASTER"];
+const GD_SONGS_PER_LIST = 25;
 
-function gdSkillItems(count, types, offset) {
-    return Array.from({length: count}, (_, i) => {
-        const level = 500 + ((i + offset) * 37) % 450;
-        const percentage = 7000 + ((i + offset) * 211) % 3000;
+function gdSkillItems(types, offset) {
+    const songs = GD_SONGS.filter((song) => types.every((type) => song.levels[type]));
+    return Array.from({length: GD_SONGS_PER_LIST}, (_, i) => {
+        const song = songs[(offset + i) % songs.length];
+        const type = types[i % types.length];
+        const charts = Object.entries(song.levels[type]);
+        const [difficulty, level] = charts[charts.length - 1 - (i % 2)];
+        const percentage = 7000 + ((i + offset) * 211) % 2900;
         return {
-            music_id: 3000 + offset + i,
+            music_id: 3000 + GD_SONGS.indexOf(song),
             skill: Math.floor(level * percentage * 20 / 10000),
             percentage,
-            difficulty: {type: types[i % types.length], difficulty: GD_DIFFICULTIES[(i + offset) % GD_DIFFICULTIES.length], level},
-            title: songTitle(offset + i),
+            difficulty: {type, difficulty, level},
+            title: song.title,
         };
     }).sort((a, b) => b.skill - a.skill);
 }
 
 function gdGameMode(types, offset) {
-    const exist = gdSkillItems(25, types, offset);
-    const fresh = gdSkillItems(25, types, offset + 100);
+    const exist = gdSkillItems(types, offset);
+    const fresh = gdSkillItems(types, offset + GD_SONGS_PER_LIST);
     const skill = [...exist, ...fresh].reduce((total, item) => total + item.skill, 0);
     return {skill, all_music_skill: Math.floor(skill * 1.4), exist, new: fresh};
 }
@@ -214,6 +190,7 @@ module.exports = {
     userData,
     summary,
     iidxProfile,
+    DJ_NAMES,
     sdvxProfile,
     gdProfile,
     iidxPlays,

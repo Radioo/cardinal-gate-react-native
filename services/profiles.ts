@@ -2,7 +2,7 @@ import {QueryClient} from "@tanstack/react-query";
 import {getProfileHydrationError, useProfileStore} from "@/store/profiles";
 import {Profile} from "@/types/profile";
 import {EnvironmentId, getApiUrl, getEnvironment} from "@/constants/environments";
-import {clearSecureValue, getSecureValue, saveSecureValue} from "@/services/secure-storage";
+import {clearSecureValue, getSecureValue, makeReadableWhileLocked, saveSecureValue} from "@/services/secure-storage";
 import {SecureValue} from "@/enums/secure-value";
 import {queryClient as defaultQueryClient} from "@/services/query-client";
 
@@ -106,10 +106,15 @@ async function migrateLegacyToken(): Promise<void> {
     await clearSecureValue(SecureValue.LEGACY_TOKEN);
 }
 
+async function makeSavedTokensReadableWhileLocked(): Promise<void> {
+    const {profiles} = useProfileStore.getState();
+    await Promise.allSettled(profiles.map((profile) => makeReadableWhileLocked(tokenKey(profile.id))));
+}
+
 let initPromise: Promise<void> | null = null;
 
 export function initProfiles(): Promise<void> {
-    initPromise ??= hydrate().then(migrateLegacyToken).catch((error) => {
+    initPromise ??= hydrate().then(migrateLegacyToken).then(makeSavedTokensReadableWhileLocked).catch((error) => {
         initPromise = null;
         throw error;
     });

@@ -3,6 +3,8 @@ import {act, render, screen} from "@testing-library/react-native";
 
 import Layout from "@/app/_layout";
 
+jest.mock("@/hooks/useIidxWidgetSync", () => ({__esModule: true, default: jest.fn()}));
+
 jest.mock("react-native-gesture-handler", () => {
     const {createElement} = require("react");
     return {GestureHandlerRootView: ({children}: {children: React.ReactNode}) => createElement("View", null, children)};

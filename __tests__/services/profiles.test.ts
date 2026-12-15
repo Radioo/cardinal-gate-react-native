@@ -17,10 +17,12 @@ import {useProfileStore} from "@/store/profiles";
 import {clearProfiles, makeProfile, setProfiles} from "../helpers/profiles";
 
 const mockStorage = new Map<string, string>();
+const mockMakeReadable = jest.fn(async (_key: string) => undefined);
 
 jest.mock("@/services/secure-storage", () => ({
     saveSecureValue: jest.fn(async (key: string, value: string) => { mockStorage.set(key, value); }),
     getSecureValue: jest.fn(async (key: string) => mockStorage.get(key) ?? null),
+    makeReadableWhileLocked: (key: string) => mockMakeReadable(key),
     clearSecureValue: jest.fn(async (key: string) => { mockStorage.delete(key); }),
 }));
 
@@ -32,6 +34,7 @@ function makeClient() {
 
 beforeEach(() => {
     mockStorage.clear();
+    mockMakeReadable.mockClear();
     clearProfiles();
     resetProfilesInitForTests();
 });
@@ -150,6 +153,15 @@ describe("initProfiles", () => {
 
         expect(getProfiles().map((p) => p.id)).toEqual(["nageki_2"]);
         expect(mockStorage.has("TOKEN")).toBe(false);
+    });
+
+    it("makes every saved login readable while locked, and starts even if one fails", async () => {
+        setProfiles([makeProfile("dev", 1), makeProfile("ganymede", 2)]);
+        mockMakeReadable.mockRejectedValueOnce(new Error("phone is locked"));
+
+        await expect(initProfiles()).resolves.toBeUndefined();
+
+        expect(mockMakeReadable.mock.calls).toEqual([["TOKEN_dev_1"], ["TOKEN_ganymede_2"]]);
     });
 
     it("does nothing without a legacy token", async () => {

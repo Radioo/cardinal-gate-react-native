@@ -69,6 +69,7 @@
       "expo-image",
       "expo-sharing",
       "./plugins/withClearAppIcon",
+      "./plugins/withLatestAndroidIntent",
       [
         "expo-font",
         {
@@ -112,7 +113,69 @@
           }
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "IidxPlaysWidget",
+              "displayName": "IIDX plays",
+              "description": "Your latest beatmania IIDX plays.",
+              "android": null,
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge"
+                ],
+                "configuration": {
+                  "title": "IIDX plays",
+                  "description": "Choose which account's plays to show.",
+                  "parameters": {
+                    "account": {
+                      "title": "Account",
+                      "type": "enum",
+                      "dynamic": true,
+                      "default": "Active",
+                      "values": [
+                        {
+                          "name": "Active account",
+                          "value": "Active"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "expo-background-task",
+      [
+        "react-native-android-widget",
+        {
+          "fonts": [
+            "./node_modules/@expo-google-fonts/jetbrains-mono/700Bold/JetBrainsMono_700Bold.ttf"
+          ],
+          "widgets": [
+            {
+              "name": "IidxPlays",
+              "label": "IIDX plays",
+              "description": "Your latest beatmania IIDX plays.",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/images/iidx-widget-preview.png",
+              "widgetFeatures": "reconfigurable",
+              "updatePeriodMillis": 1800000
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

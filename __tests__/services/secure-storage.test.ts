@@ -1,9 +1,10 @@
 import {Platform} from "react-native";
 import * as SecureStore from "expo-secure-store";
 import {SecureValue} from "@/enums/secure-value";
-import {saveSecureValue, getSecureValue, clearSecureValue} from "@/services/secure-storage";
+import {saveSecureValue, getSecureValue, clearSecureValue, makeReadableWhileLocked} from "@/services/secure-storage";
 
 jest.mock("expo-secure-store", () => ({
+    AFTER_FIRST_UNLOCK: "after-first-unlock",
     setItemAsync: jest.fn(),
     getItemAsync: jest.fn(),
     deleteItemAsync: jest.fn(),
@@ -17,9 +18,11 @@ describe("secure-storage (native)", () => {
         Platform.OS = "ios";
     });
 
-    it("saveSecureValue delegates to SecureStore.setItemAsync", async () => {
+    it("saveSecureValue makes the value readable while the phone is locked", async () => {
         await saveSecureValue(SecureValue.LEGACY_TOKEN, "token123");
-        expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith(SecureValue.LEGACY_TOKEN, "token123");
+        expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith(SecureValue.LEGACY_TOKEN, "token123", {
+            keychainAccessible: "after-first-unlock",
+        });
     });
 
     it("getSecureValue delegates to SecureStore.getItemAsync", async () => {
@@ -32,6 +35,23 @@ describe("secure-storage (native)", () => {
     it("clearSecureValue delegates to SecureStore.deleteItemAsync", async () => {
         await clearSecureValue(SecureValue.LEGACY_TOKEN);
         expect(mockSecureStore.deleteItemAsync).toHaveBeenCalledWith(SecureValue.LEGACY_TOKEN);
+    });
+
+    it("makeReadableWhileLocked saves an existing value again with the new access", async () => {
+        mockSecureStore.getItemAsync.mockResolvedValue("stored-token");
+        await makeReadableWhileLocked("TOKEN_dev_1");
+        expect(mockSecureStore.setItemAsync).toHaveBeenCalledWith("TOKEN_dev_1", "stored-token", {
+            keychainAccessible: "after-first-unlock",
+        });
+    });
+
+    it("makeReadableWhileLocked leaves missing values and Android alone", async () => {
+        mockSecureStore.getItemAsync.mockResolvedValue(null);
+        await makeReadableWhileLocked("TOKEN_dev_1");
+        Platform.OS = "android";
+        mockSecureStore.getItemAsync.mockResolvedValue("stored-token");
+        await makeReadableWhileLocked("TOKEN_dev_1");
+        expect(mockSecureStore.setItemAsync).not.toHaveBeenCalled();
     });
 });
 
