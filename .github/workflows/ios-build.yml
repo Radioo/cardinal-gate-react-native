@@ -91,7 +91,7 @@ jobs:
           restore-keys: |
             ios-derived-data-${{ env.CONFIGURATION }}-${{ steps.fingerprint.outputs.hash }}-
 
-      - name: Build archive (unsigned)
+      - name: Build archive
         run: |
           xcodebuild -workspace ios/CARDINALGATE.xcworkspace \
             -scheme CARDINALGATE \
@@ -109,6 +109,9 @@ jobs:
         with:
           name: xcodebuild-logs
           path: DerivedData/Logs/Build/
+
+      - name: Sign with app group entitlements
+        run: bash scripts/sign-ios-app.sh ios/buildArchive/CARDINALGATE.xcarchive/Products/Applications/CARDINALGATE.app
 
       - name: Package IPA
         run: |
