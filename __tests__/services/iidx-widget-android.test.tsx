@@ -4,6 +4,7 @@ import {WidgetInfo, WidgetTaskHandlerProps} from "react-native-android-widget";
 import {SessionExpiredError} from "@/services/api";
 import {
     getWidgetAccount,
+    getWidgetAccountOptions,
     handleIidxWidgetTask,
     publishIidxWidget,
     refreshIidxWidget,
@@ -64,7 +65,7 @@ beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
     mockInitProfiles.mockImplementation(async () => undefined);
-    mockFetchAsProfile.mockImplementation(async (profile: Profile) => ({
+    mockFetchAsProfile.mockImplementation(async (profile: Profile, endpoint: string) => endpoint === "/api2/iidx/profile" ? {dj_name: `DJ-${profile.accountId}`} : ({
         pages: 1,
         plays: Array.from({length: 11}, (_, index) => wirePlay(index, `${profile.id} song ${index}`)),
     }));
@@ -105,10 +106,24 @@ it("shows more plays the taller the widget is", async () => {
     expect(tall).toContain("song 20.");
 });
 
-it("never shows a username", async () => {
+it("shows the DJ name, never the username or the server", async () => {
     const [text] = await runTask("WIDGET_RESIZED", widgetInfo(1));
-    expect(text).toContain("Dev");
+    expect(text).toContain("DJ-1");
     expect(text).not.toContain("secret");
+    expect(text).not.toContain("Dev");
+});
+
+it("offers accounts by DJ name, loading the names it does not know yet", async () => {
+    expect(await getWidgetAccountOptions()).toEqual([
+        {name: "Active account", value: "Active"},
+        {name: "DJ-1", value: "dev_1"},
+        {name: "DJ-2", value: "ganymede_2"},
+    ]);
+    expect(mockFetchAsProfile).not.toHaveBeenCalled();
+
+    const added: Profile = {...dev, id: "dev_5", accountId: 5};
+    useProfileStore.setState({profiles: [dev, added], activeProfileId: dev.id});
+    expect((await getWidgetAccountOptions()).map(({name}) => name)).toEqual(["Active account", "DJ-1", "DJ-5"]);
 });
 
 it("redraws a resized widget without loading plays again", async () => {
@@ -130,7 +145,7 @@ it("shows saved plays at once, then the new ones", async () => {
 
 it("loads plays once when several widgets update together", async () => {
     await Promise.all([runTask("WIDGET_UPDATE", widgetInfo(1)), runTask("WIDGET_UPDATE", widgetInfo(2))]);
-    expect(mockFetchAsProfile).toHaveBeenCalledTimes(2);
+    expect(mockFetchAsProfile).toHaveBeenCalledTimes(4);
 });
 
 it("keeps showing the saved plays while offline", async () => {

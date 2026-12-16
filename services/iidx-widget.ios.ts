@@ -29,8 +29,8 @@ function nextMidnight(now: Date): Date {
 }
 
 function publish(results?: Record<string, AccountResult | undefined>): void {
-    const profiles = getProfiles();
-    const options = getAccountOptions(profiles);
+    current = buildIidxWidgetProps(getProfiles(), getActiveProfile()?.id ?? null, current, results);
+    const options = getAccountOptions(current);
     const serializedOptions = JSON.stringify(options);
 
     if (serializedOptions !== publishedOptions) {
@@ -38,7 +38,6 @@ function publish(results?: Record<string, AccountResult | undefined>): void {
         publishedOptions = serializedOptions;
     }
 
-    current = buildIidxWidgetProps(profiles, getActiveProfile()?.id ?? null, current, results);
     const now = new Date();
     IidxPlaysWidget.updateTimeline([
         {date: now, props: current},

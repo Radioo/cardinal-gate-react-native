@@ -1,4 +1,4 @@
-import {AccountResult, IIDX_WIDGET_PLAY_COUNT, sharesServer} from "@/lib/iidx-widget-data";
+import {AccountResult, IIDX_WIDGET_PLAY_COUNT} from "@/lib/iidx-widget-data";
 import {IidxPlaysWireResponse, parseIidxPlays} from "@/lib/iidx-plays-wire";
 import {fetchApiAsProfile, SessionExpiredError} from "@/services/api";
 import {IidxProfileResponse} from "@/types/iidx-profile-response";
@@ -12,11 +12,11 @@ async function loadDjName(profile: Profile): Promise<string | undefined> {
     }
 }
 
-async function loadAccount(profile: Profile, needsDjName: boolean, playCount: number): Promise<AccountResult | undefined> {
+async function loadAccount(profile: Profile, playCount: number): Promise<AccountResult | undefined> {
     try {
         const [wire, djName] = await Promise.all([
             fetchApiAsProfile<IidxPlaysWireResponse>(profile, `/api2/iidx/plays/1?per_page=${playCount}`),
-            needsDjName ? loadDjName(profile) : undefined,
+            loadDjName(profile),
         ]);
         return {status: "ready", plays: parseIidxPlays(wire).plays, djName};
     } catch (error) {
@@ -29,7 +29,7 @@ export async function loadIidxWidgetAccounts(
     playCount: number = IIDX_WIDGET_PLAY_COUNT,
 ): Promise<Record<string, AccountResult | undefined>> {
     const loaded = await Promise.all(
-        profiles.map(async (profile) => [profile.id, await loadAccount(profile, sharesServer(profile, profiles), playCount)] as const),
+        profiles.map(async (profile) => [profile.id, await loadAccount(profile, playCount)] as const),
     );
     return Object.fromEntries(loaded);
 }

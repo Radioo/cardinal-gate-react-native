@@ -45,24 +45,28 @@ it("loads the latest plays once for every account", async () => {
 
     expect(mockFetchAsProfile.mock.calls).toEqual([
         [dev, "/api2/iidx/plays/1?per_page=11"],
+        [dev, "/api2/iidx/profile"],
         [ganymede, "/api2/iidx/plays/1?per_page=11"],
+        [ganymede, "/api2/iidx/profile"],
     ]);
     expect(lastProps().accounts.ganymede_2.plays[0].title).toBe("Play from ganymede_2");
 });
 
-it("asks for DJ names only when accounts share a server, and keeps the plays if that fails", async () => {
-    const second: Profile = {id: "dev_3", environmentId: "dev", accountId: 3, username: "echo"};
-    useProfileStore.setState({profiles: [dev, second, ganymede], activeProfileId: dev.id});
+it("names accounts by DJ name, and keeps the plays if loading it fails", async () => {
     mockFetchAsProfile.mockImplementation(async (profile: Profile, endpoint: string) => {
         if (endpoint !== "/api2/iidx/profile") return {pages: 1, plays: [wirePlay("Play")]};
-        if (profile.id === second.id) throw new Error("No IIDX profile");
+        if (profile.id === ganymede.id) throw new Error("No IIDX profile");
         return {dj_name: "RIN"};
     });
     await refreshIidxWidget();
 
-    expect(mockFetchAsProfile).not.toHaveBeenCalledWith(ganymede, "/api2/iidx/profile");
-    expect(lastProps().accounts.dev_1).toMatchObject({label: "DJ RIN", status: "ready"});
-    expect(lastProps().accounts.dev_3).toMatchObject({label: "Dev", status: "ready", plays: [{title: "Play"}]});
+    expect(lastProps().accounts.dev_1).toMatchObject({label: "RIN", status: "ready"});
+    expect(lastProps().accounts.ganymede_2).toMatchObject({label: "IIDX plays", status: "ready", plays: [{title: "Play"}]});
+    expect(mockSetOptions).toHaveBeenLastCalledWith("account", [
+        {name: "Active account", value: "Active"},
+        {name: "RIN", value: "dev_1"},
+        {name: "IIDX account", value: "ganymede_2"},
+    ]);
 });
 
 it("only affects the account whose login expired", async () => {

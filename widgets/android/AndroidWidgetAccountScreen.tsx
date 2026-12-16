@@ -7,17 +7,14 @@ import {StatusBar} from "expo-status-bar";
 import {Check} from "lucide-react-native";
 import {WidgetConfigurationScreenProps} from "react-native-android-widget";
 import {Text} from "@/components/ui/text";
-import {getEnvironment} from "@/constants/environments";
 import useApplyAppearance from "@/hooks/useApplyAppearance";
 import usePrimaryColorVars from "@/hooks/usePrimaryColorVars";
 import useTheme from "@/hooks/useTheme";
 import {hexToRgba} from "@/lib/color-utils";
 import {ACTIVE_ACCOUNT_OPTION} from "@/lib/iidx-widget-data";
-import {drawIidxWidget, getWidgetAccount, refreshIidxWidget, saveWidgetAccount} from "@/services/iidx-widget.android";
-import {getProfiles, initProfiles} from "@/services/profiles";
-import {Profile} from "@/types/profile";
+import {drawIidxWidget, getWidgetAccount, getWidgetAccountOptions, refreshIidxWidget, saveWidgetAccount} from "@/services/iidx-widget.android";
 
-type Loaded = {profiles: Profile[]; chosen: string};
+type Loaded = {options: {name: string; value: string}[]; chosen: string};
 
 export default function AndroidWidgetAccountScreen({widgetInfo, renderWidget, setResult}: WidgetConfigurationScreenProps) {
     const theme = useTheme();
@@ -28,9 +25,8 @@ export default function AndroidWidgetAccountScreen({widgetInfo, renderWidget, se
 
     const {widgetId} = widgetInfo;
     useEffect(() => {
-        initProfiles()
-            .then(() => getWidgetAccount(widgetId))
-            .then((chosen) => setLoaded({profiles: getProfiles(), chosen}))
+        Promise.all([getWidgetAccountOptions(), getWidgetAccount(widgetId)])
+            .then(([options, chosen]) => setLoaded({options, chosen}))
             .catch(() => setHasFailed(true));
     }, [widgetId]);
 
@@ -46,7 +42,7 @@ export default function AndroidWidgetAccountScreen({widgetInfo, renderWidget, se
         refreshIidxWidget().catch(() => undefined);
     };
 
-    const option = (value: string, name: string, detail: string) => {
+    const option = (value: string, name: string, detail?: string) => {
         const isChosen = value === loaded?.chosen;
         return (
             <Pressable
@@ -56,11 +52,11 @@ export default function AndroidWidgetAccountScreen({widgetInfo, renderWidget, se
                 style={{backgroundColor: isChosen ? hexToRgba(theme.primary, 0.12) : theme.background}}
                 accessibilityRole="radio"
                 accessibilityState={{checked: isChosen}}
-                accessibilityLabel={`${name}, ${detail}`}
+                accessibilityLabel={detail ? `${name}, ${detail}` : name}
             >
                 <View className="flex-1">
                     <Text className="text-base font-bold">{name}</Text>
-                    <Text className="text-sm" style={{color: hexToRgba(theme.text, 0.6)}}>{detail}</Text>
+                    {detail && <Text className="text-sm" style={{color: hexToRgba(theme.text, 0.6)}}>{detail}</Text>}
                 </View>
                 {isChosen && <Check size={20} color={theme.primary}/>}
             </Pressable>
@@ -75,11 +71,10 @@ export default function AndroidWidgetAccountScreen({widgetInfo, renderWidget, se
                     <View className="w-full max-w-[440px] gap-2.5 px-5">
                         <Text className="mb-2.5 text-center text-xl font-bold">Show plays from</Text>
                         {hasFailed && <Text className="text-center">Something went wrong. Go back and try again.</Text>}
-                        {loaded && option(ACTIVE_ACCOUNT_OPTION.value, ACTIVE_ACCOUNT_OPTION.name, "Follows the account you use in the app")}
-                        {loaded?.profiles.map((profile) => option(
-                            profile.id,
-                            profile.username,
-                            getEnvironment(profile.environmentId)?.name ?? profile.environmentId,
+                        {loaded?.options.map(({value, name}) => option(
+                            value,
+                            name,
+                            value === ACTIVE_ACCOUNT_OPTION.value ? "Follows the account you use in the app" : undefined,
                         ))}
                     </View>
                 </ScrollView>

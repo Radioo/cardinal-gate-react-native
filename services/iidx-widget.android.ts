@@ -1,7 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {requestWidgetUpdate, WidgetInfo, WidgetRepresentation, WidgetTaskHandlerProps} from "react-native-android-widget";
 import {ANDROID_WIDGET_PLAY_COUNT} from "@/lib/android-iidx-widget";
-import {AccountResult, ACTIVE_ACCOUNT_OPTION, buildIidxWidgetProps} from "@/lib/iidx-widget-data";
+import {AccountResult, ACTIVE_ACCOUNT_OPTION, buildIidxWidgetProps, getAccountOptions} from "@/lib/iidx-widget-data";
 import {loadIidxWidgetAccounts} from "@/services/iidx-widget-accounts";
 import {getActiveProfile, getProfiles, initProfiles} from "@/services/profiles";
 import {IidxWidgetProps} from "@/types/iidx-widget";
@@ -47,6 +47,13 @@ export async function getWidgetAccount(widgetId: number): Promise<string> {
 
 export async function saveWidgetAccount(widgetId: number, account: string): Promise<void> {
     await AsyncStorage.setItem(`${ACCOUNT_KEY_PREFIX}${widgetId}`, account);
+}
+
+export async function getWidgetAccountOptions() {
+    await restore();
+    await initProfiles();
+    if (Object.values(update().accounts).some(({djName}) => djName === "")) await refreshIidxWidget();
+    return getAccountOptions(update());
 }
 
 export async function drawIidxWidget(info: WidgetInfo): Promise<WidgetRepresentation> {

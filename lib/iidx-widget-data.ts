@@ -1,4 +1,3 @@
-import {getEnvironment} from "@/constants/environments";
 import {IIDX_CLEAR_TYPE_DATA, IIDX_DIFFICULTY_COLORS, UNKNOWN_IIDX_COLOR} from "@/constants/iidx-colors";
 import {IidxClearType} from "@/enums/iidx-clear-type";
 import {mixHex} from "@/lib/color-utils";
@@ -8,6 +7,8 @@ import {IidxWidgetAccount, IidxWidgetPlay, IidxWidgetProps, ThemedWidgetTint} fr
 import {Profile} from "@/types/profile";
 
 export const IIDX_WIDGET_PLAY_COUNT = 11;
+const UNKNOWN_ACCOUNT_LABEL = "IIDX plays";
+const UNKNOWN_ACCOUNT_OPTION = "IIDX account";
 export const ACTIVE_ACCOUNT_OPTION = {name: "Active account", value: "Active"};
 
 const BACKGROUND_ALPHA = "2e";
@@ -45,23 +46,14 @@ function toWidgetPlay(play: IidxPlay): IidxWidgetPlay {
     };
 }
 
-function getServerName(profile: Profile): string {
-    return getEnvironment(profile.environmentId)?.name ?? profile.environmentId;
-}
-
-export function sharesServer(profile: Profile, profiles: Profile[]): boolean {
-    return profiles.some((other) => other.id !== profile.id && other.environmentId === profile.environmentId);
-}
-
-function getAccountLabel(profile: Profile, profiles: Profile[], djName: string): string {
-    return sharesServer(profile, profiles) && djName !== "" ? `DJ ${djName}` : getServerName(profile);
-}
-
-export function getAccountOptions(profiles: Profile[]) {
-    return [
-        ACTIVE_ACCOUNT_OPTION,
-        ...profiles.map((profile) => ({name: `${profile.username}, ${getServerName(profile)}`, value: profile.id})),
-    ];
+export function getAccountOptions({accounts}: IidxWidgetProps) {
+    const timesUsed: Record<string, number> = {};
+    const options = Object.entries(accounts).map(([value, {djName}]) => {
+        const name = djName || UNKNOWN_ACCOUNT_OPTION;
+        timesUsed[name] = (timesUsed[name] ?? 0) + 1;
+        return {name: timesUsed[name] === 1 ? name : `${name} (${timesUsed[name]})`, value};
+    });
+    return [ACTIVE_ACCOUNT_OPTION, ...options];
 }
 
 export type AccountResult = {status: "ready"; plays: IidxPlay[]; djName?: string} | {status: "expired"};
@@ -79,8 +71,8 @@ export function buildIidxWidgetProps(
         const result = results[profile.id];
         const kept = previous?.accounts[profile.id];
         const loadedDjName = result?.status === "ready" ? result.djName : undefined;
-        const djName = loadedDjName ?? kept?.djName ?? "";
-        const identity = {label: getAccountLabel(profile, profiles, djName), djName};
+        const djName = loadedDjName || kept?.djName || "";
+        const identity = {label: djName || UNKNOWN_ACCOUNT_LABEL, djName};
 
         if (result?.status === "ready") {
             accounts[profile.id] = {...identity, status: "ready", plays: result.plays.slice(0, playCount).map(toWidgetPlay)};

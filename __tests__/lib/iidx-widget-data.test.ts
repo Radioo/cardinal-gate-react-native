@@ -1,3 +1,4 @@
+import {ENVIRONMENTS} from "@/constants/environments";
 import {IidxClearType} from "@/enums/iidx-clear-type";
 import {IidxDifficulty} from "@/enums/iidx-difficulty";
 import {buildIidxWidgetProps, getAccountOptions, IIDX_WIDGET_PLAY_COUNT} from "@/lib/iidx-widget-data";
@@ -41,8 +42,8 @@ describe("buildIidxWidgetProps", () => {
         });
 
         expect(props.activeAccountId).toBe("dev_1");
-        expect(props.accounts.dev_1).toMatchObject({label: "Dev", status: "ready", plays: [{title: "From Dev"}]});
-        expect(props.accounts.ganymede_2).toMatchObject({label: "Ganymede", plays: [{title: "From Ganymede"}]});
+        expect(props.accounts.dev_1).toMatchObject({label: "IIDX plays", status: "ready", plays: [{title: "From Dev"}]});
+        expect(props.accounts.ganymede_2).toMatchObject({plays: [{title: "From Ganymede"}]});
     });
 
     it("formats the values shown in the widget", () => {
@@ -84,37 +85,65 @@ describe("buildIidxWidgetProps", () => {
         });
         const props = buildIidxWidgetProps([ganymede], null, previous, {ganymede_2: {status: "expired"}});
 
-        expect(props).toEqual({activeAccountId: "", accounts: {ganymede_2: {label: "Ganymede", djName: "", status: "expired", plays: []}}});
+        expect(props).toEqual({activeAccountId: "", accounts: {ganymede_2: {label: "IIDX plays", djName: "", status: "expired", plays: []}}});
     });
 
-    it("labels accounts by DJ name when they share a server", () => {
-        const second: Profile = {...dev, id: "dev_3", accountId: 3, username: "echo"};
-        const profiles = [dev, second, ganymede];
-        const loaded = buildIidxWidgetProps(profiles, dev.id, undefined, {
+    it("labels accounts by DJ name and keeps it when a refresh fails", () => {
+        const loaded = buildIidxWidgetProps([dev, ganymede], dev.id, undefined, {
             dev_1: {status: "ready", plays: [], djName: "RIN"},
-            dev_3: {status: "ready", plays: [], djName: "ECHO"},
+            ganymede_2: {status: "ready", plays: [], djName: "KAZ"},
         });
-        const afterFailedRefresh = buildIidxWidgetProps(profiles, dev.id, loaded);
+        const afterFailedRefresh = buildIidxWidgetProps([dev, ganymede], dev.id, loaded);
+        const afterExpiry = buildIidxWidgetProps([dev, ganymede], dev.id, loaded, {dev_1: {status: "expired"}});
 
-        expect(Object.values(loaded.accounts).map(({label}) => label)).toEqual(["DJ RIN", "DJ ECHO", "Ganymede"]);
-        expect(Object.values(afterFailedRefresh.accounts).map(({label}) => label)).toEqual(["DJ RIN", "DJ ECHO", "Ganymede"]);
+        for (const {accounts} of [loaded, afterFailedRefresh, afterExpiry]) {
+            expect(Object.values(accounts).map(({label}) => label)).toEqual(["RIN", "KAZ"]);
+        }
     });
 
-    it("never puts a username in the widget", () => {
-        const profiles: Profile[] = [{...dev, username: "secret-one"}, {...dev, id: "dev_3", accountId: 3, username: "secret-two"}];
-        const props = buildIidxWidgetProps(profiles, dev.id, undefined, {dev_1: {status: "ready", plays: [play()]}});
+    it("replaces a server name saved by an older version", () => {
+        const saved = buildIidxWidgetProps([ganymede], null, undefined);
+        saved.accounts.ganymede_2.label = "Ganymede";
 
-        expect(JSON.stringify(props)).not.toContain("secret");
-        expect(props.accounts.dev_3.label).toBe("Dev");
+        expect(buildIidxWidgetProps([ganymede], null, saved).accounts.ganymede_2.label).toBe("IIDX plays");
     });
 });
 
 describe("getAccountOptions", () => {
-    it("offers the active account first, then every signed-in account", () => {
-        expect(getAccountOptions([dev, ganymede])).toEqual([
+    const second: Profile = {...dev, id: "dev_3", accountId: 3};
+
+    it("offers the active account first, then every account by DJ name", () => {
+        const props = buildIidxWidgetProps([dev, ganymede, second], dev.id, undefined, {
+            dev_1: {status: "ready", plays: [], djName: "RIN"},
+            ganymede_2: {status: "ready", plays: [], djName: "RIN"},
+            dev_3: {status: "ready", plays: [], djName: "ECHO"},
+        });
+
+        expect(getAccountOptions(props)).toEqual([
             {name: "Active account", value: "Active"},
-            {name: "rin, Dev", value: "dev_1"},
-            {name: "kaz, Ganymede", value: "ganymede_2"},
+            {name: "RIN", value: "dev_1"},
+            {name: "RIN (2)", value: "ganymede_2"},
+            {name: "ECHO", value: "dev_3"},
         ]);
+    });
+
+    it("stays neutral when no DJ name is known", () => {
+        const names = getAccountOptions(buildIidxWidgetProps([dev, ganymede], dev.id, undefined)).map(({name}) => name);
+        expect(names).toEqual(["Active account", "IIDX account", "IIDX account (2)"]);
+    });
+});
+
+describe("privacy", () => {
+    it.each(ENVIRONMENTS)("never shows the username or the $name server", ({id, name}) => {
+        const profile: Profile = {id: `${id}_1`, environmentId: id, accountId: 1, username: "secret"};
+        const loading = buildIidxWidgetProps([profile], profile.id, undefined);
+        const ready = buildIidxWidgetProps([profile], profile.id, undefined, {[profile.id]: {status: "ready", plays: [play()]}});
+        const expired = buildIidxWidgetProps([profile], profile.id, undefined, {[profile.id]: {status: "expired"}});
+
+        for (const props of [loading, ready, expired]) {
+            const visible = JSON.stringify([Object.values(props.accounts), getAccountOptions(props).map((option) => option.name)]);
+            expect(visible).not.toContain("secret");
+            expect(visible.toLowerCase()).not.toContain(name.toLowerCase());
+        }
     });
 });
