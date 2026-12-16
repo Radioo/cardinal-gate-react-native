@@ -51,7 +51,8 @@ jest.mock("@rn-primitives/portal", () => {
     return {PortalHost: () => createElement("View")};
 });
 
-jest.mock("@/hooks/useColorScheme", () => ({useColorScheme: () => "dark"}));
+let mockColorScheme = "dark";
+jest.mock("@/hooks/useColorScheme", () => ({useColorScheme: () => mockColorScheme}));
 jest.mock("expo-splash-screen", () => ({preventAutoHideAsync: jest.fn(() => Promise.resolve(true)), hide: jest.fn()}));
 jest.mock("@/components/intro/AppIntro", () => {
     const {createElement} = require("react");
@@ -110,6 +111,14 @@ describe("Layout", () => {
         expect(screen.getByTestId("keyboard-area")).toHaveStyle({paddingBottom: 300});
         listen.mockRestore();
         Platform.OS = platformBefore;
+    });
+
+    it.each([["light", "dark"], ["dark", "light"]])("gives the status bar readable text in the %s theme", async (scheme, statusBarStyle) => {
+        mockColorScheme = scheme;
+        mockInitProfiles.mockResolvedValue(undefined);
+        await render(<Layout />);
+        expect(screen.getByTestId("stack").props.screenOptions).toMatchObject({statusBarStyle});
+        mockColorScheme = "dark";
     });
 
     it("gives every screen a solid background so the previous one never shows through", async () => {

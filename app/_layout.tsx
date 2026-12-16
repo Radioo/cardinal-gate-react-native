@@ -85,7 +85,7 @@ export default function Layout() {
                         <GradientBackground />
                         <ThemeProvider value={navTheme}>
                             <KeyboardAvoidingView testID="keyboard-area" behavior={Platform.OS === "web" ? undefined : "padding"} style={{flex: 1}}>
-                                {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false}} screenLayout={renderOpaqueScreen}/>}
+                                {profilesInit.status === "ready" && <Stack screenOptions={{headerShown: false, statusBarStyle: isDark ? "light" : "dark"}} screenLayout={renderOpaqueScreen}/>}
                                 {profilesInit.status === "pending" && <FullScreenLoader/>}
                                 {profilesInit.status === "error" && <ErrorScreen error={profilesInit.error} onRetry={profilesInit.retry}/>}
                                 <StatusBar style="auto"/>
